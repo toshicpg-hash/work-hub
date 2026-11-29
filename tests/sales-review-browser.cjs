@@ -111,6 +111,8 @@ async function main(){
   await p.click('#home-syncall summary');
   const t=await p.textContent('#home-syncall ul');assert.match(t,/見本 一郎（CP） 最終同期 2026-11-25 09:10\s+v1.50.161/);assert.match(t,/見本 二郎（AT） 最終同期 2026-11-24 18:00（今日まだ）/);assert.match(t,/見本 三郎（CPY・AT） 最終同期 —（今日まだ）/);
   assert.equal(await p.locator('#home-syncall li.late').count(),2);
+  /* v1.50.162 言葉は「管理者が更新する」 */
+  assert.match(await p.textContent('#home-syncall .note'),/管理者が最後に更新した時点の、全員の最終同期です。その後に同期した人は、次に管理者が更新するまで反映されません。/);
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
   /* 社長の端末には出さない */
   await p.evaluate(()=>{PC.db.settings.data.admin=true;PC.render()});assert.equal(await p.locator('#home-syncall').count(),0);
