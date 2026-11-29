@@ -100,6 +100,21 @@ async function main(){
   assert.equal(F['2026-10 担当'][2][6],2500,'number saved');
   assert.deepEqual(F['担当の見直し'].slice(n0).map(r=>r.slice(0,6)),[['2026-10','CP','見本A','施工中','2026-11-25','社長']],'only the edited row');
  });
+ await check('v1.50.161 みんなの同期の状況：社長の書き出しに全員の最終同期が入り、社員の端末のホームにたたんで出る（今日まだの人は赤・400px）',async()=>{
+  await p.evaluate(()=>{PC.ui.corp={at:Date.parse('2026-11-25T02:00:00Z'),data:[{ok:true,s:{name:'見本 一郎',company:'CP',lastSync:'2026-11-25 09:10'},receiptRead:{version:'v1.50.161・11/30更新'}},{ok:true,s:{name:'見本 二郎',company:'AT',lastSync:'2026-11-24 18:00'},receiptRead:{version:'v1.50.156・11/27更新'}},{ok:false,s:{name:'見本 三郎',company:'CPY,AT'}},{ok:true,s:{name:'見本 外れ',company:'CP',removed:true,lastSync:'2026-11-25 08:00'}}]}});
+  const raw=await p.evaluate(()=>PC.ui.salesRaw),rows=await p.evaluate(raw=>PC.salesViewRows(raw,'2026-11-25T03:00:00Z'),raw);
+  const r=rows.find(x=>x[0]==='同期の状況');assert.ok(r,'row exported');assert.deepEqual(JSON.parse(r[1]),[['見本 一郎','CP','2026-11-25 09:10','v1.50.161・11/30更新'],['見本 二郎','AT','2026-11-24 18:00','v1.50.156・11/27更新'],['見本 三郎','CPY,AT','','']]);
+  const back=await p.evaluate(rows=>PC.salesViewParse(rows),rows);assert.equal(back.syncAll.rows.length,3);
+  await p.evaluate(back=>{PC.db.settings.data.admin=false;PC.salesViewUse(back);PC.go('home')},back);
+  const box=p.locator('#home-syncall details');assert.equal(await box.count(),1);assert.equal(await box.evaluate(d=>d.open),false,'folded');
+  assert.match(await p.textContent('#home-syncall summary'),/みんなの同期の状況11\/25 11:00の時点・今日まだ 2人/);
+  await p.click('#home-syncall summary');
+  const t=await p.textContent('#home-syncall ul');assert.match(t,/見本 一郎（CP） 最終同期 2026-11-25 09:10\s+v1.50.161/);assert.match(t,/見本 二郎（AT） 最終同期 2026-11-24 18:00（今日まだ）/);assert.match(t,/見本 三郎（CPY・AT） 最終同期 —（今日まだ）/);
+  assert.equal(await p.locator('#home-syncall li.late').count(),2);
+  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
+  /* 社長の端末には出さない */
+  await p.evaluate(()=>{PC.db.settings.data.admin=true;PC.render()});assert.equal(await p.locator('#home-syncall').count(),0);
+ });
  assert.deepEqual(errors,[]);await browser.close();server.close();console.log(JSON.stringify({passed:results.length,results},null,1));
 }
 main().catch(async e=>{console.error(e);try{await browser?.close();server?.close()}catch{}process.exit(1)});
