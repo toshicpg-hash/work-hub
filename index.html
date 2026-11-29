@@ -97,6 +97,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 .sales-st tr.sales-wip td.num{color:var(--blue)}
 .sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.sales-rv-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
+.syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -543,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.160" title="使い方マニュアルを開く">v1.50.160・11/28更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.160" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.161" title="使い方マニュアルを開く">v1.50.161・11/30更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.161" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -604,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.160"></script>
+<script src="./share-management.js?v=1.50.161"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.160"></script>
-<script src="./calendar-view-scope.js?v=1.50.160"></script>
+<script src="./view-scope.js?v=1.50.161"></script>
+<script src="./calendar-view-scope.js?v=1.50.161"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -1351,7 +1352,7 @@ function loadProblemBanner(){
     '<p class="note" style="margin:0">社長の方へ：この端末を社長の端末にするときは、「Googleとまとめて同期」を押して社長のアカウントでログインしてください。社長の端末にする案内に変わります（記録シートにつないでいない端末の同期は、シートに何も書きません）。</p></div></section>';
 }
 function vHome(){
- if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
+ if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
   const todos=genTodos(), t=todayS(), all=scopeCases(), tdAll=scopeTodos(); /* 社長の管理端末では、読み込んだ社員の分も含めた会社全体の数字 */
   const over=tdAll.filter(x=>x.due&&x.due<t), todayT=tdAll.filter(x=>x.due===t);
   const urgent=all.filter(c=>c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site"));
@@ -1359,7 +1360,7 @@ function vHome(){
   const rp=scopeHomeReceipts(['未提出','差戻し']), rsub=scopeHomeReceipts(['提出済']), rnotes=rcptNotices();
   const un=all.filter(unpaid), unSum=un.reduce((s,c)=>s+remainOf(c),0), unLate=un.filter(c=>lateDays(c)).length;
   const ord=scopeTodos().filter(x=>x.order), ordOver=ord.filter(x=>x.due&&x.due<t).length;
-  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+
+  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+syncAllPanel()+
   (hasExamples()?'<div class="banner"><b>試作です。</b>（架空）のサンプルを含みます。</div>':'')+
   '<section class="sec" id="home-summary"><div class="sec-h"><h2>今日のまとめ</h2></div><div class="tiles">'+
     ordTile()+ /* v1.50.60 今月の受注（今日まで） */
@@ -2938,7 +2939,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.160";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.161";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3137,7 +3138,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.160" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.160" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.161" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.161" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4181,8 +4182,14 @@ function salesViewRows(raw,at){
   if(Array.isArray(raw.pchk)){const j=JSON.stringify(raw.pchk.map(r=>(r||[]).map(x=>x==null?"":String(x))));if(j.length<=45000)rows.push([PCHK_TAB,j])}
   /* v1.50.159 担当の見直し（本部長・GMの端末で、見直し日と確認を押せるかを出すため）。確定前の月の分だけ */
   if(Array.isArray(raw.rv)){const keep=[raw.rv[0]||[]].concat(raw.rv.slice(1).filter(r=>pchkMonth(String((r||[])[0]||"")))),j=JSON.stringify(keep.map(r=>(r||[]).map(x=>x==null?"":String(x))));if(j.length<=45000)rows.push([RV_TAB,j])}
+  /* v1.50.161 トシさんの指示（11/30「意識付けに全員見えるようには出来ない？」「しばらくは全部見せていいよ。みようと思わなければ隠れてるし」）：
+     社長の端末が読んだ全員の最終同期（名前・会社・最終同期・版）を、同じ書き出しに入れる。社員の端末はホームにたたんで出す */
+  const sl=syncAllRows();if(sl.length){const j=JSON.stringify(sl);if(j.length<=45000)rows.push([SYNCALL_ROW,j,ui.corp&&ui.corp.at?new Date(ui.corp.at).toISOString():at])}
   return rows;
 }
+const SYNCALL_ROW="同期の状況";
+function syncAllRows(){if(!D().admin||!ui.corp||!Array.isArray(ui.corp.data))return [];
+  return ui.corp.data.filter(x=>x&&x.s&&!x.s.removed).map(x=>[String(dispName(x.s)||x.s.name||""),String(x.s.company||""),x.ok?String(x.s.lastSync||""):"",x.ok?String((x.receiptRead&&x.receiptRead.version)||""):""]).filter(r=>r[0])}
 function salesViewParse(rows){
   if(!rows||String((rows[0]||[])[0]||"")!==SALESV_HEAD)return null;
   const get=k=>String(((rows.find(r=>r&&String(r[0])===k))||[])[1]||""),all=[],v={};
@@ -4190,8 +4197,9 @@ function salesViewParse(rows){
     if(!Array.isArray(x)||!x.every(a=>Array.isArray(a)))continue;all.push(String(r[1]));v[String(r[1])]=x.map(a=>a.map(c=>String(c??"")))}
   const at=get("書き出し日時");if(!at||!all.length)return null;
   let pchk=null;{const r=rows.find(r=>r&&String(r[0])===PCHK_TAB);if(r)try{const x=JSON.parse(String(r[1]||"[]"));if(Array.isArray(x)&&x.every(a=>Array.isArray(a)))pchk=x}catch(e){}}
+  let syncAll=null;{const r=rows.find(r=>r&&String(r[0])===SYNCALL_ROW);if(r)try{const x=JSON.parse(String(r[1]||"[]"));if(Array.isArray(x)&&x.every(a=>Array.isArray(a)))syncAll={at:String(r[2]||""),rows:x.map(a=>a.map(c=>String(c??"")))}}catch(e){}}
   let rv=null;{const r=rows.find(r=>r&&String(r[0])===RV_TAB);if(r)try{const x=JSON.parse(String(r[1]||"[]"));if(Array.isArray(x)&&x.every(a=>Array.isArray(a)))rv=x}catch(e){}}
-  return {at,all,v,modified:get("シートの最終更新"),name:get("シートの名前"),pchk,rv};
+  return {at,all,v,modified:get("シートの最終更新"),name:get("シートの名前"),pchk,rv,syncAll};
 }
 /* 社長の端末：会社の数字のファイルそれぞれに書き、読み戻して確かめる（中身が前と同じファイルは書かない） */
 async function salesViewWriteAll(){
@@ -4208,7 +4216,16 @@ async function salesViewWriteAll(){
   return {n,errs};
 }
 /* 社員の端末：会社の数字のファイルから読む（どれか1つ。いちばん新しいもの）。この端末にも控えて、次に開いたときにすぐ出す */
-function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;salesSet(S)}
+function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;S.syncAll=raw.syncAll||null;salesSet(S)}
+/* v1.50.161 社員の端末：ホームに「みんなの同期の状況」（たたんで出す。押すと開く）。社長の端末が最後に読んだ時点の値 */
+function syncAllPanel(){
+  if(D().admin)return "";const sa=ui.sales&&ui.sales.view&&ui.sales.syncAll;if(!sa||!sa.rows.length)return "";
+  const t=todayS(),at=Date.parse(sa.at),when=Number.isFinite(at)?md(ymd(new Date(at)))+" "+hm(new Date(at)):"",
+    rows=sa.rows.map(([name,co,ls,ver])=>({name,co,ls,ver,today:String(ls).slice(0,10)===t})),notYet=rows.filter(r=>!r.today).length;
+  return '<section class="sec" id="home-syncall"><details class="panel" data-keep-open="syncall"><summary>みんなの同期の状況<span class="sales-open-sub">'+(when?when+'の時点・':'')+'今日まだ '+notYet+'人</span></summary>'+
+    '<p class="note" style="margin:0">社長の端末が最後に読んだ時点の、全員の最終同期です。その後に同期した人は、次に社長が同期するまで反映されません。</p>'+
+    '<ul class="dl syncall">'+rows.map(r=>'<li'+(r.today?'':' class="late"')+'><b>'+h(r.name)+'</b>'+(r.co?'<span class="note">（'+h(r.co.split(",").join("・"))+'）</span>':'')+' 最終同期 '+h(r.ls?r.ls:'—')+(r.today?'':'（今日まだ）')+(r.ver?'<span class="note">　'+h(r.ver.replace(/・.*$/,""))+'</span>':'')+'</li>').join("")+'</ul></details></section>';
+}
 async function salesViewLoad(){
   if(salesCan()||!D().sheetId||!gSignedIn())return null;
   const ids=[...new Set((await numPtrTargets()).map(x=>x[1]))];if(!ids.length)return null;
@@ -6667,6 +6684,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.161",text:"ホームに「みんなの同期の状況」を足しました（押すと開きます）。全員の最終同期が分かります。今日まだ同期していない人は赤です。社長の端末が最後に読んだ時点の内容です。"},
  {v:"1.50.160",text:"売上報告の「毎日の確認（確定前）」と「この月の確認（月に1回）」の違いが分かるよう、見出しと説明を分け、ボタンの言葉に【毎日】【月1回】を付けました。毎日の確認を、社長・本部長・GMがそれぞれ何日押していないかも出します。"},
  {v:"1.50.159",text:"売上報告の確定前の月に、担当ごとの「最終見直し」の日を出すようにしました。GM・本部長・社長が担当ごとに「見直した（変わりなし）」を押すか数字を直すと日付が残り、3日より前の担当がいる会社は、確定前の確認を押せません。"},
  {v:"1.50.158",admin:true,text:"社員の記録の読み込みで、Googleへの問い合わせを減らしました（タブの一覧を毎回問い合わせない・変わっていない指示箱は読み直さない）。担当者別の表で、施工中の数字を青にしました。"},
