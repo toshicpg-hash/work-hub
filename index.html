@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.161" title="使い方マニュアルを開く">v1.50.161・11/30更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.161" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.162" title="使い方マニュアルを開く">v1.50.162・11/30更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.162" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.161"></script>
+<script src="./share-management.js?v=1.50.162"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.161"></script>
-<script src="./calendar-view-scope.js?v=1.50.161"></script>
+<script src="./view-scope.js?v=1.50.162"></script>
+<script src="./calendar-view-scope.js?v=1.50.162"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2939,7 +2939,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.161";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.162";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3138,7 +3138,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.161" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.161" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.162" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.162" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4217,13 +4217,14 @@ async function salesViewWriteAll(){
 }
 /* 社員の端末：会社の数字のファイルから読む（どれか1つ。いちばん新しいもの）。この端末にも控えて、次に開いたときにすぐ出す */
 function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;S.syncAll=raw.syncAll||null;salesSet(S)}
-/* v1.50.161 社員の端末：ホームに「みんなの同期の状況」（たたんで出す。押すと開く）。社長の端末が最後に読んだ時点の値 */
+/* v1.50.161 社員の端末：ホームに「みんなの同期の状況」（たたんで出す。押すと開く）。社長の端末が最後に読んだ時点の値
+   v1.50.162 トシさんの指示（11/30）：画面の言葉は「社長が同期する」ではなく「管理者が更新する」 */
 function syncAllPanel(){
   if(D().admin)return "";const sa=ui.sales&&ui.sales.view&&ui.sales.syncAll;if(!sa||!sa.rows.length)return "";
   const t=todayS(),at=Date.parse(sa.at),when=Number.isFinite(at)?md(ymd(new Date(at)))+" "+hm(new Date(at)):"",
     rows=sa.rows.map(([name,co,ls,ver])=>({name,co,ls,ver,today:String(ls).slice(0,10)===t})),notYet=rows.filter(r=>!r.today).length;
   return '<section class="sec" id="home-syncall"><details class="panel" data-keep-open="syncall"><summary>みんなの同期の状況<span class="sales-open-sub">'+(when?when+'の時点・':'')+'今日まだ '+notYet+'人</span></summary>'+
-    '<p class="note" style="margin:0">社長の端末が最後に読んだ時点の、全員の最終同期です。その後に同期した人は、次に社長が同期するまで反映されません。</p>'+
+    '<p class="note" style="margin:0">管理者が最後に更新した時点の、全員の最終同期です。その後に同期した人は、次に管理者が更新するまで反映されません。</p>'+
     '<ul class="dl syncall">'+rows.map(r=>'<li'+(r.today?'':' class="late"')+'><b>'+h(r.name)+'</b>'+(r.co?'<span class="note">（'+h(r.co.split(",").join("・"))+'）</span>':'')+' 最終同期 '+h(r.ls?r.ls:'—')+(r.today?'':'（今日まだ）')+(r.ver?'<span class="note">　'+h(r.ver.replace(/・.*$/,""))+'</span>':'')+'</li>').join("")+'</ul></details></section>';
 }
 async function salesViewLoad(){
@@ -6684,7 +6685,8 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.161",text:"ホームに「みんなの同期の状況」を足しました（押すと開きます）。全員の最終同期が分かります。今日まだ同期していない人は赤です。社長の端末が最後に読んだ時点の内容です。"},
+ {v:"1.50.162",admin:true,text:"「みんなの同期の状況」の説明の言葉を「社長が同期する」から「管理者が更新する」に変えました。"},
+ {v:"1.50.161",text:"ホームに「みんなの同期の状況」を足しました（押すと開きます）。全員の最終同期が分かります。今日まだ同期していない人は赤です。管理者が最後に更新した時点の内容です。"},
  {v:"1.50.160",text:"売上報告の「毎日の確認（確定前）」と「この月の確認（月に1回）」の違いが分かるよう、見出しと説明を分け、ボタンの言葉に【毎日】【月1回】を付けました。毎日の確認を、社長・本部長・GMがそれぞれ何日押していないかも出します。"},
  {v:"1.50.159",text:"売上報告の確定前の月に、担当ごとの「最終見直し」の日を出すようにしました。GM・本部長・社長が担当ごとに「見直した（変わりなし）」を押すか数字を直すと日付が残り、3日より前の担当がいる会社は、確定前の確認を押せません。"},
  {v:"1.50.158",admin:true,text:"社員の記録の読み込みで、Googleへの問い合わせを減らしました（タブの一覧を毎回問い合わせない・変わっていない指示箱は読み直さない）。担当者別の表で、施工中の数字を青にしました。"},
