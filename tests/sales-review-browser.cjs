@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..'),results=[];
-const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,rvPeople,salesPchkPress,salesReview,salesUpd,salesUpdDay,salesMonPress,salesChkPress,DSCOPE,GSCOPE};';
+const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,rvPeople,salesPchkPress,salesReview,salesUpd,salesUpdDay,salesMonPress,salesChkPress,dchkList,salesDayChk,DSCOPE,GSCOPE};';
 const SALES='salesfixture00000000000002';
 const CO=['会社','目標売上','目標粗利','実績売上','実績粗利','前月売上','前月粗利','最終粗利予想','人件費','Notes未入力','社長確認日','本部長確認日','GM確認日','GMの名前','更新日'];
 const coRows=()=>[CO,['CP',100,50,80,40,0,0,'','','','','','','見本GM','11/23'],['AT',100,50,30,10,0,0,'','','','','','','見本GM2','11/23'],['CPY',100,50,70,30,0,0,'','','','','','','見本GM3','11/23']];
@@ -27,9 +27,9 @@ async function main(){
   if(m==='GET'&&!rest)return J({properties:{title:'見本'},sheets:Object.keys(F).map((t,i)=>({properties:{title:t,sheetId:i}}))});
   if(rest==='/values:batchGet')return J({valueRanges:U.searchParams.getAll('ranges').map(x=>({values:structuredClone(F[tabName(x)]||[])}))});
   if(rest===':batchUpdate'){for(const q of r.request().postDataJSON().requests)if(q.addSheet)F[q.addSheet.properties.title]=[];return J({replies:[{}]})}
-  if(rest==='/values:batchUpdate'){for(const d of r.request().postDataJSON().data){const q=d.range.match(/^'(.+)'!([A-Z])(\d+)$/),t=F[q[1]],row=Number(q[3])-1,col=q[2].charCodeAt(0)-65;while(t.length<=row)t.push([]);t[row][col]=d.values[0][0]===true||d.values[0][0]==='TRUE'?true:d.values[0][0]}return J({})}
+  if(rest==='/values:batchUpdate'){for(const d of r.request().postDataJSON().data){const q=d.range.match(/^'(.+)'!([A-Z])(\d+)(?::([A-Z])\d+)?$/),t=F[q[1]],row=Number(q[3])-1,c0=q[2].charCodeAt(0)-65;while(t.length<=row)t.push([]);d.values[0].forEach((v,j)=>{t[row][c0+j]=v===true||v==='TRUE'?true:v===false||v==='FALSE'?false:v})}return J({})}
   const ap=rest.match(/^\/values\/(.+):append$/);if(ap){F[tabName(ap[1])].push(...r.request().postDataJSON().values);return J({})}
-  const vp=rest.match(/^\/values\/(.+?)(:clear)?$/);if(vp){const t=tabName(vp[1]);if(vp[2]){F[t]=[];return J({})}if(m==='PUT'){F[t]=structuredClone(r.request().postDataJSON().values);return J({})}}
+  const vp=rest.match(/^\/values\/(.+?)(:clear)?$/);if(vp){const t=tabName(vp[1]);if(vp[2]){F[t]=[];return J({})}if(m==='PUT'){const one=vp[1].match(/!([A-Z])(\d+)$/),v=r.request().postDataJSON().values;if(one&&v.length===1&&v[0].length===1){const row=Number(one[2])-1,col=one[1].charCodeAt(0)-65;while(F[t].length<=row)F[t].push([]);F[t][row][col]=v[0][0]===true||v[0][0]==='TRUE'?true:v[0][0];return J({})}F[t]=structuredClone(v);return J({})}}
   return J({});
  });
  const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -138,6 +138,40 @@ async function main(){
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
   /* 社長の端末には出さない */
   await p.evaluate(()=>{PC.db.settings.data.admin=true;PC.render()});assert.equal(await p.locator('#home-syncall').count(),0);
+ });
+ await check('v1.50.165 月をまたいでも・遅れて入っても：今月のカードの毎日の確認に、まだ確認していない受注の日が出る。押すと前月のタブのその日に印。確定した月は出さない（400px）',async()=>{
+  /* 12/2。11月は確定前（1/14確定）、9月は確定済み（11/14）。11/30の受注は12/2に遅れて入った */
+  const conf=k=>{const [y,m]=k.split('-').map(Number),n=new Date(y,m,0).getDate();return [['会社','日','社長','本部長','GM']].concat(['CP','AT','CPY'].flatMap(co=>Array.from({length:n},(_,i)=>[co,i+1,false,false,false])))};
+  for(const k of ['2026-09','2026-11','2026-12'])F[k+' 確認']=conf(k);
+  F['2026-09 受注'].push(['CP',30,1,50000]);F['2026-11 受注'].push(['CP',29,2,30000],['CP',30,3,40000]);F['2026-12 会社']=coRows();F['2026-12 担当']=st('2026-12');F['2026-12 受注']=[['会社','日','受注件数','受注金額'],['CP',1,1,10000]];
+  F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===29)[2]=true;
+  await p.clock.setFixedTime(new Date('2026-12-02T00:30:00Z'));
+  await p.evaluate(async()=>{PC.db.settings.data.admin=true;PC.G.exp=Date.now()+3600e3;await PC.salesLoad();PC.ui.salesMonth='2026-12';PC.ui.salesMonthPicked=true;PC.ui.salesCoOpen={CP:true};PC.go('stats')});
+  await p.evaluate(()=>{document.querySelectorAll('details[data-fold="sales"]').forEach(d=>d.open=true);document.querySelectorAll('details.sales-card').forEach(d=>d.open=true)});
+  assert.deepEqual(await p.evaluate(()=>PC.dchkList(PC.ui.sales,'CP',null,{}).map(x=>x.date+'/'+x.k)),['2026-11-30/boss','2026-12-01/boss'],'9/30 (fixed month) and 11/29 (already checked) are not listed');
+  const box=p.locator(card+' .sales-dchk');assert.match(await box.textContent(),/11\/30\s*CP\s*3件・40,000円/);assert.match(await box.textContent(),/12\/1\s*CP\s*1件・10,000円/);
+  assert.equal(await p.locator(card+'>summary .sales-quick [data-act=salesdchk]').count(),2);
+  await p.locator(card+' .sales-dchk [data-act=salesdchk][data-key="2026-11"][data-dday="30"]').click();await p.waitForFunction(()=>!PC.ui.salesBusy);
+  assert.equal(await p.evaluate(()=>PC.ui.salesMsg&&PC.ui.salesMsg.text),'CP：11/30の受注の社長の確認を付けました');
+  assert.equal(F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===30)[2],true,'marked in the November tab');
+  assert.deepEqual(await p.evaluate(()=>PC.dchkList(PC.ui.sales,'CP',null,{}).map(x=>x.date)),['2026-12-01']);
+  const err=await p.evaluate(async()=>{try{await PC.salesDayChk('2026-09','CP',30,'boss');return ''}catch(e){return e.message}});assert.match(err,/9月はもう確定しているので、毎日の確認は付けられません/);
+  /* 社長 12/1 6:55「まとめて確認OK」：2日分以上あると、件数と合計を確かめてまとめて付ける */
+  F['2026-12 受注'].push(['CP',2,2,25000]);await p.evaluate(async()=>{await PC.salesLoad();PC.render()});await p.evaluate(()=>document.querySelectorAll('details.sales-card').forEach(d=>d.open=true));
+  const all=p.locator(card+' [data-act=salesdchkall][data-k=boss]');assert.match(await all.textContent(),/表示中の2日分をまとめて確認済みにする（社長）/);
+  let dlg='';p.once('dialog',d=>{dlg=d.message();d.accept()});await all.click();await p.waitForFunction(()=>!PC.ui.salesBusy);
+  assert.match(dlg,/CPの社長の確認を、2日分（受注金額の合計 35,000円）まとめて付けます/);assert.equal(await p.evaluate(()=>PC.ui.salesMsg.text),'CP：2日分の社長の確認を付けました');
+  assert.deepEqual([1,2].map(d=>F['2026-12 確認'].find(r=>r[0]==='CP'&&r[1]===d)[2]),[true,true]);assert.equal(await p.locator(card+' .sales-dchk-list li').count(),0);
+  /* 社長 12/1 6:55「1は出す」：確認のあとで受注の数字が直ったら、その日の印を外して、理由つきでもう一度出す */
+  await p.evaluate(()=>{PC.ui.salesMonth='2026-11';PC.ui.salesEdOpen=true;PC.ui.salesEd={co:'CP',kind:'day',day:'29'};PC.render()});await p.evaluate(()=>document.querySelectorAll('#stats-sales details').forEach(d=>d.open=true));
+  await p.fill('#se_day_amt','33,000');await p.click('[data-act=salessave]');await p.waitForFunction(()=>!PC.ui.salesBusy);
+  assert.equal(await p.evaluate(()=>PC.ui.salesMsg&&PC.ui.salesMsg.ok),true,await p.evaluate(()=>JSON.stringify(PC.ui.salesMsg)));
+  const r29=F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===29);assert.deepEqual(r29.slice(2,5),[false,false,false]);assert.match(String(r29[5]),/^数字が直ったので再確認（12\/2）$/);
+  assert.equal(F['2026-11 確認'][0][5],'再確認','header for the new column');
+  await p.evaluate(()=>{PC.ui.salesMonth='2026-12';PC.render()});await p.evaluate(()=>document.querySelectorAll('details.sales-card').forEach(d=>d.open=true));
+  assert.match(await p.textContent(card+' .sales-dchk-list'),/11\/29\s*CP\s*2件・33,000円数字が直ったので再確認（12\/2）/);
+  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
+  await p.locator(card).screenshot({path:path.join(require('node:os').tmpdir(),'sales-dchk-400.png')});
  });
  assert.deepEqual(errors,[]);await browser.close();server.close();console.log(JSON.stringify({passed:results.length,results},null,1));
 }
