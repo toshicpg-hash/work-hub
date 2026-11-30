@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.163" title="使い方マニュアルを開く">v1.50.163・11/30更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.163" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.164" title="使い方マニュアルを開く">v1.50.164・11/30更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.164" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.163"></script>
+<script src="./share-management.js?v=1.50.164"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.163"></script>
-<script src="./calendar-view-scope.js?v=1.50.163"></script>
+<script src="./view-scope.js?v=1.50.164"></script>
+<script src="./calendar-view-scope.js?v=1.50.164"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2939,7 +2939,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.163";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.164";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3138,7 +3138,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.163" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.163" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.164" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.164" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4697,7 +4697,7 @@ const rvStale=(S,M,co)=>rvPeople(S,M,co).filter(x=>x.stale);
 const rvText=x=>x.last?md(x.last)+"（"+(x.ago===0?"今日":x.ago+"日前")+"）":"なし";
 const rvStaleText=a=>a.map(x=>x.name+"："+(x.last?md(x.last)+"から"+x.ago+"日":"見直しなし")).join("・");
 /* v1.50.163 トシさんの気づき（11/30「売上報告を更新しないとボタンを押せないようになっているはずだけど、更新せずに確認ボタンが押せる」）：
-   その月の会社の行の「更新日」（HUBで数字を直して保存した日）が3日より前、または空なら、確認のボタン（今月の毎日・確定前の毎日・まだ確定していない月の月1回）は押せない。
+   確定前の月（今なら10月）の会社の行の「更新日」（HUBで数字を直して保存した日）が3日より前、または空なら、その月の確認のボタン（確定前の毎日・月1回）は押せない（v1.50.164 で今月の分は外した）。
    「見直した（変わりなし）」だけでは外れない（担当の見直しの止めはそのまま）。確定した月の月1回の確認は止めない */
 const UPD_DAYS=3;
 function salesUpdDay(key,v){const t=String(v??"").trim(),f=(y,mo,d)=>y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
@@ -4706,7 +4706,9 @@ function salesUpdDay(key,v){const t=String(v??"").trim(),f=(y,mo,d)=>y+"-"+Strin
   const y=Number(key.slice(0,4));let d=f(y,+m[1],+m[2]);if(d<key+"-01")d=f(y+1,+m[1],+m[2]);if(d>todayS())d=f(Number(d.slice(0,4))-1,+m[1],+m[2]);return d}
 function salesUpd(M,co){const c=M&&M.cos.find(x=>x.co===co),day=c?salesUpdDay(M.key,c["更新日"]):"",ago=day?rvAgo(day):null;return {day,ago,stale:!day||ago>UPD_DAYS}}
 /* 止めるか：まだ確定していない月で、更新日が古い（空） */
-const salesUpdBlock=(M,co)=>!!M&&salesPrelim(M.key)&&salesUpd(M,co).stale;
+/* v1.50.164 決まりごと一覧No.20・専務の回答（11/30 21:20）：今月の担当の数字は、前の月が確定してから入れる（今月の担当が0なのは正常）。
+   今月の毎日の確認は「前日の受注」を見るもの（受注は自動で入り、更新日は変わらない）。だから止めるのは確定前の月（今なら10月）だけにする */
+const salesUpdBlock=(M,co)=>!!M&&pchkMonth(M.key)&&salesUpd(M,co).stale;
 const salesUpdText=(co,u)=>co+"の会社の数字の更新日が"+(u.day?md(u.day)+"（"+u.ago+"日前）":"入っていません");
 function salesUpdGate(key,co){const S=ui.sales,M=S&&S.months.find(m=>m.key===key);if(!salesUpdBlock(M,co))return;
   throw Error(salesUpdText(co,salesUpd(M,co))+"なので、確認は押せません。"+UPD_DAYS+"日以内に数字を直して保存してから押してください（「見直した（変わりなし）」だけでは押せません）")}
@@ -6706,6 +6708,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.164",text:"売上報告で、更新日が古いと確認を押せない止めは、確定前の月（今なら10月）だけにしました。今月の毎日の確認（前日の受注を見るもの）は、今までどおり押せます。"},
  {v:"1.50.163",text:"売上報告の確認のボタン（今月の毎日の確認・確定前の毎日の確認・まだ確定していない月の月1回の確認）は、その会社の数字の更新日が3日より前だと押せなくなりました。数字を直して保存すると押せます。「見直した（変わりなし）」だけでは押せません。"},
  {v:"1.50.162",admin:true,text:"「みんなの同期の状況」の説明の言葉を「社長が同期する」から「管理者が更新する」に変えました。"},
  {v:"1.50.161",text:"ホームに「みんなの同期の状況」を足しました（押すと開きます）。全員の最終同期が分かります。今日まだ同期していない人は赤です。管理者が最後に更新した時点の内容です。"},
