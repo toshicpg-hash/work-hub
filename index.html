@@ -95,7 +95,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 
 .sync-time-fold .fold-hint{color:var(--accent,#2b6cb0);margin-left:4px}.sync-time-fold[open] .fold-hint{display:none}
 .sales-st tr.sales-wip td.num{color:var(--blue)}
-.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
+.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
 .syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.164" title="使い方マニュアルを開く">v1.50.164・11/30更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.164" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.165" title="使い方マニュアルを開く">v1.50.165・12/1更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.165" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.164"></script>
+<script src="./share-management.js?v=1.50.165"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.164"></script>
-<script src="./calendar-view-scope.js?v=1.50.164"></script>
+<script src="./view-scope.js?v=1.50.165"></script>
+<script src="./calendar-view-scope.js?v=1.50.165"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2939,7 +2939,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.164";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.165";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3138,7 +3138,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.164" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.164" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.165" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.165" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4624,6 +4624,36 @@ async function salesChkPress(co,k){
   const pd=salesChkPending();pd[[key,co,td,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
   return "record";
 }
+/* v1.50.165 トシさんの指示（12/1 6:46「11月分の受注確認が押せないと困る」、6:48「受注は遅い時間にもFAXやメールで来るので、だいたい次の日以降になる」、
+   6:49「入力者が欠勤や忘れていれば、何日か後になる場合もある」、6:55「D案進めて」）：今月の毎日の確認は「前日の1日分」ではなく、
+   「まだ自分の欄の確認が付いていない受注の日」を一覧で出す。月をまたいでも、何日遅れて入っても出す。押すと、その受注の日の確認の行（前月なら前月のタブ）の自分の欄に印。
+   前月が確定したら前月分は出さない（salesPrelim）。更新日の止めはかけない。確定前の月の確認（pchk）とは混ぜない（決まりごと一覧No.62）。
+   まだ決めていないこと：①確認のあとで数字が直った日を出し直すか ②たまった分の「まとめて確認」。どちらも今は作らない（dchkList の判定を変えれば足せる） */
+const dchkRoles=(co,me)=>D().admin?["boss"]:["hq","gm"].filter(k=>salesChkCan(me,co,k));
+function dchkList(S,co,me,pend){
+  if(!S)return [];const t=todayS(),cur=t.slice(0,7),roles=dchkRoles(co,me),out=[];if(!roles.length)return out;
+  for(const M of S.months){if(!(M.key===cur||(M.key<cur&&salesPrelim(M.key))))continue;
+    for(const x of M.days.filter(d=>d.co===co)){const day=Number(x.day),date=M.key+"-"+String(day).padStart(2,"0");if(!Number.isInteger(day)||date>t)continue;
+      if(x.n==null&&x.amt==null)continue;
+      const c=M.chk.find(q=>q.co===co&&q.day===day);if(!c)continue;
+      for(const k of roles)if(!c[k]&&!(pend||{})[[M.key,co,day,k].join("|")])out.push({key:M.key,day,date,n:x.n,amt:x.amt,k})}}
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+async function salesDayChk(key,co,day,k){
+  const S=ui.sales;if(!S)throw Error("先に読み込んでください");day=Number(day);
+  const me=k==="boss"?null:salesChkMe();if(k==="boss"?!D().admin:!salesChkCan(me,co,k))throw Error("この確認はできません（"+SMON_LABEL[k]+"・"+co+"）");
+  if(!(key===todayS().slice(0,7)||(key<todayS().slice(0,7)&&salesPrelim(key))))throw Error(Number(key.slice(5))+"月はもう確定しているので、毎日の確認は付けられません");
+  const M=S.months.find(m=>m.key===key),x=M&&M.chk.find(r=>r.co===co&&r.day===day);if(!x)throw Error("シートの確認のタブに、"+Number(key.slice(5))+"/"+day+"の"+co+"の行がありません");
+  await gAuthorize(true);
+  if((D().admin||salesCan())&&!S.view){const col=k==="boss"?"C":SCHK_COL[k];
+    await gReq(SHEETS+"/"+encodeURIComponent(S.id)+"/values/"+encodeURIComponent("'"+x.tab+"'!"+col+x.row)+"?valueInputOption=USER_ENTERED",{method:"PUT",body:{values:[[true]]}});
+    await salesLoad();return "sheet"}
+  const id=D().sheetId;if(!id)throw Error("自分の記録シートにつないでから押してください");
+  if(!(await sheetTabNames(id)).includes(SCHK_TAB)){await addTab(id,SCHK_TAB);await sheetWrite(id,SCHK_TAB,[SCHK_COLS])}
+  await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(SCHK_TAB)+"!A:F")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:[[key,co,String(day),k,new Date().toISOString(),String(me.name||"")]]}});
+  const pd=salesChkPending();pd[[key,co,day,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
+  return "record";
+}
 /* v1.50.119 トシさんの指示：過去の月も、月に1回の確認（3社報告書で月ごとに入れていた確認日）を HUB から付ける。
    終わった月を開くと「この月の確認をした（今日）」が出る。押すと、その月の会社の行の「社長確認日・本部長確認日・GM確認日」に押した日（MM/DD・文字）が入る。
    もう日付が入っていても押せる（確定までは数字が変わるので、見直したらその日に書き換える）。だれができるかは毎日の確認と同じ（社長・本部長＝全社・その会社のGM）。
@@ -4754,7 +4784,7 @@ async function salesChkReflect(){
     const p=(d.staff||[]).find(q=>q.sheetId===x.s.sheetId&&!q.removed);if(!p)continue;
     for(const r of x.salesChk){const key=String(r["月"]||""),co=String(r["会社"]||""),day=Number(r["日"]),k=String(r["役割"]||""),at=String(r["押した日時"]||"");
       if(!SCHK_COL[k]||!salesChkCan(p,co,k)||!Number.isInteger(day))continue;
-      const pd=jstDay(at);if(!pd||pd!==key+"-"+String(day).padStart(2,"0"))continue;/* 押した日と同じ日の分だけ */
+      const pd=jstDay(at),dd=key+"-"+String(day).padStart(2,"0");if(!pd||pd<dd||pd>salesFixDate(key))continue;/* v1.50.165 その日以降に押したもの（確定日まで）。前は押した日と同じ日の分だけ */
       const M=S.months.find(m=>m.key===key),c=M&&M.chk.find(q=>q.co===co&&q.day===day);if(!c||c[k])continue;
       const a="'"+c.tab+"'!"+SCHK_COL[k]+c.row;if(seen.has(a))continue;seen.add(a);cells.push(a)}}
   /* v1.50.119 月ごとの確認（日＝「月」、役割＝hq_m・gm_m）：その月が終わってから押したものだけ。同じ月・会社・役割はいちばん新しく押した日 */
@@ -4877,12 +4907,15 @@ function salesSec(){
   const chkMe=salesChkMe(),pend=salesChkPending();
   const card=c=>{const ck=M.chk.filter(x=>x.co===c.co),upto=curM?tdN:lastD,tdc=curM?ck.find(x=>x.day===tdN):null;
     const lastChk=k=>{const d=ck.filter(x=>x[k]&&x.day<=upto).map(x=>x.day).sort((a,b)=>b-a)[0];return d?M.key.slice(5)+"/"+String(d).padStart(2,"0"):""};
+    /* v1.50.165 まだ確認していない受注の日（今月のカードだけ。前月で確定前の分も） */
+    const dl=curM?dchkList(S,c.co,chkMe,pend):[],dLab=x=>Number(x.key.slice(5))+'/'+x.day,dBtn=x=>'<button class="btn sm pri" type="button" data-act="salesdchk" data-key="'+h(x.key)+'" data-co="'+h(c.co)+'" data-dday="'+x.day+'" data-k="'+x.k+'"'+busy+'>'+dLab(x)+'の受注を確認済みにする（'+SMON_LABEL[x.k]+'）</button>';
+    const dBox=curM&&(admin||salesChkAny(chkMe))?'<div class="sales-dchk"><div class="sales-lab">まだ確認していない受注</div>'+(dl.length?'<ul class="sales-dchk-list">'+dl.map(x=>'<li><span class="num"><b>'+dLab(x)+'</b>　'+h(c.co)+'　'+(x.n==null?'—':x.n+'件')+'・'+y(x.amt)+'</span>'+dBtn(x)+'</li>').join("")+'</ul>':'<p class="note" style="margin:0">ありません（入っている受注は全部確認済みです）</p>')+'</div>':'';
     const chkBox=ck.length?'<div class="sales-chk"><div class="sales-lab">毎日の確認'+(curM?'（今日 '+tdN+'日）':'')+'</div>'+
       (curM?'<div class="row" style="gap:6px">'+SALES_ROLES.map(([k,l])=>{const on=!!(tdc&&tdc[k]);return '<span class="sales-chip '+(on?'on':'off')+'">'+l+' '+(on?'✓ 済':'未')+'</span>'}).join("")+'</div>':'')+
       '<div class="note num">'+(curM?'今月':'この月')+'（'+upto+'日まで）：'+SALES_ROLES.map(([k,l])=>l+' '+ck.filter(x=>x[k]&&x.day<=upto).length+'日').join("・")+'</div>'+
       /* v1.50.111 本部長・GMのボタン（その人の端末で、自分の会社の今日の分だけ）。社長の同期待ちの分は「反映待ち」。v1.50.120 ボタンは会社名の行の下（たたんだままでも押せる） */
-      (curM&&tdc?['hq','gm'].filter(k=>salesChkCan(chkMe,c.co,k)&&!tdc[k]&&pend[[M.key,c.co,tdN,k].join("|")]).map(k=>'<p class="note" style="margin:0">'+SCHK_LABEL[k]+'の確認：押しました（社長の端末の同期で、シートに入ります）</p>').join(""):'')+
-      (curM&&(admin||salesChkAny(chkMe))?'<p class="note sales-chk-hint" style="margin:0">前日の受注の件数・金額が入っていて、おかしな数字がないか見てから押してください。</p>':'')+
+      (curM?(()=>{const n=Object.keys(pend).filter(id=>{const q=id.split("|");if(q[1]!==c.co||!/^\d+$/.test(q[2])||!["hq","gm"].includes(q[3]))return false;const M2=S.months.find(m=>m.key===q[0]),r=M2&&M2.chk.find(z=>z.co===c.co&&z.day===Number(q[2]));return !!r&&!r[q[3]]}).length;return n?'<p class="note" style="margin:0">確認を '+n+' 件押しました（社長の端末の同期で、シートに入ります）</p>':''})():'')+
+      (curM&&(admin||salesChkAny(chkMe))?'<p class="note sales-chk-hint" style="margin:0">受注の件数・金額を見て、おかしな数字がないか確かめてから押してください。受注は次の日以降に入るので、まだ確認していない日の分をまとめて出します（前の月で確定前の分も）。</p>':'')+dBox+
       (curM&&!tdc?'<p class="note" style="margin:0">シートの確認のタブに今日の行がありません</p>':'')+'</div>':'';
     /* v1.50.139 確定前の月：毎日の確認（その月の会社の数字と担当者別の、今日の時点の数字を見る）。確定日を過ぎたら出さない */
     const pOn=pchkMonth(M.key),tdS=todayS(),pAll=pOn?(S.pchk||[]).filter(x=>x.key===M.key&&x.co===c.co&&x.date<=tdS):[],tdp=pAll.find(x=>x.date===tdS)||null;
@@ -4923,8 +4956,7 @@ function salesSec(){
     /* v1.50.120 トシさんの指示（C）：確認のボタンは、たたんだ欄の外（会社名の行のすぐ下）に出す。押しても欄は開け閉めしない
        v1.50.128 トシさんの指示：「社長の確認をした」では分かりにくい → 「10月分を確認済みにする（社長）」「今日の分を確認済みにする（社長）」 */
     const qb=[];
-    if(admin&&curM&&tdc&&!tdc.boss)qb.push(updX('<button class="btn sm pri" type="button" data-act="salescheck" data-co="'+h(c.co)+'"'+busy+'>今日の分を確認済みにする（社長）</button>'));
-    if(curM&&tdc)['hq','gm'].filter(k=>salesChkCan(chkMe,c.co,k)&&!tdc[k]&&!pend[[M.key,c.co,tdN,k].join("|")]).forEach(k=>qb.push(updX('<button class="btn sm pri" type="button" data-act="saleschk" data-co="'+h(c.co)+'" data-k="'+k+'"'+busy+'>今日の分を確認済みにする（'+SCHK_LABEL[k]+'）</button>')));
+    dl.slice(0,3).forEach(x=>qb.push(dBtn(x)));if(dl.length>3)qb.push('<span class="note sales-dchk-more">ほか '+(dl.length-3)+' 件は「毎日の確認」の欄の中</span>');
     pTodo.forEach(k=>qb.push(pBtnX(k)));
     monWho.filter(k=>!pend[[M.key,c.co,"月",k].join("|")]).forEach(k=>qb.push(updX(salesMonBtn(M.key,c.co,k,busy))));
     const quick=qb.length?'<span class="sales-quick">'+(updB?'<span class="sales-upd-why" role="status">'+updMsg+'</span>':'')+qb.join("")+'</span>':'';
@@ -6316,6 +6348,8 @@ document.addEventListener("click",e=>{
     salesPchkPress(key,co,k).then(w=>{ui.salesMsg={ok:true,text:co+"："+Number(key.slice(5))+"月（確定前）の今日の"+SMON_LABEL[k]+"の確認を"+(w==="sheet"?"付けました":"送りました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="salesrv"){if(ui.salesBusy)return;const key=el.dataset.key,co=el.dataset.co,name=el.dataset.name;ui.salesBusy=true;ui.salesMsg=null;ui.salesRvOpen={...(ui.salesRvOpen||{}),[co]:true};render();
     salesReview(key,co,name).then(w=>{ui.salesMsg={ok:true,text:co+"："+name+"の"+Number(key.slice(5))+"月の数字を、今日見直したことに"+(w==="sheet"?"しました":"しました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
+  if(a==="salesdchk"){if(ui.salesBusy)return;const key=el.dataset.key,co=el.dataset.co,day=Number(el.dataset.dday),k=el.dataset.k;ui.salesBusy=true;ui.salesMsg=null;render();
+    salesDayChk(key,co,day,k).then(w=>{ui.salesMsg={ok:true,text:co+"："+Number(key.slice(5))+"/"+day+"の受注の"+SMON_LABEL[k]+"の確認を"+(w==="sheet"?"付けました":"送りました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="saleschk"){if(ui.salesBusy)return;const co=el.dataset.co,k=el.dataset.k;ui.salesBusy=true;ui.salesMsg=null;render();
     salesChkPress(co,k).then(w=>{ui.salesMsg={ok:true,text:co+"：今日の"+SCHK_LABEL[k]+"の確認を"+(w==="sheet"?"付けました":"送りました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="salesmon"){if(ui.salesBusy)return;const key=el.dataset.key,co=el.dataset.co,k=el.dataset.k;ui.salesBusy=true;ui.salesMsg=null;render();
@@ -6708,6 +6742,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.165",text:"売上報告の今月の毎日の確認に「まだ確認していない受注」の一覧を出すようにしました。受注は次の日以降に入るので、前日の分だけでなく、遅れて入った日や前の月（確定前）の分もまとめて出ます。押すと、その受注の日に確認が入ります。"},
  {v:"1.50.164",text:"売上報告で、更新日が古いと確認を押せない止めは、確定前の月（今なら10月）だけにしました。今月の毎日の確認（前日の受注を見るもの）は、今までどおり押せます。"},
  {v:"1.50.163",text:"売上報告の確認のボタン（今月の毎日の確認・確定前の毎日の確認・まだ確定していない月の月1回の確認）は、その会社の数字の更新日が3日より前だと押せなくなりました。数字を直して保存すると押せます。「見直した（変わりなし）」だけでは押せません。"},
  {v:"1.50.162",admin:true,text:"「みんなの同期の状況」の説明の言葉を「社長が同期する」から「管理者が更新する」に変えました。"},

@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..'),ADMIN='toshi.cpg@gmail.com',STAFF='staff.sample@example.com',STAFF2='gm.sample@example.com',KEY='workhub_proto_v1';
-const hook='window.BB={get db(){return DB},get ui(){return ui},go,render,save,salesParse,homeSyncLabels,ordLoad,salesViewLoad,salesChkReflect,salesChkCan,salesSet,salesViewRows,gAuthorize,ordAfterSync,numSpecs,salesMonthEnsure,salesLoad,clientDefault,adminSync,sharedCheck,'+
+const hook='window.BB={get db(){return DB},get ui(){return ui},dchkList,go,render,save,salesParse,homeSyncLabels,ordLoad,salesViewLoad,salesChkReflect,salesChkCan,salesSet,salesViewRows,gAuthorize,ordAfterSync,numSpecs,salesMonthEnsure,salesLoad,clientDefault,adminSync,sharedCheck,'+
  'mock(){gLoadCalendarsRun=async()=>{G.cals=[];return G.cals};gReadRange=async()=>({events:[],calendars:[],missing:0});gKeepSave=()=>{};corpRun=async()=>[]}};';
 const GIS="window.google={accounts:{oauth2:{initTokenClient(cfg){return {requestAccessToken(){setTimeout(()=>cfg.callback({access_token:'tok:'+window.__acct,expires_in:3600,scope:cfg.scope}),5)}}}}}};";
 const G={files:{},n:0,calls:[]};
@@ -160,21 +160,29 @@ async function main(){
    assert.deepEqual(await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).first().evaluate(p=>[...p.querySelectorAll('.sales-chk')].map(x=>x.classList.contains('sales-mon')?'mon':'day')),['day','mon'],'daily box first');
    const box=()=>A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-chk:not(.sales-mon)'),qk=()=>A.p.locator('#stats-sales details.sales-card[data-sales-co="CP"]>summary .sales-quick');
    /* v1.50.120 確認のボタンは会社名の行のすぐ下（たたんだままでも押せる。押しても欄は開け閉めしない） */
-   /* v1.50.164 今月（11月）は、会社の更新日が古くても（11/05・今日 11/9）毎日の確認も月の確認も止めない（今月の担当は前の月の確定後に入れる。毎日の確認は前日の受注を見る） */
+   /* v1.50.165 今月の毎日の確認は「まだ確認していない受注の日」の一覧（前日だけでなく、遅れて入った日・確定前の前月も）。更新日が古くても止めない */
    {const fx=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),rows=fx.tabs.find(x=>x.title==='2026-11 会社').rows.slice(1);
-    for(const r of rows)r[14]='11/05';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');
-    await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});
-    assert.equal(await qk().locator('[data-act=salescheck]').isDisabled(),false,'current month is not blocked');assert.equal(await qk().locator('[data-act=salesmon]').isDisabled(),false);assert.equal(await qk().locator('.sales-upd-why').count(),0);}
-   await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});assert.equal(await qk().locator('[data-act=salescheck]').count(),1);assert.ok(await qk().locator('[data-act=salescheck]').isVisible(),'visible while the card is closed');
+    for(const r of rows)r[14]='11/05';
+    /* 今日（9日）の受注が入った（ふだんは次の日に入る） */
+    const od=fx.tabs.find(x=>x.title==='2026-11 受注').rows;for(const co of ['CP','AT','CPY'])od.push([co,9,2,120000]);
+    await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');}
+   await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});
+   const dl=await A.p.evaluate(()=>BB.dchkList(BB.ui.sales,'CP',null,{}).map(x=>x.key+'/'+x.day+'/'+x.k));
+   assert.ok(dl.includes('2026-11/9/boss'),'today (9) is not checked by the boss yet: '+dl.join(','));assert.ok(dl.every(x=>/\/boss$/.test(x)),'the boss device lists only the boss column');
+   assert.equal(await qk().locator('.sales-upd-why').count(),0,'no update-date stop for the current month');
+   const qb=await qk().locator('[data-act=salesdchk]').count();assert.equal(qb,Math.min(3,dl.length),'up to 3 buttons on the company row');
+   if(dl.length>3)assert.match(await qk().textContent(),new RegExp('ほか '+(dl.length-3)+' 件は「毎日の確認」の欄の中'));
+   assert.equal(await qk().locator('[data-act=salescheck]').count(),0,'the old "today" button is gone');assert.equal(await qk().locator('[data-act=salesmon]').isDisabled(),false);
    await A.p.evaluate(()=>{BB.ui.salesCoOpen={CP:true,AT:true,CPY:true};BB.render()});
    let t=await box().textContent();
    assert.match(t,/社長 未/);assert.match(t,/本部長 未/);assert.match(t,/GM 未/);assert.match(t,/今月（9日まで）：社長 8日・本部長 6日・GM 5日/);
+   assert.match(t,/まだ確認していない受注/);assert.equal(await box().locator('.sales-dchk-list li').count(),dl.length);assert.match(t,/11\/9\s*CP\s*\d+件・[\d,]+円/);
    if(width===400){await box().scrollIntoViewIfNeeded();await A.p.evaluate(()=>window.scrollBy(0,-200));await box().screenshot({path:path.join(require('node:os').tmpdir(),'sales-chk-before-400.png')})}
-   G.cellPuts=[];await qk().locator('[data-act=salescheck]').click();await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+   G.cellPuts=[];await box().locator('[data-act=salesdchk][data-key="2026-11"][data-dday="9"][data-k=boss]').click();await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.equal(await A.p.$eval('#stats-sales details.sales-card[data-sales-co="CP"]',d=>d.open),true,'pressing does not close the card');
    assert.deepEqual(G.cellPuts,["'2026-11 確認'!C10"],'only the one cell (CP, day 9) is written');
-   t=await box().textContent();assert.match(t,/社長 ✓ 済/);assert.match(t,/今月（9日まで）：社長 9日/);assert.equal(await qk().locator('[data-act=salescheck]').count(),0);
-   assert.match(await A.p.textContent('#stats-sales'),/CP：今日の社長の確認を付けました/);
+   t=await box().textContent();assert.match(t,/社長 ✓ 済/);assert.match(t,/今月（9日まで）：社長 9日/);assert.equal(await box().locator('[data-act=salesdchk][data-key="2026-11"][data-dday="9"]').count(),0);
+   assert.match(await A.p.textContent('#stats-sales'),/CP：11\/9の受注の社長の確認を付けました/);
    /* v1.50.113 はじめに開く月は今月（翌月のタブを先に作っても、空の翌月を開かない）。人が選んだ月はそのまま。社員に書き出すのは4か月 */
    {const r=await A.p.evaluate(()=>{const S=BB.ui.sales,mk=keys=>({...S,keys});const out=[];
       BB.ui.salesMonthPicked=false;BB.ui.salesMonth='';BB.salesSet(mk(['2026-09','2026-10','2026-11','2026-12']));out.push(BB.ui.salesMonth);
@@ -191,34 +199,38 @@ async function main(){
    /* シートを開ける端末（入力できる人のGM）：自分の会社の今日のGMのボタンだけ出て、押すとそのマスだけ書く */
    {const sid=await A.p.evaluate(()=>BB.db.settings.data.salesId),f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
     await A.p.evaluate(sid=>{const d=BB.db.settings.data;d.admin=false;d.salesEditId=sid;d.viewEmail='gm-cpy@example.com';BB.ui.viewList=[{name:'見本 四郎',email:'gm-cpy@example.com',role:'GM',gmCo:'CPY',sheetId:'recGM'}];BB.render()},sid);
-    const btns=await A.p.$$eval('#stats-sales [data-act=saleschk]',a=>a.map(b=>b.dataset.co+':'+b.dataset.k));assert.deepEqual(btns,['CPY:gm'],'only own company, GM');
-    assert.match(await A.p.locator('#stats-sales .panel').filter({hasText:'CPY横浜'}).locator('.sales-chk:not(.sales-mon)').textContent(),/前日の受注の件数・金額が入っていて、おかしな数字がないか見てから押してください/);
+    const btns=await A.p.$$eval('#stats-sales [data-act=salesdchk]',a=>[...new Set(a.map(b=>b.dataset.co+':'+b.dataset.k))]);assert.deepEqual(btns,['CPY:gm'],'only own company, GM');
+    assert.match(await A.p.locator('#stats-sales .panel').filter({hasText:'CPY横浜'}).locator('.sales-chk:not(.sales-mon)').textContent(),/受注の件数・金額を見て、おかしな数字がないか確かめてから押してください。受注は次の日以降に入るので/);
     assert.equal(await A.p.$$eval('#stats-sales [data-act=salescheck]',a=>a.length),0,'no boss button');
     const t9=tabOf(f,'2026-11 確認'),ri=t9.findIndex(r=>r[0]==='CPY'&&String(r[1])==='9')+1;
-    G.cellPuts=[];await A.p.click('#stats-sales [data-act=saleschk]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
-    assert.deepEqual(G.cellPuts,["'2026-11 確認'!E"+ri],'GM cell of CPY day 9');assert.match(await A.p.textContent('#stats-sales'),/CPY：今日のGMの確認を付けました/);
-    assert.equal(await A.p.$$eval('#stats-sales [data-act=saleschk]',a=>a.length),0,'gone after pressing');
+    G.cellPuts=[];await A.p.evaluate(()=>document.querySelector('#stats-sales [data-act=salesdchk][data-key="2026-11"][data-dday="9"]').click());await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+    assert.deepEqual(G.cellPuts,["'2026-11 確認'!E"+ri],'GM cell of CPY day 9');assert.match(await A.p.textContent('#stats-sales'),/CPY：11\/9の受注のGMの確認を付けました/);
+    assert.equal(await A.p.$$eval('#stats-sales [data-act=salesdchk][data-key="2026-11"][data-dday="9"]',a=>a.length),0,'gone after pressing');
     await A.p.evaluate(()=>{const d=BB.db.settings.data;d.admin=true;d.salesEditId='';d.viewEmail='';BB.ui.viewList=[];BB.render()});
     /* シートを開けない人の分：社長の同期で、記録シートの「売上の確認」からシートに入れる（してよい人・押した日がその日の分だけ） */
     const ra=t9.findIndex(r=>r[0]==='AT'&&String(r[1])==='9')+1;
     await A.p.evaluate(()=>{BB.db.settings.data.staff=[{name:'見本 六郎',email:'gm-at@example.com',role:'GM',gmCo:'AT',sheetId:'recAT'}];
       BB.ui.corp={at:Date.now(),data:[{ok:true,s:{sheetId:'recAT'},salesChk:[{'月':'2026-11','会社':'AT','日':'9','役割':'gm','押した日時':'2026-11-09T01:00:00.000Z'},{'月':'2026-11','会社':'CP','日':'9','役割':'gm','押した日時':'2026-11-09T01:00:00.000Z'},{'月':'2026-11','会社':'AT','日':'9','役割':'hq','押した日時':'2026-11-09T01:00:00.000Z'},{'月':'2026-11','会社':'AT','日':'8','役割':'gm','押した日時':'2026-11-09T01:00:00.000Z'}]}]}});
-    G.batch=[];const n=await A.p.evaluate(()=>BB.salesChkReflect());assert.equal(n,1);
-    assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>d.range)),["'2026-11 確認'!E"+ra],'only the allowed one, for the day it was pressed');
+    /* v1.50.165 その日より後に押したもの（遅れて入った受注の確認）も入れる。その日より前に押したもの・できない人のものは入れない */
+    const ra8=t9.findIndex(r=>r[0]==='AT'&&String(r[1])==='8')+1,at8=t9[ra8-1][4]===true;
+    G.batch=[];const n=await A.p.evaluate(()=>BB.salesChkReflect());assert.equal(n,at8?1:2);
+    assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>d.range)),["'2026-11 確認'!E"+ra].concat(at8?[]:["'2026-11 確認'!E"+ra8]),'only the allowed ones (day 9 on the day, day 8 one day late)');
     assert.equal(await A.p.evaluate(()=>BB.salesChkReflect()),0,'not written twice');
     await A.p.evaluate(()=>{BB.ui.corp=null;BB.db.settings.data.staff=[]});
     /* シートを開けない社員の端末（見るだけ）のGM：押すと自分の記録シートの「売上の確認」に1行書き、「社長の端末の同期で入ります」と出す */
     G.files.recAT000000000000000001={id:'recAT000000000000000001',name:'記録AT',owner:ADMIN,readers:[STAFF],created:'2026-10-01T00:00:00Z',perms:[],tabs:[{title:'案件',sheetId:0,rows:[]}]};
     const back=await A.p.evaluate(()=>{const d=BB.db.settings.data,o={sheetId:d.sheetId,salesId:d.salesId,id:BB.ui.sales.id};d.admin=false;d.salesEditId='';d.salesId='';d.sheetId='recAT000000000000000001';d.viewEmail='gm-at@example.com';
       BB.ui.viewList=[{name:'見本 六郎',email:'gm-at@example.com',role:'GM',gmCo:'CP',sheetId:'recAT000000000000000001'}];BB.ui.sales.id='view';BB.ui.sales.view=true;BB.render();return o});
-    assert.deepEqual(await A.p.$$eval('#stats-sales [data-act=saleschk]',a=>a.map(b=>b.dataset.co+':'+b.dataset.k)),['CP:gm'],'AT GM is already done today, so the CP GM is used here');
-    await A.p.click('#stats-sales [data-act=saleschk]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+    assert.deepEqual(await A.p.$$eval('#stats-sales [data-act=salesdchk]',a=>[...new Set(a.map(b=>b.dataset.co+':'+b.dataset.k))]),['CP:gm'],'own company (CP) GM');
+    await A.p.evaluate(()=>document.querySelector('#stats-sales [data-act=salesdchk][data-key="2026-11"][data-dday="9"]').click());await A.p.waitForFunction(()=>!BB.ui.salesBusy);
     const rt=G.files.recAT000000000000000001.tabs.find(x=>x.title==='売上の確認');assert.ok(rt,'tab made in own record sheet');
     assert.deepEqual(rt.rows[0],['月','会社','日','役割','押した日時','名前']);assert.deepEqual(rt.rows[1].slice(0,4),['2026-11','CP','9','gm']);assert.equal(rt.rows[1][5],'見本 六郎');
-    assert.match(await A.p.textContent('#stats-sales'),/CP：今日のGMの確認を送りました（社長の端末の同期でシートに入ります）/);
-    assert.match(await A.p.textContent('#stats-sales'),/GMの確認：押しました（社長の端末の同期で、シートに入ります）/);assert.equal(await A.p.$$eval('#stats-sales [data-act=saleschk]',a=>a.length),0);
+    assert.match(await A.p.textContent('#stats-sales'),/CP：11\/9の受注のGMの確認を送りました（社長の端末の同期でシートに入ります）/);
+    assert.match(await A.p.textContent('#stats-sales'),/確認を 1 件押しました（社長の端末の同期で、シートに入ります）/);assert.equal(await A.p.$$eval('#stats-sales [data-act=salesdchk][data-key="2026-11"][data-dday="9"]',a=>a.length),0);
     assert.ok(await overflow(A.p)<=0);
     await A.p.evaluate(o=>{const d=BB.db.settings.data;d.admin=true;d.sheetId=o.sheetId;d.salesId=o.salesId;d.viewEmail='';BB.ui.viewList=[];BB.ui.sales.id=o.id;BB.ui.sales.view=false;localStorage.removeItem('workhub_saleschk_pending_v1');BB.render()},back)}
+   /* 足した9日の受注を戻す（このあとの「数字を入れる」の試験は9日がまだない前提） */
+   {const fx=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t=fx.tabs.find(x=>x.title==='2026-11 受注');t.rows=t.rows.filter(r=>!(String(r[1])==='9'&&r[3]===120000));await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');}
    assert.match(await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).textContent(),/確認日\s*社長 11\/09/);
    for(const sm of await A.p.$$('#stats-sales details:not([data-fold]):not([hidden]):not(.sales-card) > summary'))await sm.click();
    /* v1.50.53 完了の行の数字は少し太く、施工中の行はふつう */
