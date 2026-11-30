@@ -29,7 +29,7 @@ async function google(r){
   if(rest==='/values:batchGet'){const ts=u.searchParams.getAll('ranges').map(x=>f.tabs.find(t=>t.title===tabName(x)));if(ts.some(t=>!t))return J({},400);const fm=u.searchParams.get('valueRenderOption')==='FORMULA';
    return J({valueRanges:ts.map(t=>{const v=structuredClone(t.rows);if(fm&&t.formulas)for(const [k,x] of Object.entries(t.formulas)){const [r,c]=k.split(',').map(Number);v[r][c]=x}return {values:v}})})}
   if(rest==='/values:batchUpdate'&&m==='POST'){const b=req.postDataJSON();G.batch=(G.batch||[]).concat([b]);f.modified=G.mod;
-   for(const d of b.data){const mm2=d.range.match(/^'(.+)'!([A-Z])(\d+)$/),t=f.tabs.find(x=>x.title===mm2[1].replace(/''/g,"'"));const r=Number(mm2[3])-1,c=mm2[2].charCodeAt(0)-65;while(t.rows.length<=r)t.rows.push([]);t.rows[r][c]=d.values[0][0]}return J({})}
+   for(const d of b.data){const mm2=d.range.match(/^'(.+)'!([A-Z])(\d+)(?::[A-Z]\d+)?$/),t=f.tabs.find(x=>x.title===mm2[1].replace(/''/g,"'"));const r=Number(mm2[3])-1,c=mm2[2].charCodeAt(0)-65;while(t.rows.length<=r)t.rows.push([]);d.values[0].forEach((v,j)=>{t.rows[r][c+j]=v})}return J({})}
   {const ap=rest.match(/^\/values\/(.+):append$/);if(ap&&m==='POST'){const t=f.tabs.find(x=>x.title===tabName(ap[1]));if(!t)return J({},400);G.appends=(G.appends||[]).concat([[t.title,req.postDataJSON().values[0]]]);t.rows.push(...structuredClone(req.postDataJSON().values));f.modified=G.mod;return J({})}}
   if(rest===':batchUpdate'){const replies=[];for(const q of req.postDataJSON().requests){const sid0=Math.max(0,...f.tabs.map(x=>x.sheetId||0))+1;replies.push(q.addSheet?{addSheet:{properties:{sheetId:sid0,title:q.addSheet.properties.title}}}:{});if(q.addSheet)f.tabs.push({title:q.addSheet.properties.title,sheetId:sid0,rows:[]});if(q.updateSheetProperties){const t=f.tabs.find(x=>x.sheetId===q.updateSheetProperties.properties.sheetId);if(q.updateSheetProperties.properties.title)t.title=q.updateSheetProperties.properties.title;if(q.updateSheetProperties.properties.gridProperties)t.grid=q.updateSheetProperties.properties.gridProperties}if(q.repeatCell||q.updateDimensionProperties||q.setDataValidation){const r=(q.repeatCell||q.updateDimensionProperties||q.setDataValidation).range,t=f.tabs.find(x=>x.sheetId===r.sheetId);(t.fmt=t.fmt||[]).push(q)}}return J({replies})}
   const vm=rest.match(/^\/values\/(.+?)(:clear)?$/);
@@ -336,14 +336,18 @@ async function main(){
    await A.p.fill('#se_day_n','4');await A.p.fill('#se_day_amt','120,000');G.batch=[];G.appends=[];
    await A.p.click('[data-act=salessave]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.deepEqual(G.appends,[['2026-11 受注',['CP',9,4,120000]]],await A.p.textContent('#stats-sales [role=status]:last-of-type')+JSON.stringify(await A.p.evaluate(()=>BB.ui.salesMsg)));
-   assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>[d.range,d.values[0][0]])),[["'2026-11 会社'!O2",'11/09']],'only 更新日 of CP');
+   /* v1.50.165 9日は社長の確認が付いていた（前の「今日の分」の印）ので、受注が入ったら印を外して「再確認」に理由を書く */
+   const r9c=tb('2026-11 確認').rows.findIndex(r=>r[0]==='CP'&&String(r[1])==='9')+1;
+   assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>[d.range,d.values[0]])),[["'2026-11 会社'!O2",['11/09']],["'2026-11 確認'!F1",['再確認']],["'2026-11 確認'!C"+r9c+":F"+r9c,[false,false,false,'受注が入る前の印だったので再確認（11/9）']]],'更新日 of CP, then the check of day 9 is cleared');
    assert.equal(G.batch[0].valueInputOption,'RAW');
    assert.match(await A.p.textContent('#stats-sales'),/シートに保存しました（2か所）/);assert.ok(await A.p.$eval('#stats-sales .sales-edit',d=>d.open),'stays open');
    /* ある日を直す：そのマスだけ */
    await A.p.selectOption('#se_day','3');assert.equal(await A.p.inputValue('#se_day_n'),tb('2026-11 受注').rows.find(r=>r[0]==='CP'&&r[1]===3)[2].toLocaleString('ja-JP'));
    await A.p.fill('#se_day_amt','777,000');G.batch=[];G.appends=[];await A.p.click('[data-act=salessave]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    const r3=tb('2026-11 受注').rows.findIndex(r=>r[0]==='CP'&&r[1]===3)+1;
-   assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>[d.range,d.values[0][0]])),[["'2026-11 受注'!D"+r3,777000]],'更新日 is already today, so only the amount');assert.deepEqual(G.appends,[]);
+   const r3c=tb('2026-11 確認').rows.findIndex(r=>r[0]==='CP'&&String(r[1])==='3')+1;
+   assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>[d.range,d.values[0][0]])),[["'2026-11 受注'!D"+r3,777000],["'2026-11 確認'!C"+r3c+":F"+r3c,false]],'更新日 is already today, so the amount, then the check of day 3 is cleared (the number changed)');assert.deepEqual(G.appends,[]);
+   assert.equal(tb('2026-11 確認').rows[r3c-1][5],'数字が直ったので再確認（11/9）');
    /* 会社の数字（AT の実績売上） */
    await A.p.click('[data-sales-edco="AT"]');await A.p.click('[data-sales-edkind="co"]');await A.p.fill('#se_co_3','8,888,888');G.batch=[];
    await A.p.click('[data-act=salessave]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);

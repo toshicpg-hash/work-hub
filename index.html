@@ -95,7 +95,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 
 .sync-time-fold .fold-hint{color:var(--accent,#2b6cb0);margin-left:4px}.sync-time-fold[open] .fold-hint{display:none}
 .sales-st tr.sales-wip td.num{color:var(--blue)}
-.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
+.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
 .syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
@@ -4104,7 +4104,7 @@ function salesParse(rows,only){
   const okDay=block(SALES_DAY,(r,row)=>{if(!coOk(r,row))return;const d=salesNum(r[1]);if(!Number.isInteger(d)||d<1||d>31)return out.bad.push(row+"行目の「日」");
     out.days.push({co:cell(r,0),day:d,n:num(r,2,row,"受注件数"),amt:num(r,3,row,"受注金額"),row})});
   const okChk=block(SALES_CHK,(r,row)=>{if(!coOk(r,row))return;const d=salesNum(r[1]);if(!Number.isInteger(d)||d<1||d>31)return out.bad.push(row+"行目の「日」");
-    out.chk.push({co:cell(r,0),day:d,boss:salesOn(r[2]),hq:salesOn(r[3]),gm:salesOn(r[4]),row})});
+    out.chk.push({co:cell(r,0),day:d,boss:salesOn(r[2]),hq:salesOn(r[3]),gm:salesOn(r[4]),re:cell(r,5),row})});
   const want=k=>!only||only.includes(k);
   if(!okChk&&only&&only.includes("chk"))out.bad.push("確認の表の見出し（"+SALES_CHK.join("｜")+"）が見つかりません");
   if(!okCo&&want("co"))out.bad.unshift("会社の表の見出し（"+SALES_CO.slice(0,5).join("｜")+"…）が見つかりません");
@@ -4532,7 +4532,25 @@ async function salesWrite(id,cells,adds){
   if(bad.length)throw Error("書きませんでした。"+bad.slice(0,3).join("／")+(bad.length>3?" ほか":"")+"。「読み直す」を押してから入れ直してください");
   if(cells.length)await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values:batchUpdate",{method:"POST",body:{valueInputOption:"RAW",data:cells.map(c=>({range:A1(c.tab)+"!"+salesColL(c.col)+c.row,values:[[c.next==null?"":c.next]]}))}});
   for(const a of adds)await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(a.tab)+"!A:D")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:[a.row]}});
+  /* v1.50.165 受注の数字が変わった・入った日は、その日の確認の印（社長・本部長・GM）を外して、もう一度確認に出す */
+  const hit=[];
+  for(const c of cells){if(!/ 受注$/.test(c.tab))continue;const r=(now[c.tab]||[])[c.row-1]||[],co=String(r[0]||"").trim(),day=Number(r[1]);if(COMPANIES.includes(co)&&Number.isInteger(day))hit.push({key:c.tab.slice(0,7),co,day,why:"数字が直ったので再確認"})}
+  for(const a of adds){if(!/ 受注$/.test(a.tab))continue;hit.push({key:a.tab.slice(0,7),co:String(a.row[0]),day:Number(a.row[1]),why:"受注が入る前の印だったので再確認"})}
+  if(hit.length)await dchkClear(id,hit);
   return cells.length+adds.length;
+}
+/* その日の確認の行の印を外し、F列（再確認）に理由を書く。印が1つもなければ何もしない */
+async function dchkClear(id,hit){
+  const tabs=[...new Set(hit.map(x=>x.key+" 確認"))];
+  const v=await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values:batchGet?"+tabs.map(t=>"ranges="+encodeURIComponent(A1(t))).join("&")).catch(()=>null);if(!v)return 0;
+  const data=[];
+  (v.valueRanges||[]).forEach((vr,i)=>{const rows=vr.values||[],t=tabs[i],h=rows.findIndex(r=>SALES_CHK.every((c,j)=>String((r||[])[j]??"").trim()===c));if(h<0)return;
+    if(String((rows[h]||[])[5]??"").trim()!=="再確認")data.push({range:A1(t)+"!F"+(h+1),values:[["再確認"]]});
+    for(const x of hit.filter(q=>q.key+" 確認"===t)){const ri=rows.findIndex((r,k)=>k>h&&String((r||[])[0]||"").trim()===x.co&&Number((r||[])[1])===x.day);if(ri<0)continue;const r=rows[ri];
+      if(![2,3,4].some(j=>salesOn(r[j])))continue;
+      data.push({range:A1(t)+"!C"+(ri+1)+":F"+(ri+1),values:[[false,false,false,x.why+"（"+md(todayS())+"）"]]})}});
+  if(data.some(d=>/:F\d+$/.test(d.range)))await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values:batchUpdate",{method:"POST",body:{valueInputOption:"USER_ENTERED",data}});
+  return data.length;
 }
 /* 画面の入力を読んで、変わったマスだけ書く。会社の「更新日」は今日にする */
 async function salesSave(){
@@ -4628,7 +4646,8 @@ async function salesChkPress(co,k){
    6:49「入力者が欠勤や忘れていれば、何日か後になる場合もある」、6:55「D案進めて」）：今月の毎日の確認は「前日の1日分」ではなく、
    「まだ自分の欄の確認が付いていない受注の日」を一覧で出す。月をまたいでも、何日遅れて入っても出す。押すと、その受注の日の確認の行（前月なら前月のタブ）の自分の欄に印。
    前月が確定したら前月分は出さない（salesPrelim）。更新日の止めはかけない。確定前の月の確認（pchk）とは混ぜない（決まりごと一覧No.62）。
-   まだ決めていないこと：①確認のあとで数字が直った日を出し直すか ②たまった分の「まとめて確認」。どちらも今は作らない（dchkList の判定を変えれば足せる） */
+   12/1 6:55「1は出す、2はまとめて確認OK」：①HUBが受注タブに書いた日（数字を直した・自動反映で入った・「直す」）は、その日の確認の印を外して理由を確認タブのF列「再確認」に書き、もう一度出す（dchkClear）
+   ②2日分以上あると「まとめて確認」（salesDayChkAll。押す前に件数と合計を確かめる） */
 const dchkRoles=(co,me)=>D().admin?["boss"]:["hq","gm"].filter(k=>salesChkCan(me,co,k));
 function dchkList(S,co,me,pend){
   if(!S)return [];const t=todayS(),cur=t.slice(0,7),roles=dchkRoles(co,me),out=[];if(!roles.length)return out;
@@ -4636,7 +4655,7 @@ function dchkList(S,co,me,pend){
     for(const x of M.days.filter(d=>d.co===co)){const day=Number(x.day),date=M.key+"-"+String(day).padStart(2,"0");if(!Number.isInteger(day)||date>t)continue;
       if(x.n==null&&x.amt==null)continue;
       const c=M.chk.find(q=>q.co===co&&q.day===day);if(!c)continue;
-      for(const k of roles)if(!c[k]&&!(pend||{})[[M.key,co,day,k].join("|")])out.push({key:M.key,day,date,n:x.n,amt:x.amt,k})}}
+      for(const k of roles)if(!c[k]&&!(pend||{})[[M.key,co,day,k].join("|")])out.push({key:M.key,day,date,n:x.n,amt:x.amt,k,re:c.re||""})}}
   return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 }
 async function salesDayChk(key,co,day,k){
@@ -4653,6 +4672,23 @@ async function salesDayChk(key,co,day,k){
   await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(SCHK_TAB)+"!A:F")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:[[key,co,String(day),k,new Date().toISOString(),String(me.name||"")]]}});
   const pd=salesChkPending();pd[[key,co,day,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
   return "record";
+}
+/* v1.50.165 トシさん 12/1 6:55「まとめて確認OK」：一覧に出ている、その会社・その役割の日をまとめて確認済みにする（だれができるかは1日ずつと同じ） */
+async function salesDayChkAll(co,k){
+  const S=ui.sales;if(!S)throw Error("先に読み込んでください");
+  const me=k==="boss"?null:salesChkMe();if(k==="boss"?!D().admin:!salesChkCan(me,co,k))throw Error("この確認はできません（"+SMON_LABEL[k]+"・"+co+"）");
+  const items=dchkList(S,co,me,salesChkPending()).filter(x=>x.k===k);if(!items.length)throw Error("まとめて確認するものがありません");
+  await gAuthorize(true);
+  if((D().admin||salesCan())&&!S.view){const col=k==="boss"?"C":SCHK_COL[k],data=[];
+    for(const x of items){const M=S.months.find(m=>m.key===x.key),c=M&&M.chk.find(r=>r.co===co&&r.day===x.day);if(c)data.push({range:"'"+c.tab+"'!"+col+c.row,values:[[true]]})}
+    if(data.length)await gReq(SHEETS+"/"+encodeURIComponent(S.id)+"/values:batchUpdate",{method:"POST",body:{valueInputOption:"USER_ENTERED",data}});
+    await salesLoad();return {n:data.length,w:"sheet"}}
+  const id=D().sheetId;if(!id)throw Error("自分の記録シートにつないでから押してください");
+  if(!(await sheetTabNames(id)).includes(SCHK_TAB)){await addTab(id,SCHK_TAB);await sheetWrite(id,SCHK_TAB,[SCHK_COLS])}
+  const at=new Date().toISOString();
+  await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(SCHK_TAB)+"!A:F")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:items.map(x=>[x.key,co,String(x.day),k,at,String(me.name||"")])}});
+  const pd=salesChkPending();for(const x of items)pd[[x.key,co,x.day,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
+  return {n:items.length,w:"record"};
 }
 /* v1.50.119 トシさんの指示：過去の月も、月に1回の確認（3社報告書で月ごとに入れていた確認日）を HUB から付ける。
    終わった月を開くと「この月の確認をした（今日）」が出る。押すと、その月の会社の行の「社長確認日・本部長確認日・GM確認日」に押した日（MM/DD・文字）が入る。
@@ -4909,7 +4945,7 @@ function salesSec(){
     const lastChk=k=>{const d=ck.filter(x=>x[k]&&x.day<=upto).map(x=>x.day).sort((a,b)=>b-a)[0];return d?M.key.slice(5)+"/"+String(d).padStart(2,"0"):""};
     /* v1.50.165 まだ確認していない受注の日（今月のカードだけ。前月で確定前の分も） */
     const dl=curM?dchkList(S,c.co,chkMe,pend):[],dLab=x=>Number(x.key.slice(5))+'/'+x.day,dBtn=x=>'<button class="btn sm pri" type="button" data-act="salesdchk" data-key="'+h(x.key)+'" data-co="'+h(c.co)+'" data-dday="'+x.day+'" data-k="'+x.k+'"'+busy+'>'+dLab(x)+'の受注を確認済みにする（'+SMON_LABEL[x.k]+'）</button>';
-    const dBox=curM&&(admin||salesChkAny(chkMe))?'<div class="sales-dchk"><div class="sales-lab">まだ確認していない受注</div>'+(dl.length?'<ul class="sales-dchk-list">'+dl.map(x=>'<li><span class="num"><b>'+dLab(x)+'</b>　'+h(c.co)+'　'+(x.n==null?'—':x.n+'件')+'・'+y(x.amt)+'</span>'+dBtn(x)+'</li>').join("")+'</ul>':'<p class="note" style="margin:0">ありません（入っている受注は全部確認済みです）</p>')+'</div>':'';
+    const dBox=curM&&(admin||salesChkAny(chkMe))?'<div class="sales-dchk"><div class="sales-lab">まだ確認していない受注</div>'+(dl.length?[...new Set(dl.map(x=>x.k))].map(k=>{const a=dl.filter(x=>x.k===k);return a.length>1?'<div class="row in-box"><button class="btn sm" type="button" data-act="salesdchkall" data-co="'+h(c.co)+'" data-k="'+k+'" data-n="'+a.length+'" data-amt="'+a.reduce((t,x)=>t+(x.amt||0),0)+'"'+busy+'>表示中の'+a.length+'日分をまとめて確認済みにする（'+SMON_LABEL[k]+'）</button></div>':''}).join("")+'<ul class="sales-dchk-list">'+dl.map(x=>'<li><span class="num"><b>'+dLab(x)+'</b>　'+h(c.co)+'　'+(x.n==null?'—':x.n+'件')+'・'+y(x.amt)+(x.re?'<span class="sales-dchk-re">'+h(x.re)+'</span>':'')+'</span>'+dBtn(x)+'</li>').join("")+'</ul>':'<p class="note" style="margin:0">ありません（入っている受注は全部確認済みです）</p>')+'</div>':'';
     const chkBox=ck.length?'<div class="sales-chk"><div class="sales-lab">毎日の確認'+(curM?'（今日 '+tdN+'日）':'')+'</div>'+
       (curM?'<div class="row" style="gap:6px">'+SALES_ROLES.map(([k,l])=>{const on=!!(tdc&&tdc[k]);return '<span class="sales-chip '+(on?'on':'off')+'">'+l+' '+(on?'✓ 済':'未')+'</span>'}).join("")+'</div>':'')+
       '<div class="note num">'+(curM?'今月':'この月')+'（'+upto+'日まで）：'+SALES_ROLES.map(([k,l])=>l+' '+ck.filter(x=>x[k]&&x.day<=upto).length+'日').join("・")+'</div>'+
@@ -6348,6 +6384,10 @@ document.addEventListener("click",e=>{
     salesPchkPress(key,co,k).then(w=>{ui.salesMsg={ok:true,text:co+"："+Number(key.slice(5))+"月（確定前）の今日の"+SMON_LABEL[k]+"の確認を"+(w==="sheet"?"付けました":"送りました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="salesrv"){if(ui.salesBusy)return;const key=el.dataset.key,co=el.dataset.co,name=el.dataset.name;ui.salesBusy=true;ui.salesMsg=null;ui.salesRvOpen={...(ui.salesRvOpen||{}),[co]:true};render();
     salesReview(key,co,name).then(w=>{ui.salesMsg={ok:true,text:co+"："+name+"の"+Number(key.slice(5))+"月の数字を、今日見直したことに"+(w==="sheet"?"しました":"しました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
+  if(a==="salesdchkall"){if(ui.salesBusy)return;const co=el.dataset.co,k=el.dataset.k,n=Number(el.dataset.n),amt=Number(el.dataset.amt);
+    if(!confirm(co+"の"+SMON_LABEL[k]+"の確認を、"+n+"日分（受注金額の合計 "+Math.round(amt).toLocaleString("ja-JP")+"円）まとめて付けます。よろしいですか？"))return;
+    ui.salesBusy=true;ui.salesMsg=null;render();
+    salesDayChkAll(co,k).then(r=>{ui.salesMsg={ok:true,text:co+"："+r.n+"日分の"+SMON_LABEL[k]+"の確認を"+(r.w==="sheet"?"付けました":"送りました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="salesdchk"){if(ui.salesBusy)return;const key=el.dataset.key,co=el.dataset.co,day=Number(el.dataset.dday),k=el.dataset.k;ui.salesBusy=true;ui.salesMsg=null;render();
     salesDayChk(key,co,day,k).then(w=>{ui.salesMsg={ok:true,text:co+"："+Number(key.slice(5))+"/"+day+"の受注の"+SMON_LABEL[k]+"の確認を"+(w==="sheet"?"付けました":"送りました（社長の端末の同期でシートに入ります）")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="saleschk"){if(ui.salesBusy)return;const co=el.dataset.co,k=el.dataset.k;ui.salesBusy=true;ui.salesMsg=null;render();
@@ -6742,7 +6782,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.165",text:"売上報告の今月の毎日の確認に「まだ確認していない受注」の一覧を出すようにしました。受注は次の日以降に入るので、前日の分だけでなく、遅れて入った日や前の月（確定前）の分もまとめて出ます。押すと、その受注の日に確認が入ります。"},
+ {v:"1.50.165",text:"売上報告の今月の毎日の確認に「まだ確認していない受注」の一覧を出すようにしました。受注は次の日以降に入るので、前日の分だけでなく、遅れて入った日や前の月（確定前）の分もまとめて出ます。押すと、その受注の日に確認が入ります。まとめて確認もできます。確認したあとで数字が直った日は、もう一度出ます。"},
  {v:"1.50.164",text:"売上報告で、更新日が古いと確認を押せない止めは、確定前の月（今なら10月）だけにしました。今月の毎日の確認（前日の受注を見るもの）は、今までどおり押せます。"},
  {v:"1.50.163",text:"売上報告の確認のボタン（今月の毎日の確認・確定前の毎日の確認・まだ確定していない月の月1回の確認）は、その会社の数字の更新日が3日より前だと押せなくなりました。数字を直して保存すると押せます。「見直した（変わりなし）」だけでは押せません。"},
  {v:"1.50.162",admin:true,text:"「みんなの同期の状況」の説明の言葉を「社長が同期する」から「管理者が更新する」に変えました。"},

@@ -27,7 +27,7 @@ async function main(){
   if(m==='GET'&&!rest)return J({properties:{title:'見本'},sheets:Object.keys(F).map((t,i)=>({properties:{title:t,sheetId:i}}))});
   if(rest==='/values:batchGet')return J({valueRanges:U.searchParams.getAll('ranges').map(x=>({values:structuredClone(F[tabName(x)]||[])}))});
   if(rest===':batchUpdate'){for(const q of r.request().postDataJSON().requests)if(q.addSheet)F[q.addSheet.properties.title]=[];return J({replies:[{}]})}
-  if(rest==='/values:batchUpdate'){for(const d of r.request().postDataJSON().data){const q=d.range.match(/^'(.+)'!([A-Z])(\d+)$/),t=F[q[1]],row=Number(q[3])-1,col=q[2].charCodeAt(0)-65;while(t.length<=row)t.push([]);t[row][col]=d.values[0][0]===true||d.values[0][0]==='TRUE'?true:d.values[0][0]}return J({})}
+  if(rest==='/values:batchUpdate'){for(const d of r.request().postDataJSON().data){const q=d.range.match(/^'(.+)'!([A-Z])(\d+)(?::([A-Z])\d+)?$/),t=F[q[1]],row=Number(q[3])-1,c0=q[2].charCodeAt(0)-65;while(t.length<=row)t.push([]);d.values[0].forEach((v,j)=>{t[row][c0+j]=v===true||v==='TRUE'?true:v===false||v==='FALSE'?false:v})}return J({})}
   const ap=rest.match(/^\/values\/(.+):append$/);if(ap){F[tabName(ap[1])].push(...r.request().postDataJSON().values);return J({})}
   const vp=rest.match(/^\/values\/(.+?)(:clear)?$/);if(vp){const t=tabName(vp[1]);if(vp[2]){F[t]=[];return J({})}if(m==='PUT'){const one=vp[1].match(/!([A-Z])(\d+)$/),v=r.request().postDataJSON().values;if(one&&v.length===1&&v[0].length===1){const row=Number(one[2])-1,col=one[1].charCodeAt(0)-65;while(F[t].length<=row)F[t].push([]);F[t][row][col]=v[0][0]===true||v[0][0]==='TRUE'?true:v[0][0];return J({})}F[t]=structuredClone(v);return J({})}}
   return J({});
@@ -156,6 +156,20 @@ async function main(){
   assert.equal(F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===30)[2],true,'marked in the November tab');
   assert.deepEqual(await p.evaluate(()=>PC.dchkList(PC.ui.sales,'CP',null,{}).map(x=>x.date)),['2026-12-01']);
   const err=await p.evaluate(async()=>{try{await PC.salesDayChk('2026-09','CP',30,'boss');return ''}catch(e){return e.message}});assert.match(err,/9月はもう確定しているので、毎日の確認は付けられません/);
+  /* 社長 12/1 6:55「まとめて確認OK」：2日分以上あると、件数と合計を確かめてまとめて付ける */
+  F['2026-12 受注'].push(['CP',2,2,25000]);await p.evaluate(async()=>{await PC.salesLoad();PC.render()});await p.evaluate(()=>document.querySelectorAll('details.sales-card').forEach(d=>d.open=true));
+  const all=p.locator(card+' [data-act=salesdchkall][data-k=boss]');assert.match(await all.textContent(),/表示中の2日分をまとめて確認済みにする（社長）/);
+  let dlg='';p.once('dialog',d=>{dlg=d.message();d.accept()});await all.click();await p.waitForFunction(()=>!PC.ui.salesBusy);
+  assert.match(dlg,/CPの社長の確認を、2日分（受注金額の合計 35,000円）まとめて付けます/);assert.equal(await p.evaluate(()=>PC.ui.salesMsg.text),'CP：2日分の社長の確認を付けました');
+  assert.deepEqual([1,2].map(d=>F['2026-12 確認'].find(r=>r[0]==='CP'&&r[1]===d)[2]),[true,true]);assert.equal(await p.locator(card+' .sales-dchk-list li').count(),0);
+  /* 社長 12/1 6:55「1は出す」：確認のあとで受注の数字が直ったら、その日の印を外して、理由つきでもう一度出す */
+  await p.evaluate(()=>{PC.ui.salesMonth='2026-11';PC.ui.salesEdOpen=true;PC.ui.salesEd={co:'CP',kind:'day',day:'29'};PC.render()});await p.evaluate(()=>document.querySelectorAll('#stats-sales details').forEach(d=>d.open=true));
+  await p.fill('#se_day_amt','33,000');await p.click('[data-act=salessave]');await p.waitForFunction(()=>!PC.ui.salesBusy);
+  assert.equal(await p.evaluate(()=>PC.ui.salesMsg&&PC.ui.salesMsg.ok),true,await p.evaluate(()=>JSON.stringify(PC.ui.salesMsg)));
+  const r29=F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===29);assert.deepEqual(r29.slice(2,5),[false,false,false]);assert.match(String(r29[5]),/^数字が直ったので再確認（12\/2）$/);
+  assert.equal(F['2026-11 確認'][0][5],'再確認','header for the new column');
+  await p.evaluate(()=>{PC.ui.salesMonth='2026-12';PC.render()});await p.evaluate(()=>document.querySelectorAll('details.sales-card').forEach(d=>d.open=true));
+  assert.match(await p.textContent(card+' .sales-dchk-list'),/11\/29\s*CP\s*2件・33,000円数字が直ったので再確認（12\/2）/);
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
   await p.locator(card).screenshot({path:path.join(require('node:os').tmpdir(),'sales-dchk-400.png')});
  });
