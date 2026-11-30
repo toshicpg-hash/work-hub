@@ -146,7 +146,7 @@ async function main(){
   F['2026-09 受注'].push(['CP',30,1,50000]);F['2026-11 受注'].push(['CP',29,2,30000],['CP',30,3,40000]);F['2026-12 会社']=coRows();F['2026-12 担当']=st('2026-12');F['2026-12 受注']=[['会社','日','受注件数','受注金額'],['CP',1,1,10000]];
   F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===29)[2]=true;
   await p.clock.setFixedTime(new Date('2026-12-02T00:30:00Z'));
-  await p.evaluate(async()=>{PC.db.settings.data.admin=true;PC.G.exp=Date.now()+3600e3;await PC.salesLoad();PC.ui.salesMonth='2026-12';PC.ui.salesMonthPicked=true;PC.ui.salesCoOpen={CP:true};PC.go('stats')});
+  await p.evaluate(async()=>{PC.db.settings.data.dchkStart='';PC.db.settings.data.admin=true;PC.G.exp=Date.now()+3600e3;await PC.salesLoad();PC.ui.salesMonth='2026-12';PC.ui.salesMonthPicked=true;PC.ui.salesCoOpen={CP:true};PC.go('stats')});
   await p.evaluate(()=>{document.querySelectorAll('details[data-fold="sales"]').forEach(d=>d.open=true);document.querySelectorAll('details.sales-card').forEach(d=>d.open=true)});
   assert.deepEqual(await p.evaluate(()=>PC.dchkList(PC.ui.sales,'CP',null,{}).map(x=>x.date+'/'+x.k)),['2026-11-30/boss','2026-12-01/boss'],'9/30 (fixed month) and 11/29 (already checked) are not listed');
   const box=p.locator(card+' .sales-dchk');assert.match(await box.textContent(),/11\/30\s*CP\s*3件・40,000円/);assert.match(await box.textContent(),/12\/1\s*CP\s*1件・10,000円/);
@@ -162,6 +162,14 @@ async function main(){
   let dlg='';p.once('dialog',d=>{dlg=d.message();d.accept()});await all.click();await p.waitForFunction(()=>!PC.ui.salesBusy);
   assert.match(dlg,/CPの社長の確認を、2日分（受注金額の合計 35,000円）まとめて付けます/);assert.equal(await p.evaluate(()=>PC.ui.salesMsg.text),'CP：2日分の社長の確認を付けました');
   assert.deepEqual([1,2].map(d=>F['2026-12 確認'].find(r=>r[0]==='CP'&&r[1]===d)[2]),[true,true]);assert.equal(await p.locator(card+' .sales-dchk-list li').count(),0);
+  /* v1.50.166 社長 12/1 7:24「11/30からで」：開始日（既定 2026-11-30）より前の日は出さない・付けられない。直した日の印も外さない */
+  F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===29)[2]=false;await p.evaluate(async()=>{await PC.salesLoad()});
+  assert.deepEqual(await p.evaluate(()=>PC.dchkList(PC.ui.sales,'CP',null,{}).map(x=>x.date)),[],'11/29 is before the start date');
+  assert.match(await p.evaluate(async()=>{try{await PC.salesDayChk('2026-11','CP',29,'boss');return ''}catch(e){return e.message}}),/11\/29は毎日の確認の開始日（11\/30）より前なので、付けられません/);
+  const ex=await p.evaluate(()=>PC.salesViewRows(PC.ui.salesRaw,'2026-12-02T00:30:00Z').find(r=>r[0]==='毎日の確認の開始日'));assert.equal(ex[1],'2026-11-30','exported for view devices');
+  assert.equal(await p.evaluate(ex=>PC.salesViewParse(PC.salesViewRows(PC.ui.salesRaw,'2026-12-02T00:30:00Z')).dchkStart,ex),'2026-11-30');
+  /* 開始日を前にずらすと出る（HUBの設定で変えたとき） */
+  await p.evaluate(()=>{PC.db.settings.data.dchkStart='2026-11-01'});F['2026-11 確認'].find(r=>r[0]==='CP'&&r[1]===29)[2]=true;await p.evaluate(async()=>{await PC.salesLoad()});
   /* 社長 12/1 6:55「1は出す」：確認のあとで受注の数字が直ったら、その日の印を外して、理由つきでもう一度出す */
   await p.evaluate(()=>{PC.ui.salesMonth='2026-11';PC.ui.salesEdOpen=true;PC.ui.salesEd={co:'CP',kind:'day',day:'29'};PC.render()});await p.evaluate(()=>document.querySelectorAll('#stats-sales details').forEach(d=>d.open=true));
   await p.fill('#se_day_amt','33,000');await p.click('[data-act=salessave]');await p.waitForFunction(()=>!PC.ui.salesBusy);

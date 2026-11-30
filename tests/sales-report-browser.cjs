@@ -162,6 +162,8 @@ async function main(){
    /* v1.50.120 確認のボタンは会社名の行のすぐ下（たたんだままでも押せる。押しても欄は開け閉めしない） */
    /* v1.50.165 今月の毎日の確認は「まだ確認していない受注の日」の一覧（前日だけでなく、遅れて入った日・確定前の前月も）。更新日が古くても止めない */
    {const fx=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),rows=fx.tabs.find(x=>x.title==='2026-11 会社').rows.slice(1);
+    /* v1.50.166 架空の表は11月の日なので、開始日を前にずらして試す（ふだんは 2026-11-30） */
+    await A.p.evaluate(()=>{BB.db.settings.data.dchkStart='2026-09-01';BB.save()});
     for(const r of rows)r[14]='11/05';
     /* 今日（9日）の受注が入った（ふだんは次の日に入る） */
     const od=fx.tabs.find(x=>x.title==='2026-11 受注').rows;for(const co of ['CP','AT','CPY'])od.push([co,9,2,120000]);
