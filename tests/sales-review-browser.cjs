@@ -1,13 +1,14 @@
 /* Synthetic fixtures only (fictional IDs and numbers). Google requests are answered by an in-memory fake; no live accounts or network writes.
-   v1.50.159 確定前の月の担当ごとの「最後に見直した日」。3日以内に見直していない担当がいる会社は、確定前の確認を押せない */
+   v1.50.159 確定前の月の担当ごとの「最後に見直した日」。3日以内に見直していない担当がいる会社は、確定前の確認を押せない
+   v1.50.163 会社の数字の更新日が3日より前（空）だと、確認（今月・確定前の毎日、確定していない月の月1回）は押せない。「見直した」だけでは外れない */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..'),results=[];
-const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,rvPeople,salesPchkPress,salesReview,DSCOPE,GSCOPE};';
+const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,rvPeople,salesPchkPress,salesReview,salesUpd,salesUpdDay,salesMonPress,salesChkPress,DSCOPE,GSCOPE};';
 const SALES='salesfixture00000000000002';
 const CO=['会社','目標売上','目標粗利','実績売上','実績粗利','前月売上','前月粗利','最終粗利予想','人件費','Notes未入力','社長確認日','本部長確認日','GM確認日','GMの名前','更新日'];
-const coRows=()=>[CO,['CP',100,50,80,40,0,0,'','','','','','','見本GM','11/20'],['AT',100,50,30,10,0,0,'','','','','','','見本GM2','11/20'],['CPY',100,50,70,30,0,0,'','','','','','','見本GM3','11/20']];
+const coRows=()=>[CO,['CP',100,50,80,40,0,0,'','','','','','','見本GM','11/23'],['AT',100,50,30,10,0,0,'','','','','','','見本GM2','11/23'],['CPY',100,50,70,30,0,0,'','','','','','','見本GM3','11/23']];
 const st=k=>[['会社','区分','担当','状態','物件数','基準値','金額','粗利']].concat(k==='2026-10'?[['CP','見本部','見本A','完了',1,'',1000,500],['CP','見本部','見本A','施工中',2,'',2000,''],['CP','見本部','見本B','完了',0,'',0,0],['CP','見本部','見本B','施工中',1,'',3000,''],['CP','','営業外売上（見本）','その他',1,'',100,100]]:[]);
 let server,browser,origin;
 const check=async(name,fn)=>{await fn();results.push(name);console.log('PASS',name)};
@@ -77,6 +78,27 @@ async function main(){
   assert.deepEqual(await st('2026-11-21'),[['見本A',3,false],['見本B',3,false]]);
   assert.deepEqual(await st('2026-11-20'),[['見本A',4,true],['見本B',4,true]]);
   await p.evaluate(async()=>{await PC.salesLoad()});
+ });
+ await check('v1.50.163 会社の更新日が3日より前だと、見直しがそろっていても確定前・月1回の確認は押せず、理由を出す。確定した月の月1回は止めない（400px）',async()=>{
+  /* 今は 11/24（社長は今日の確定前の確認を押し済み）。10月の会社の行の更新日を 11/20（4日前）にする */
+  F['2026-10 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/20'});await p.evaluate(async()=>{await PC.salesLoad()});await open();
+  assert.equal(await p.locator(card+' .sales-rv-why').count(),0,'reviews are all fresh');
+  assert.match(await p.textContent(card+'>summary .sales-quick .sales-upd-why'),/まだ押せません：CPの会社の数字の更新日が11\/20（4日前）。3日以内に数字を直して保存すると押せます（「見直した（変わりなし）」だけでは押せません）。/,'on the company row');
+  assert.match(await p.textContent(card+' .sales-mon .sales-upd-why'),/11\/20（4日前）/,'and in the monthly box');
+  assert.equal(await p.locator(card+' .sales-mon [data-act=salesmon][data-k=boss]').isDisabled(),true,'monthly check of the unfixed month');
+  for(const fn of ['pchk','mon']){const err=await p.evaluate(async fn=>{try{fn==='pchk'?await PC.salesPchkPress('2026-10','CP','boss'):await PC.salesMonPress('2026-10','CP','boss');return ''}catch(e){return e.message}},fn);
+   assert.match(err,/CPの会社の数字の更新日が11\/20（4日前）なので、確認は押せません/,fn)}
+  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
+  await p.locator(card).screenshot({path:path.join(require('node:os').tmpdir(),'sales-upd-400.png')});
+  /* 空・年またぎ・3日前は押せる */
+  assert.deepEqual(await p.evaluate(()=>[PC.salesUpdDay('2026-10','11/21'),PC.salesUpdDay('2026-10','10/30'),PC.salesUpdDay('2026-10','2026/11/2'),PC.salesUpdDay('2026-10',''),PC.salesUpdDay('2026-10','見本')]),['2026-11-21','2026-10-30','2026-11-02','','']);
+  F['2026-10 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/21'});await p.evaluate(async()=>{await PC.salesLoad()});await open();
+  assert.equal(await p.locator(card+' .sales-upd-why').count(),0,'3 days ago is fine');assert.equal(await p.locator(card+' .sales-mon [data-act=salesmon][data-k=boss]').isDisabled(),false);
+  /* 確定した月（9月）は、更新日が古くても月1回の確認を止めない */
+  F['2026-09 会社'].forEach(r=>{if(r[0]==='CP')r[14]='10/01'});await p.evaluate(async()=>{await PC.salesLoad()});
+  await p.evaluate(()=>{PC.ui.salesMonth='2026-09';PC.ui.salesMonthPicked=true;PC.render()});await p.evaluate(()=>document.querySelectorAll('details.sales-card').forEach(d=>d.open=true));
+  assert.equal(await p.locator(card+' .sales-mon [data-act=salesmon][data-k=boss]').isDisabled(),false,'fixed month is not blocked');assert.equal(await p.locator(card+' .sales-upd-why').count(),0);
+  F['2026-10 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/23'});F['2026-09 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/23'});await p.evaluate(async()=>{await PC.salesLoad()});
  });
  await check('GM・本部長の端末（売上報告を開けない）：記録シートの「売上の確認」に rv の行を書き、社長の同期で「担当の見直し」に入る。できない人のものは入れない',async()=>{
   await p.evaluate(()=>{const d=PC.db.settings.data;d.staff=[{name:'見本 本部',sheetId:'sheetHQ',role:'全社',company:'CP,CPY,AT',gmCo:'CP',removed:false},{name:'見本 社員',sheetId:'sheetST',role:'社員',company:'CP',gmCo:'',removed:false}];

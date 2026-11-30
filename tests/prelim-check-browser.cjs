@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'),results=[];
 const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,DSCOPE,GSCOPE};';
 const SALES='salesfixture00000000000002';
 const CO=['会社','目標売上','目標粗利','実績売上','実績粗利','前月売上','前月粗利','最終粗利予想','人件費','Notes未入力','社長確認日','本部長確認日','GM確認日','GMの名前','更新日'];
-const coRows=()=>[CO,['CP',100,50,80,40,0,0,'','','','','','','見本GM','11/20'],['AT',100,50,30,10,0,0,'','','','','','','見本GM2','11/20'],['CPY',100,50,70,30,0,0,'','','','','','','見本GM3','11/20']];
+const coRows=()=>[CO,['CP',100,50,80,40,0,0,'','','','','','','見本GM','11/23'],['AT',100,50,30,10,0,0,'','','','','','','見本GM2','11/23'],['CPY',100,50,70,30,0,0,'','','','','','','見本GM3','11/23']];
 const st=()=>[['会社','区分','担当','状態','物件数','基準値','金額','粗利']];
 let server,browser,origin;
 const check=async(name,fn)=>{await fn();results.push(name);console.log('PASS',name)};

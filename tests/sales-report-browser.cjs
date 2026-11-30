@@ -160,6 +160,16 @@ async function main(){
    assert.deepEqual(await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).first().evaluate(p=>[...p.querySelectorAll('.sales-chk')].map(x=>x.classList.contains('sales-mon')?'mon':'day')),['day','mon'],'daily box first');
    const box=()=>A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-chk:not(.sales-mon)'),qk=()=>A.p.locator('#stats-sales details.sales-card[data-sales-co="CP"]>summary .sales-quick');
    /* v1.50.120 確認のボタンは会社名の行のすぐ下（たたんだままでも押せる。押しても欄は開け閉めしない） */
+   /* v1.50.163 会社の更新日が3日より前（今日 11/9）だと、確認のボタンは押せず、理由を会社名の行に出す。更新日が3日以内になると押せる */
+   {const fx=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),rows=fx.tabs.find(x=>x.title==='2026-11 会社').rows.slice(1),keep=rows.map(r=>r[14]);
+    for(const r of rows)r[14]='11/05';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');
+    await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});
+    assert.equal(await qk().locator('[data-act=salescheck]').isDisabled(),true,'stale 更新日 blocks the boss check');assert.equal(await qk().locator('[data-act=salesmon]').isDisabled(),true,'and the monthly check of an unfixed month');
+    assert.match(await qk().locator('.sales-upd-why').textContent(),/まだ押せません：CPの会社の数字の更新日が11\/5（4日前）。3日以内に数字を直して保存すると押せます（「見直した（変わりなし）」だけでは押せません）。/);
+    for(const r of rows)r[14]='11/06';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');
+    await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});assert.equal(await qk().locator('[data-act=salescheck]').isDisabled(),false,'3 days ago is still fine');assert.equal(await qk().locator('.sales-upd-why').count(),0);
+    /* 架空の表の更新日は 11/03 なので、このあとの確認の試験のために 11/08 にしておく */
+    for(const r of rows)r[14]='11/08';void keep;await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]')}
    await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});assert.equal(await qk().locator('[data-act=salescheck]').count(),1);assert.ok(await qk().locator('[data-act=salescheck]').isVisible(),'visible while the card is closed');
    await A.p.evaluate(()=>{BB.ui.salesCoOpen={CP:true,AT:true,CPY:true};BB.render()});
    let t=await box().textContent();
@@ -243,6 +253,8 @@ async function main(){
   });
   await check('v1.50.119 終わった月の「この月の確認」（月に1回・押した日が会社の行の確認日に入る）と、月のタブを自動で作る '+width+'px',async()=>{
    await open(A.p);const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
+   /* v1.50.163 10月はまだ確定前（12/15確定）なので、更新日が古いと月の確認も押せない。架空の表の 10/03 を 11/08 にしておく */
+   for(const r of tabOf(f,'2026-10 会社'))if(['CP','AT','CPY'].includes(r[0]))r[14]='11/08';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');
    /* v1.50.120 今月も（どの月でも）月の確認ボタンを出す。会社名の行のすぐ下（たたんだままでも押せる） */
    await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});
    assert.deepEqual(await A.p.$$eval('#stats-sales details.sales-card>summary .sales-quick [data-act=salesmon]',a=>a.map(b=>b.dataset.co+':'+b.dataset.key)),['CP:2026-11','AT:2026-11','CPY:2026-11'],'the current month too');
