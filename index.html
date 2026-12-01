@@ -95,7 +95,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 
 .sync-time-fold .fold-hint{color:var(--accent,#2b6cb0);margin-left:4px}.sync-time-fold[open] .fold-hint{display:none}
 .sales-st tr.sales-wip td.num{color:var(--blue)}
-.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
+.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
 .syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.167" title="使い方マニュアルを開く">v1.50.167・12/1更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.167" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.168" title="使い方マニュアルを開く">v1.50.168・12/1更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.168" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.167"></script>
+<script src="./share-management.js?v=1.50.168"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.167"></script>
-<script src="./calendar-view-scope.js?v=1.50.167"></script>
+<script src="./view-scope.js?v=1.50.168"></script>
+<script src="./calendar-view-scope.js?v=1.50.168"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2967,7 +2967,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.167";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.168";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3166,7 +3166,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.167" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.167" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.168" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.168" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4255,6 +4255,25 @@ async function salesViewWriteAll(){
 function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;S.syncAll=raw.syncAll||null;S.dchkStart=raw.dchkStart||"";salesSet(S)}
 /* v1.50.161 社員の端末：ホームに「みんなの同期の状況」（たたんで出す。押すと開く）。社長の端末が最後に読んだ時点の値
    v1.50.162 トシさんの指示（11/30）：画面の言葉は「社長が同期する」ではなく「管理者が更新する」 */
+/* v1.50.168 トシさんの指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
+   見積額・入金額・請求額の「直し」の記録を、社長とGM・本部長の画面（ホーム）に一覧で出す。元は社員の記録シートの「入金」タブ（同期で読む）。
+   GM の端末は、見られる社員（自分の会社）の分だけ。直近14日。承認制は作らない（運用してから決める） */
+const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更"],FIX_DAYS=14;
+function fixRows(){
+  const data=(ui.corp&&ui.corp.data)||[],from=addDays(todayS(),-FIX_DAYS),out=[];
+  for(const x of data){if(!x||!x.ok||!x.s||x.s.removed||!Array.isArray(x.fix))continue;
+    for(const r of x.fix){const no=String(r["受付番号"]||""),d=String(r["日付"]||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<from)continue;
+      const c=(x.cases||[]).find(q=>String(q["受付番号"]||"")===no)||{};
+      out.push({date:d,co:String(c["会社"]||x.s.company||""),who:String(r["担当"]||c["担当"]||dispName(x.s)||x.s.name||""),no,prop:[r["物件"],r["部屋"]].map(v=>String(v??"").trim()).filter(Boolean).join(" "),kind:String(r["種類"]),text:String(r["区分"]||""),to:r["金額"]})}}
+  return out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+}
+function fixPanel(){
+  const me=salesChkMe();if(!(D().admin||(me&&["全社","GM"].includes(me.role))))return "";
+  const rows=fixRows();
+  return '<section class="sec" id="home-fixes"><details class="panel" data-keep-open="fixes"><summary>金額の直し（見積額・入金額・請求額）<span class="sales-open-sub">直近'+FIX_DAYS+'日・'+(rows.length?rows.length+'件':'なし')+'</span></summary>'+
+    '<p class="note" style="margin:0">社員が案件の金額を直した記録です（社員の次の同期のあとに出ます）。運営企画室が毎朝確かめて社長に報告します。</p>'+
+    (rows.length?'<ul class="fix-list">'+rows.map(r=>'<li><span class="num"><b>'+h(md(r.date))+'</b>　'+h(r.co)+'　'+h(r.who)+'</span><span>'+h(r.no)+'　'+h(r.prop)+'</span><span class="fix-what"><b>'+h(r.kind.replace("を変更",""))+'</b>　'+h(r.text)+'</span></li>').join("")+'</ul>':'<p class="note" style="margin:0">直近'+FIX_DAYS+'日の直しはありません。</p>')+'</details></section>';
+}
 function syncAllPanel(){
   if(D().admin)return "";const sa=ui.sales&&ui.sales.view&&ui.sales.syncAll;if(!sa||!sa.rows.length)return "";
   const t=todayS(),at=Date.parse(sa.at),when=Number.isFinite(at)?md(ymd(new Date(at)))+" "+hm(new Date(at)):"",
@@ -5867,7 +5886,7 @@ async function corpLoad(){
           tabs=tabs.concat(extra);corpTabsSet(s.sheetId,tabs,true);tabsAdded++;
           hasTodo=tabs.includes("ToDo");hasOrd=tabs.includes("指示");hasRep=tabs.includes(REPORT_TAB);hasCal=!viewer&&tabs.includes(CALREC_TAB);hasChk=!viewer&&tabs.includes(SCHK_TAB)}}
       s.lastSync=String(info["最終同期"]||"");
-      x={s,ok:true,salesChk:hasChk?objRows(v[SCHK_TAB]):null,calRec:hasCal?objRows(v[CALREC_TAB]).map(r=>String(r["Gmail"]||"").trim()).filter(mailOK):null,receiptRead:noRc?{state:"hidden",at:Date.now(),version:String(info["版"]||"")}:{...(globalThis.WorkHubSharedReceipts?WorkHubSharedReceipts.parseSheet(v["立替"]):{state:"invalid",message:"領収書の表示機能を読み込めません。"}),at:Date.now(),version:String(info["版"]||"")},cases:objRows(v["案件"]),rc:noRc?[]:rcFor(me,s,objRows(v["立替"])),todo:hasTodo?objRows(v["ToDo"]):null,orders:hasOrd?objRows(v["指示"]).filter(o=>o["指示ID"]):[],box,reports:hasRep?objRows(v[REPORT_TAB]).filter(r=>r["指示ID"]):[],mt,bmt:box===null?"":bmt,boxAt:boxSame?old.boxAt:started,rk:key,readAt:started,infoJ:viewer?JSON.stringify(v["情報"]||[]):undefined,ordJ:viewer?(hasOrd?JSON.stringify(v["指示"]||[]):"-"):undefined,boxJ:viewer&&boxOn?JSON.stringify(box):undefined}}
+      x={s,ok:true,salesChk:hasChk?objRows(v[SCHK_TAB]):null,calRec:hasCal?objRows(v[CALREC_TAB]).map(r=>String(r["Gmail"]||"").trim()).filter(mailOK):null,receiptRead:noRc?{state:"hidden",at:Date.now(),version:String(info["版"]||"")}:{...(globalThis.WorkHubSharedReceipts?WorkHubSharedReceipts.parseSheet(v["立替"]):{state:"invalid",message:"領収書の表示機能を読み込めません。"}),at:Date.now(),version:String(info["版"]||"")},cases:objRows(v["案件"]),fix:objRows(v["入金"]).filter(r=>FIX_KINDS.includes(String(r["種類"]||""))),rc:noRc?[]:rcFor(me,s,objRows(v["立替"])),todo:hasTodo?objRows(v["ToDo"]):null,orders:hasOrd?objRows(v["指示"]).filter(o=>o["指示ID"]):[],box,reports:hasRep?objRows(v[REPORT_TAB]).filter(r=>r["指示ID"]):[],mt,bmt:box===null?"":bmt,boxAt:boxSame?old.boxAt:started,rk:key,readAt:started,infoJ:viewer?JSON.stringify(v["情報"]||[]):undefined,ordJ:viewer?(hasOrd?JSON.stringify(v["指示"]||[]):"-"):undefined,boxJ:viewer&&boxOn?JSON.stringify(box):undefined}}
     catch(err){if(err.message==="signin")throw err;
       const wait=corpRetryWait(err,tries);why.push(corpErrKind(err)||String(err.status||err.message||"?"));if(wait!==null){if(corpErrKind(err)==="rate")cool=Math.max(cool,Date.now()+wait);await corpWait(wait);continue}
       x={s,ok:false,accessDenied:err.status===403||err.status===404,msg:corpReadMsg(err)+(tries>1?"・"+tries+"回試しました":""),status:err.status||(err.name==="AbortError"?"timeout":err.network?"network":"")}}
@@ -6166,7 +6185,7 @@ function render(){
 function renderBody(){
   if(ui.view==="rform"&&document.getElementById("rForm")){const ids={date:"r_date",payee:"r_payee",item:"r_item",amount:"r_amount",company:"r_co",method:"r_method",cardId:"r_card",cat:"r_cat",caseId:"r_case",site:"r_site",room:"r_room",jobNo:"r_job",note:"r_note"};ui.rDraft=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,val(id)]));}
   receiptReleaseURLs();
-  const v={home:vHome,company:vCompany,cases:vCases,new:vNew,detail:vDetail,todo:vTodo,requests:vRequests,cal:vCal,gantt:vGantt,stats:vStats,rcpt:vRcpt,rform:vRform}[ui.view]||vHome;
+  const v={home:()=>vHome()+fixPanel(),company:vCompany,cases:vCases,new:vNew,detail:vDetail,todo:vTodo,requests:vRequests,cal:vCal,gantt:vGantt,stats:vStats,rcpt:vRcpt,rform:vRform}[ui.view]||vHome;
   keepCapture();
   main.innerHTML=v();
   keepRestore();
@@ -6840,6 +6859,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.168",admin:true,text:"ホームに「金額の直し（見積額・入金額・請求額）」を出すようにしました（社長・本部長・GM）。社員が案件の金額を直した記録が、直近14日分、一覧で見られます。"},
  {v:"1.50.167",text:"案件で「見積額を直す」と「入金額を直す」ができるようになりました。見積を出したあとでも、入金済みでも、入力した本人の端末で直せます。理由を入れると、前と後の金額が残ります。"},
  {v:"1.50.166",text:"「まだ確認していない受注」に出すのは、11/30以降の受注の日だけにしました（それより前は、HUBで毎日の確認を始める前と、前の印の付け方の日のため）。"},
  {v:"1.50.165",text:"売上報告の今月の毎日の確認に「まだ確認していない受注」の一覧を出すようにしました。受注は次の日以降に入るので、前日の分だけでなく、遅れて入った日や前の月（確定前）の分もまとめて出ます。押すと、その受注の日に確認が入ります。まとめて確認もできます。確認したあとで数字が直った日は、もう一度出ます。"},
