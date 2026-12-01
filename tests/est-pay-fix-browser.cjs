@@ -54,6 +54,17 @@ const check=async(n,fn)=>{await fn();results.push(n);console.log('PASS',n)};
   const kinds=d.pay.filter(r=>r[0]==='U-9101').map(r=>r[5]);assert.ok(kinds.includes('見積額を変更')&&kinds.includes('入金額を変更'),kinds.join(','));
   const er=d.pay.find(r=>r[0]==='U-9101'&&r[5]==='見積額を変更');assert.equal(er[6],126500);assert.match(String(er[7]),/^1,265,000円→126,500円・見本 太郎（桁を入れ間違えた）・2026-12-01T/);
  });
+ await check('v1.50.168 社長のホームに「金額の直し」：社員の記録シートの「入金」タブの直しの行（直近14日）を、日付・会社・担当・受付番号・物件・何を・前→後で出す。古いもの・ほかの種類は出さない（400px）',async()=>{
+  await p.evaluate(()=>{BF.db.settings.data.admin=true;BF.ui.corp={at:Date.now(),data:[{ok:true,s:{name:'見本 太郎',company:'CP',sheetId:'s1'},cases:[{'受付番号':'U-9201','会社':'CP','担当':'見本 太郎'}],
+    fix:[{'受付番号':'U-9201','物件':'見本ハイツ','部屋':'101','担当':'見本 太郎','日付':'2026-12-01','種類':'見積額を変更','金額':126500,'区分':'1,265,000円→126,500円・見本 太郎（桁を入れ間違えた）・2026-12-01T11:00:00.000Z'},
+         {'受付番号':'U-9201','物件':'見本ハイツ','部屋':'101','担当':'見本 太郎','日付':'2026-11-10','種類':'入金額を変更','金額':1,'区分':'古い'}]},
+    {ok:true,s:{name:'見本 次郎',company:'AT',sheetId:'s2'},cases:[],fix:[{'受付番号':'U-9301','物件':'見本荘','部屋':'2','担当':'見本 次郎','日付':'2026-11-30','種類':'入金額を変更','金額':100000,'区分':'11/10の入金 1,000,000円→100,000円（桁を入れ間違えた）'}]}]};BF.go('home')});
+  const box=p.locator('#home-fixes');assert.equal(await box.count(),1);assert.match(await box.locator('summary').textContent(),/金額の直し（見積額・入金額・請求額）直近14日・2件/);
+  await box.locator('summary').click();const t=await box.textContent();
+  assert.match(t,/12\/1\s*CP\s*見本 太郎U-9201\s*見本ハイツ 101見積額\s*1,265,000円→126,500円/);assert.match(t,/11\/30\s*AT\s*見本 次郎U-9301\s*見本荘 2入金額\s*11\/10の入金 1,000,000円→100,000円/);assert.doesNotMatch(t,/古い/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow at 400px');
+  await p.evaluate(()=>{BF.db.settings.data.admin=false;BF.render()});assert.equal(await p.locator('#home-fixes').count(),0,'not for an ordinary staff device');
+ });
  assert.deepEqual(errors,[]);await c.close();
  console.log('ALL PASS',results.length);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();if(server)server.close()});
