@@ -540,12 +540,12 @@ input,select,textarea{min-width:0;max-width:100%}
 main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 .nav-in{height:auto;min-height:var(--nav-h)}.nav-in button{padding:6px 1px}
 .joblist{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.joblist li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;overflow-wrap:anywhere}.jobst>summary{cursor:pointer;font-weight:700}/* v1.50.105 1件を2行の枠に（1行目：会社・物件・日数、2行目：担当・仕事番号・受付番号。記録シートのIDは出さない） */.joblist li{display:block}.jobrow{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--card,#fff);border:1px solid var(--line,#d8dee0);border-radius:10px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer}.jobrow-1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.jobrow-1 b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.jobrow-d{margin-left:auto;white-space:nowrap}.jobrow-2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-align:left;font:inherit;cursor:pointer;text-decoration:underline}
-.billfix{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px}.billfix>summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.billfix,.fixbox{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px}.billfix>summary,.fixbox>summary{cursor:pointer;font-weight:700;color:var(--muted)}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.166" title="使い方マニュアルを開く">v1.50.166・12/1更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.166" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.167" title="使い方マニュアルを開く">v1.50.167・12/1更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.167" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.166"></script>
+<script src="./share-management.js?v=1.50.167"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.166"></script>
-<script src="./calendar-view-scope.js?v=1.50.166"></script>
+<script src="./view-scope.js?v=1.50.167"></script>
+<script src="./calendar-view-scope.js?v=1.50.167"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -942,7 +942,9 @@ const unpaid=c=>c.stage==="billed"&&remainOf(c)>0;
 /* Accounting exchange: a request to 経理 is answered by a 経理連絡 payment record or a "まだ入金なし" reply made on or after it */
 /* v1.50.96 請求額を直した記録（入金についてのやり取りに残す）。例：請求額を変更 100,000円→120,000円（追加工事） */
 const billFixText=x=>"請求額を変更 "+yen(x.from)+"→"+yen(x.to)+(x.dates?"・"+x.dates:"")+(x.reason?"（"+x.reason+"）":"");
-const payLogText=(x,sheet)=>x.kind==="req"?"経理に入金確認を依頼":x.kind==="billFix"?billFixText(x):sheet?"経理から返事（まだ入金なし）":"経理から返事：まだ入金なし";
+/* v1.50.167 入金額を直した記録 */
+const payFixText=x=>"入金額を変更 "+md(x.date)+"の入金 "+yen(x.from)+"→"+yen(x.to)+(x.reason?"（"+x.reason+"）":"");
+const payLogText=(x,sheet)=>x.kind==="req"?"経理に入金確認を依頼":x.kind==="billFix"?billFixText(x):x.kind==="payFix"?payFixText(x):sheet?"経理から返事（まだ入金なし）":"経理から返事：まだ入金なし";
 const lastReq=c=>(c.payLog||[]).filter(x=>x.kind==="req").map(x=>x.at).sort().pop()||"";
 const acctReplied=c=>{const r=lastReq(c);return !r||(c.payLog||[]).some(x=>x.kind==="noPay"&&x.at>=r)||(c.payments||[]).some(x=>x.by==="経理連絡"&&(x.at||x.date)>=r)};
 const lateDays=c=>unpaid(c)&&c.payDue&&c.payDue<todayS()?diffDays(todayS(),c.payDue):0;
@@ -1725,7 +1727,7 @@ function payPanel(c){
   const sum='<div class="sum"><div><div class="k">請求額</div><div class="v">'+yen(c.billAmount)+'</div></div><div><div class="k">入金済</div><div class="v">'+yen(paid)+'</div></div><div><div class="k">残額</div><div class="v"'+(rem>0&&late?' style="color:var(--red)"':'')+'>'+yen(Math.max(0,rem))+'</div></div></div>';
   if(c.stage==="paid")return '<div class="panel"><h3>入金済み（完了）</h3>'+sum+payHistory(c)+
     (rem<0?'<p class="note" style="margin:0;color:var(--amber)">請求額より '+yen(-rem)+' 多く入金されています。</p>':'')+
-    '<div class="row"><button class="btn sm" type="button" data-act="payundo">最後の入金記録を取り消す</button></div>'+billFixPanel(c)+'</div>';
+    '<div class="row"><button class="btn sm" type="button" data-act="payundo">最後の入金記録を取り消す</button></div>'+payFixPanel(c)+billFixPanel(c)+'</div>';
   return '<div class="panel"><h3>次にやること：入金の確認</h3>'+
     '<p style="margin:0" class="num">入金予定日 '+mdh(c.payDue)+(late?' <b style="color:var(--red)">'+late+'日遅れ</b>':'')+'　請求先 '+h(c.billTo)+'</p>'+
     (lastReq(c)?'<p style="margin:0" class="num">経理に確認依頼：'+md(lastReq(c))+(acctReplied(c)?'（返事あり）':'<b style="color:var(--amber)">（返事待ち）</b>')+'</p>':'')+sum+payHistory(c)+
@@ -1735,7 +1737,7 @@ function payPanel(c){
     '<label class="f full">だれからの情報か<select id="d_payby">'+["経理連絡","担当確認"].map(x=>'<option'+((lastReq(c)&&!acctReplied(c)?"経理連絡":"担当確認")===x?' selected':'')+'>'+x+'</option>').join("")+'</select></label></div>'+
     '<div class="row"><button class="btn pri" type="button" data-act="pay">入金を記録</button>'+(list?'<button class="btn sm" type="button" data-act="payundo">最後の入金記録を取り消す</button>':'')+'</div>'+
     (lastReq(c)&&!acctReplied(c)?'<div class="row"><button class="btn sm" type="button" data-act="acctnopay">経理から返事あり（まだ入金なし）</button></div>':'')+
-    '<p class="note" style="margin:0">一部だけの入金も記録できます。合計が請求額に届くと「入金済み（完了）」になります。</p>'+billFixPanel(c)+'</div>';
+    '<p class="note" style="margin:0">一部だけの入金も記録できます。合計が請求額に届くと「入金済み（完了）」になります。</p>'+payFixPanel(c)+billFixPanel(c)+'</div>';
 }
 /* v1.50.96 請求額を直す（追加工事・値引きなど。専務の質問 11/16）。請求済み・一部入金・入金済み（完了）のどれでも直せる。
    直せるのは、今「請求」を記録できる人と同じ（その案件の担当の端末）。前の金額・直した日・理由を「入金についてのやり取り」に残す。
@@ -1750,6 +1752,32 @@ function billFixPanel(c){
     '<div class="row"><button class="btn sm pri" type="button" data-act="billfix">請求額を直す</button></div>'+
     '<p class="note" style="margin:0">前の金額・直した日・理由は「入金についてのやり取り」に残ります。請求書は今までどおり作り直してください。</p>'+
     '<p class="note" style="margin:0">仕事番号 '+h(c.jobNo||"（なし）")+'：同じ仕事番号のまま金額が変わったときだけ使います。追加工事で別の仕事番号が振られたら、新しく受付してください（ここで足すと二重に数えます）。</p></details>';
+}
+/* v1.50.167 トシさんの指示（12/1 20:31「入金額が100万単位で違うと問題ある。見積額を間違えたときに直せないのは困る。間違いは人はする」、クロ経由）：
+   見積を出したあとの見積額を、どの段階でも（見積提出済・保留・受注・施工中・完工・請求済・入金済・失注）入力した本人の端末で直せる。受付番号はそのまま。
+   直す前と後の金額・直した日時・直した人・理由を案件の「見積額の直し」に残す。社長の端末の数字（今月の完工・受注額など）は、本人の次の同期で直した値になる。
+   立会で箇所を入れた案件は、見積額が箇所の合計なのでここでは直さない（箇所を直す） */
+const ESTFIX_STAGES=["quoted","hold","won","handed","working","built","billed","paid","lost"];
+const estFixable=c=>!!(c&&!c.ro&&!c.cancelledAt&&ESTFIX_STAGES.includes(c.stage)&&!(isTaikyo(c)&&c.items.length)&&DB.cases.filter(x=>x.id===c.id).length===1);
+const fixWho=()=>String((DB.settings.rcpt&&DB.settings.rcpt.name)||"").trim()||"この端末";
+function estFixPanel(c){
+  if(!estFixable(c))return "";const log=c.estLog||[];
+  return '<details class="fixbox estfix"'+(ui.estFixOpen===c.id?' open':'')+'><summary>見積額を直す（入れ間違いなど）</summary><div class="form">'+
+    '<label class="f">新しい見積額（税込・円）<input type="number" inputmode="numeric" min="0" id="d_estfix" value="'+h(c.estAmount??"")+'"></label>'+
+    '<label class="f full">直す理由（必ず）<input type="text" id="d_estfixwhy" maxlength="100" placeholder="例：桁を入れ間違えた"></label></div>'+
+    '<div class="row"><button class="btn sm pri" type="button" data-act="estfix">見積額を直す</button></div>'+
+    '<p class="note" style="margin:0">受付番号・段階・請求額・入金はそのままです。前の金額・直した日時・直した人・理由が下に残ります。社長の端末の数字は、次の同期で直した値になります。</p>'+
+    (log.length?'<ol class="hist">'+log.map(x=>'<li class="num">'+h(md(String(x.at||"").slice(0,10)))+' '+h(String(x.at||"").slice(11,16))+'　'+yen(x.from)+'→'+yen(x.to)+'　'+h(x.by||"")+(x.reason?'（'+h(x.reason)+'）':'')+'</li>').join("")+'</ol>':'')+'</details>';
+}
+/* v1.50.167 入金額を直す：記録した入金を1件選んで金額を直す（前は最後の1件を取り消すしかなかった）。前の金額・理由を「入金についてのやり取り」に残す */
+function payFixPanel(c){
+  const ps=c.payments||[];if(c.ro||!ps.length)return "";
+  return '<details class="fixbox payfix"'+(ui.payFixOpen===c.id?' open':'')+'><summary>入金額を直す（入れ間違いなど）</summary><div class="form">'+
+    '<label class="f full">直す入金<select id="d_payfixi">'+ps.map((x,i)=>'<option value="'+i+'">'+h(md(x.date))+'　'+h(yen(x.amount))+'（'+h(x.by||"区分なし")+'）</option>').join("")+'</select></label>'+
+    '<label class="f">正しい入金額（円）<input type="number" inputmode="numeric" min="1" id="d_payfixamt"></label>'+
+    '<label class="f full">直す理由（必ず）<input type="text" id="d_payfixwhy" maxlength="100" placeholder="例：桁を入れ間違えた"></label></div>'+
+    '<div class="row"><button class="btn sm pri" type="button" data-act="payfix">入金額を直す</button></div>'+
+    '<p class="note" style="margin:0">前の金額・直した日・理由は「入金についてのやり取り」に残ります。入金済みの合計が請求額に届けば「入金済み（完了）」、届かなければ「入金待ち」になります。</p></details>';
 }
 function emergencyTimeFields(value){
   const valid=typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value), parts=valid?value.split(":"):[];
@@ -1862,7 +1890,7 @@ function vDetail(){
   (c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site")?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
   (caseIdentityEditable(c)?'<div class="row"><button class="btn" type="button" data-caseidentity="'+h(c.id)+'">物件名・号室を直す</button></div>':'')+
   stepBar(c)+'</section>'+
-  caseDateWarning(c)+act+
+  caseDateWarning(c)+act+estFixPanel(c)+
   (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+
   '<div class="panel"><h3>受付内容</h3><dl class="kv">'+
     '<dt>住所</dt><dd>'+(c.addr?h(c.addr)+' <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:4px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(c.addr)+'">地図を開く</a>':'—')+
@@ -2939,7 +2967,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.166";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.167";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3138,7 +3166,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.166" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.166" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.167" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.167" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3694,7 +3722,9 @@ function dataRows(){
   for(const c of real){
     const base=[c.id,c.property,c.room,c.tantou];
     if(c.billDate)pay.push([...base,c.billDate,"請求",Number(c.billAmount)||0,c.billTo]);
-    for(const x of c.payLog||[])pay.push(x.kind==="billFix"?[...base,x.at,"請求額を変更",Number(x.to)||0,billFixText(x).replace(/^請求額を変更 /,"")]:[...base,x.at,payLogText(x,true),"",""]);
+    for(const x of c.payLog||[])pay.push(x.kind==="billFix"?[...base,x.at,"請求額を変更",Number(x.to)||0,billFixText(x).replace(/^請求額を変更 /,"")]:x.kind==="payFix"?[...base,x.at,"入金額を変更",Number(x.to)||0,payFixText(x).replace(/^入金額を変更 /,"")]:[...base,x.at,payLogText(x,true),"",""]);
+    /* v1.50.167 見積額を直した記録も残す（記録シートから戻すときに読み戻す） */
+    for(const x of c.estLog||[])pay.push([...base,String(x.at||"").slice(0,10),"見積額を変更",Number(x.to)||0,yen(x.from)+"→"+yen(x.to)+"・"+(x.by||"")+(x.reason?"（"+x.reason+"）":"")+"・"+String(x.at||"")]);
     for(const x of c.payments||[])pay.push([...base,x.date,"入金",Number(x.amount)||0,x.by||""]);
   }
   const S=RS();
@@ -3827,6 +3857,8 @@ async function sharedRestore(){
       if(k==="入金")c.payments.push({date:at,amount:Number(p["金額"])||0,by:str(p["区分"])});
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
+      else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
+      else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
       else if(k==="請求額を変更"){const m=str(p["区分"]).match(/^([\d,]+)円→([\d,]+)円(?:・([^（]*))?(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"billFix",at,from:m?n(m[1]):null,to:Number(p["金額"])||(m?n(m[2]):null),dates:m&&m[3]||"",reason:m&&m[4]||""})}
       else c.payLog.push({kind:"noPay",at});}
     next.cases.push(c);added.cases.push(no);}
@@ -6523,7 +6555,7 @@ document.addEventListener("click",e=>{
     viewerConnect(v).then(m=>{ui.obMsg={ok:true,text:"見る人用一覧につなぎました（"+roleLabel(m)+"）。"}},
       err=>{ui.obMsg={ok:false,text:err.message==="badid"?"リンクの形が違います（https://docs.google.com/spreadsheets/d/…）":err.message==="notview"?"見る人用の一覧ではありません。社長から届いた「見る人用のリンク」か確かめてください":err.message==="notviewer"?(err.me||"このアカウント")+" は、全社・GMの役割になっていません。社長に確かめてください":"つなげませんでした："+dMsg(err)}}).finally(()=>{ui.obBusy=false;render()});return}
   if(!c)return;
-  if(c.cancelledAt&&["plan","site","rushwin","quote","win","eizenwork","lose","precancel","hold","built","bill","billfix","pay","payundo","acctnopay","hand","reopen"].includes(a)){toast("受注後取消済みの案件は再開できません");return}
+  if(c.cancelledAt&&["plan","site","rushwin","quote","win","eizenwork","lose","precancel","hold","built","bill","billfix","estfix","payfix","pay","payundo","acctnopay","hand","reopen"].includes(a)){toast("受注後取消済みの案件は再開できません");return}
   if(a==="woncancelask"){if(c.stage!=="won"||c.cancelledAt)return;ui.wonCancel=c.id;render();document.getElementById("d_cancel_reason")?.focus();return}
   if(a==="woncancelno"){ui.wonCancel=null;render();return}
   if(a==="woncancelsave"){
@@ -6605,6 +6637,21 @@ document.addEventListener("click",e=>{
     if(remainOf(c)<=0){c.stage="paid";c.paidDate=pd;save();render();toast("入金済みにしました。この案件は完了です")}
     else{save();render();toast("入金を記録しました。残り "+yen(remainOf(c))+" です")}
     return}
+  if(a==="estfix"){if(!estFixable(c))return;ui.estFixOpen=c.id;
+    const t=val("d_estfix").trim(),why=val("d_estfixwhy").trim(),to=Number(t);
+    if(t===""||!Number.isFinite(to)||to<0){toast("新しい見積額を入れてください");return}
+    if(!why){toast("直す理由を入れてください（例：桁を入れ間違えた）");return}
+    const from=c.estAmount==null||c.estAmount===""?null:Number(c.estAmount);if(from===to){toast("見積額が変わっていません");return}
+    (c.estLog=c.estLog||[]).push({at:new Date().toISOString(),from,to,by:fixWho(),reason:why});c.estAmount=to;
+    ui.estFixOpen=null;save();render();toast("見積額を "+yen(from)+" → "+yen(to)+" に直しました",6000);return}
+  if(a==="payfix"){const ps=c.payments||[],i=Number(val("d_payfixi")),p=ps[i];ui.payFixOpen=c.id;if(c.ro||!p)return;
+    const to=Number(val("d_payfixamt")),why=val("d_payfixwhy").trim();
+    if(!(to>0)){toast("正しい入金額を入れてください");return}
+    if(!why){toast("直す理由を入れてください（例：桁を入れ間違えた）");return}
+    const from=Number(p.amount)||0;if(from===to){toast("入金額が変わっていません");return}
+    (c.payLog=c.payLog||[]).push({kind:"payFix",at:todayS(),date:p.date,from,to,reason:why});p.amount=to;
+    const was=c.stage;if(remainOf(c)<=0){c.stage="paid";c.paidDate=c.paidDate||ps.map(x=>x.date).filter(Boolean).sort().pop()||todayS()}else{c.stage="billed";c.paidDate=""}
+    ui.payFixOpen=null;save();render();toast("入金額を "+yen(from)+" → "+yen(to)+" に直しました"+(c.stage!==was?(c.stage==="paid"?"。合計が請求額に届いたので「入金済み（完了）」にしました":"。残りがあるので「入金待ち」に戻しました"):""),7000);return}
   if(a==="billfix"){if(!["billed","paid"].includes(c.stage)||!c.billDate)return;
     const amt=Number(val("d_fixamt")),why=val("d_fixwhy").trim(),bd=val("d_fixbdate"),due=val("d_fixpdue");ui.billFixOpen=c.id;
     if(!(amt>0)){toast("新しい請求額を入れてください");return}
@@ -6793,6 +6840,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.167",text:"案件で「見積額を直す」と「入金額を直す」ができるようになりました。見積を出したあとでも、入金済みでも、入力した本人の端末で直せます。理由を入れると、前と後の金額が残ります。"},
  {v:"1.50.166",text:"「まだ確認していない受注」に出すのは、11/30以降の受注の日だけにしました（それより前は、HUBで毎日の確認を始める前と、前の印の付け方の日のため）。"},
  {v:"1.50.165",text:"売上報告の今月の毎日の確認に「まだ確認していない受注」の一覧を出すようにしました。受注は次の日以降に入るので、前日の分だけでなく、遅れて入った日や前の月（確定前）の分もまとめて出ます。押すと、その受注の日に確認が入ります。まとめて確認もできます。確認したあとで数字が直った日は、もう一度出ます。"},
  {v:"1.50.164",text:"売上報告で、更新日が古いと確認を押せない止めは、確定前の月（今なら10月）だけにしました。今月の毎日の確認（前日の受注を見るもの）は、今までどおり押せます。"},
