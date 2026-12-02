@@ -65,6 +65,14 @@ async function main(){
   assert.deepEqual(F['担当の見直し'].slice(rv0).map(r=>r.slice(0,6)),[['2026-11','CP','例田 一郎','完了','2026-12-01','社長'],['2026-11','CP','例田 一郎','施工中','2026-12-01','社長'],['2026-11','CP','見本 花子','完了','2026-11-30','社長'],['2026-11','CP','見本 花子','施工中','2026-12-02','社長']]);
   assert.equal(F['担当の見直し'].length,rv0+4,'old rows kept');
   assert.match(await p.textContent('body'),/担当名を 4 マス、社員一覧の名前にそろえました（見直しの日 4 行を引き継ぎました）/);
+  /* v1.50.173 押したボタンのすぐ下（担当名をそろえる欄の中）にも結果を出す */
+  assert.match(await p.locator('#sales-nm [data-btn-st="salesnmgo"]').innerText(),/^✓ 済み：担当名を 4 マス/);
+ });
+ await check('v1.50.173 ボタンの下の表示：保存中は「保存中…」、失敗は「× 理由」。400pxではみ出しなし',async()=>{
+  const t=await p.evaluate(()=>{const out=[];PC.ui.btnSt={id:'salesnmgo',st:'busy',text:''};PC.render();out.push(document.querySelector('#sales-nm [data-btn-st="salesnmgo"]').textContent);
+   PC.ui.btnSt={id:'salesnmgo',st:'ng',text:'このシートに書く権限がありません'};PC.render();out.push(document.querySelector('#sales-nm [data-btn-st="salesnmgo"]').textContent);PC.ui.btnSt=null;PC.render();return out});
+  assert.deepEqual(t,['保存中…','× このシートに書く権限がありません']);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  });
  await check('後：見直しの最後の日は前と同じ（止めは変わらない）。画面もフルネーム。400pxではみ出しなし',async()=>{
   const ppl=await p.evaluate(()=>{const S=PC.ui.sales,M=S.months.find(m=>m.key==='2026-11');return PC.rvPeople(S,M,'CP').map(x=>[x.name,x.last,x.stale])});
