@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.168" title="使い方マニュアルを開く">v1.50.168・12/1更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.168" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.169" title="使い方マニュアルを開く">v1.50.169・12/2更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.169" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.168"></script>
+<script src="./share-management.js?v=1.50.169"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.168"></script>
-<script src="./calendar-view-scope.js?v=1.50.168"></script>
+<script src="./view-scope.js?v=1.50.169"></script>
+<script src="./calendar-view-scope.js?v=1.50.169"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -894,6 +894,9 @@ const staffOrder=()=>D().admin?D().staff:(ui.viewList||[]);
 /* 正規表示名と旧担当キーは分離。衝突を一覧順や役職で推測しない。 */
 const flatName=n=>String(n||"").replace(/[\s　]+/g,"");
 const ownNameProfile=()=>D().nameProfile?.sheetId===D().sheetId?D().nameProfile:null;
+/* v1.50.169 トシさんの指示（12/2 19:24「本人が操作しないで直す方法はないのかな」・19:25「本人が入れた表記でそろえる」）：
+   社長が「正規氏名の変更」で決めた名前があれば、それを自分の名前にする（精算書・締めの表・記録シートの「情報」）。同期で端末の設定もそろえる */
+const myName=()=>{const o=ownNameProfile();return String((o&&o.nameChangeId&&o.name)||RS().name||"").trim()};
 /* v1.50.72 社員の端末は社員一覧を持たないので、社長が記録シートの「担当の候補」に書いた社員の一覧（氏名・会社・シートID）を使う。
    前は自分と「黒木」「トシ」しか選べず、名字だけの「黒木」（専務と祐次郎さんのどちらか分からない）を選ぶしかなかった */
 const nameCands=()=>{const c=D().nameCands;return c&&c.sheetId===D().sheetId&&Array.isArray(c.list)?c.list:null};
@@ -2967,7 +2970,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.168";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.169";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3166,7 +3169,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.168" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.168" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.169" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3330,13 +3333,13 @@ async function rSend(title,text,fileName,no,makeSheets,list){
   finally{receiptSending=false;}
 }
 function rClearDl(){if(ui.dl)ui.dl.items.forEach(x=>URL.revokeObjectURL(x.url));ui.dl=null}
-const claimFile=(co,no)=>"立替精算書_"+co+"_"+no+"_"+(fileSafe(RS().name)||"未設定")+".xlsx";
+const claimFile=(co,no)=>"立替精算書_"+co+"_"+no+"_"+(fileSafe(myName())||"未設定")+".xlsx";
 function rSendClaim(no){const g=rClaims().find(x=>x.no===no);if(!g)return;const S=RS(),to=S.to[g.company]||"";
   const text=(to?to+"さん　":"")+"立替精算書（"+no+"）を送ります。"+g.list.length+"件・"+yen(rSum(g.list));
-  return rSend("立替精算書 "+no,text,claimFile(g.company,no),no,exportList=>rBook("立替精算書",["氏名",S.name||"（未設定）","","会社",g.company,"","提出先",to,"","精算書番号",no,"","作成日",slash(todayS())],no,exportList,g.company,true),g.list)}
+  return rSend("立替精算書 "+no,text,claimFile(g.company,no),no,exportList=>rBook("立替精算書",["氏名",myName()||"（未設定）","","会社",g.company,"","提出先",to,"","精算書番号",no,"","作成日",slash(todayS())],no,exportList,g.company,true),g.list)}
 function rSendCard(id,close){const k=cardOf(id);if(!k)return;const p=cardPeriods(k).find(x=>x.close===close);if(!p)return;const S=RS(),to=S.to[k.company]||"";
   const text=(to?to+"さん　":"")+"法人カードの締めの表（"+p.no+"）を送ります。"+p.list.length+"件・"+yen(rSum(p.list));
-  return rSend("法人カード 締めの表 "+p.no,text,"法人カード締め_"+k.company+"_"+p.no+"_"+(fileSafe(S.name)||"未設定")+".xlsx",p.no,exportList=>rBook("法人カード 締めの表",["氏名",S.name||"（未設定）","","会社",k.company,"","カード",k.name,"","締め期間",slash(p.from)+"〜"+slash(p.close),"","作成日",slash(todayS())],p.no,exportList,k.company,false),p.list)}
+  return rSend("法人カード 締めの表 "+p.no,text,"法人カード締め_"+k.company+"_"+p.no+"_"+(fileSafe(myName())||"未設定")+".xlsx",p.no,exportList=>rBook("法人カード 締めの表",["氏名",myName()||"（未設定）","","会社",k.company,"","カード",k.name,"","締め期間",slash(p.from)+"〜"+slash(p.close),"","作成日",slash(todayS())],p.no,exportList,k.company,false),p.list)}
 
 /* Reminders for home and ToDo: the day before a company's 精算日, the run-up to the 8月末 決算, and 90+ day old receipts */
 function rcptNotices(){
@@ -3404,7 +3407,7 @@ function vRcptBody(){
   }else{
     const opt=co=>'<select id="rs_pd_'+co+'">'+[[-1,"決まった日なし"],...WD.split("").map((w,i)=>[i,w+"曜日"])].map(([v,l])=>'<option value="'+v+'"'+(Number(S.payDays[co])===v?' selected':'')+'>'+l+'</option>').join("")+'</select>';
     body='<form id="rsetForm" class="panel"><h3>領収書の設定</h3>'+
-      '<label class="f">氏名（精算書に入ります）<input type="text" id="rs_name" value="'+h(S.name)+'" placeholder="例：山田 太郎"></label>'+
+      '<label class="f">氏名（精算書に入ります）<input type="text" id="rs_name" value="'+h(myName())+'" placeholder="例：山田 太郎"></label>'+(ownNameProfile()?.nameChangeId?'<p class="note" style="margin:0">社長が登録した名前です。同期のたびに社長の登録にそろいます。違うときは社長に伝えてください。</p>':'')+
       '<div class="form">'+COMPANIES.map(co=>'<label class="f">'+co+'（'+CO_LABEL[co]+'）の精算日'+opt(co)+'</label><label class="f">'+co+'の提出先（経理担当）<input type="text" id="rs_to_'+co+'" value="'+h(S.to[co])+'"></label>').join("")+'</div>'+
       '<p class="note" style="margin:0">精算日の前日に、その会社の未提出があればホームとToDoでお知らせします。</p>'+
       '<label class="row"><input type="checkbox" id="rs_card"'+(S.useCard?' checked':'')+'> 法人カードを使う（使う人だけONにしてください）</label>'+
@@ -3778,7 +3781,7 @@ async function dataSync(step){
   }
   try{if(!tabsKnown||tabs.includes("連絡")||DB.requestBoxEmployee){const r=await requestBoxSync(id);step("指示箱（タスクリクエスト）",true,"未完了 "+r.open+"件・完了報告 "+r.sent+"件");}}
   catch(err){if(err.message==="signin"||err.requestBoxStopped||caseSaveUncertain)throw err;step("指示箱（タスクリクエスト）",false,err.message||dMsg(err));}
-  if(tabs.includes(NAME_TAB)){try{const rows=await namesRead(id),p=CPGNames.overlay([{name:RS().name||"",sheetId:id}],rows)[0];D().nameProfile=p;shareSave();step("正規氏名",!CPGNames.pending(rows,id).length,CPGNames.pending(rows,id).length?"変更の確認途中です。確認済みの表示名を使います":"表示名を確認しました")}catch(err){if(caseSaveUncertain||err.message==="signin")throw err;step("正規氏名",false,dMsg(err))}}
+  if(tabs.includes(NAME_TAB)){try{const rows=await namesRead(id),p=CPGNames.overlay([{name:RS().name||"",sheetId:id}],rows)[0];D().nameProfile=p;const aligned=p.nameChangeId&&CPGNames.clean(p.name)&&CPGNames.clean(p.name)!==CPGNames.clean(RS().name)?{from:String(RS().name||""),to:CPGNames.clean(p.name),at:new Date().toISOString()}:null;if(aligned){RS().name=aligned.to;RS().nameAligned=aligned}shareSave();if(aligned)step("名前",true,"名前を社長の登録（"+aligned.to+"）にそろえました（前："+(aligned.from||"未設定")+"）");step("正規氏名",!CPGNames.pending(rows,id).length,CPGNames.pending(rows,id).length?"変更の確認途中です。確認済みの表示名を使います":"表示名を確認しました")}catch(err){if(caseSaveUncertain||err.message==="signin")throw err;step("正規氏名",false,dMsg(err))}}
   d.todo=dataRows().todo;
   /* v1.50.18 案件・入金・立替・ToDo は別々のタブなので、同時に書く（前は1つずつ順番）。結果は今までどおりタブごとに、同じ順で出す */
   const tabsOut=[["案件",d.cases],["入金",d.pay],["立替",d.rc],["ToDo",d.todo]];
@@ -3793,7 +3796,7 @@ async function dataSync(step){
   /* 「情報」（最終同期）は、ほかのタブを書いたあと。前の中身を読んであれば、消さずに1回で上書きする */
   /* v1.50.158 自分のシートのタブの一覧を「情報」の「タブ」の行に書く（社長・見る人の端末が、タブの一覧を毎回問い合わせなくて済むように）。一覧が分からないときは書かない */
   const tabRow=tabsKnown?[["タブ",[...new Set(tabs.concat([...ownTabsNew]))].join("|")]]:[];ownTabsNew.clear();
-  try{await sheetWrite(id,"情報",[["項目","値"],["氏名",RS().name||""],["最終同期",ymd(at)+" "+hm(at)],["版",(document.querySelector(".ver")||{}).textContent||""],["管理者",ADMIN_ACCOUNT],...tabRow,...((t=>t?[["前回の同期の時間",syncTimingText(t)+"・"+(t.ver||"")+"・"+(t.at?ymd(new Date(t.at))+" "+hm(new Date(t.at)):"")],...(syncDetailText(t)?[["前回の同期の内訳",syncDetailText(t)]]:[])]:[])(syncTimingLoad()))],g.rows["情報"]);D().lastSync=at.toISOString();save();step("記録シート「情報」",true,"最終同期 "+md(ymd(at))+" "+hm(at))}
+  try{await sheetWrite(id,"情報",[["項目","値"],["氏名",myName()],["最終同期",ymd(at)+" "+hm(at)],["版",(document.querySelector(".ver")||{}).textContent||""],["管理者",ADMIN_ACCOUNT],...tabRow,...((t=>t?[["前回の同期の時間",syncTimingText(t)+"・"+(t.ver||"")+"・"+(t.at?ymd(new Date(t.at))+" "+hm(new Date(t.at)):"")],...(syncDetailText(t)?[["前回の同期の内訳",syncDetailText(t)]]:[])]:[])(syncTimingLoad()))],g.rows["情報"]);D().lastSync=at.toISOString();save();step("記録シート「情報」",true,"最終同期 "+md(ymd(at))+" "+hm(at))}
   catch(err){step("記録シート「情報」",false,dMsg(err))}
 }
 const sheetTabNames=async id=>{const v=await gReq(SHEETS+"/"+encodeURIComponent(id)+"?fields=sheets.properties.title");return ((v&&v.sheets)||[]).map(x=>x.properties&&x.properties.title)};
@@ -6859,6 +6862,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.169",text:"精算書・締めの表の氏名は、社長が登録した名前を使うようにしました。同期のたびに、端末の名前の設定も社長の登録にそろいます。"},
  {v:"1.50.168",admin:true,text:"ホームに「金額の直し（見積額・入金額・請求額）」を出すようにしました（社長・本部長・GM）。社員が案件の金額を直した記録が、直近14日分、一覧で見られます。"},
  {v:"1.50.167",text:"案件で「見積額を直す」と「入金額を直す」ができるようになりました。見積を出したあとでも、入金済みでも、入力した本人の端末で直せます。理由を入れると、前と後の金額が残ります。"},
  {v:"1.50.166",text:"「まだ確認していない受注」に出すのは、11/30以降の受注の日だけにしました（それより前は、HUBで毎日の確認を始める前と、前の印の付け方の日のため）。"},
