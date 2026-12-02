@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.172" title="使い方マニュアルを開く">v1.50.172・12/3更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.172" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.173" title="使い方マニュアルを開く">v1.50.173・12/3更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.173" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.172"></script>
+<script src="./share-management.js?v=1.50.173"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.172"></script>
-<script src="./calendar-view-scope.js?v=1.50.172"></script>
+<script src="./view-scope.js?v=1.50.173"></script>
+<script src="./calendar-view-scope.js?v=1.50.173"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2984,7 +2984,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.172";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.173";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3183,7 +3183,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.172" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.173" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4949,7 +4949,7 @@ function salesEdPanel(){
   const sel=list.filter(s=>ids.has(s.sheetId));
   return '<details class="sales-open sub" id="sales-eds"'+(ui.salesEdsOpen?' open':'')+'><summary>入力できる人<span class="sales-open-sub">'+(sel.length?sel.map(s=>h(dispName(s))).join("・"):'社長だけ')+'</span></summary>'+
     '<div style="display:flex;flex-direction:column;gap:6px">'+list.map(s=>'<label class="req-opt"><input type="checkbox" data-sales-ed="'+h(s.sheetId)+'"'+(ids.has(s.sheetId)?' checked':'')+'>'+personBadge(s.name,false,s.sheetId)+'<span class="note">'+h(s.role||"")+'・入れられる会社 '+h(salesEdCos(s).join("・")||"なし")+'</span></label>').join("")+
-    '<div class="row"><button class="btn sm pri" type="button" data-act="saleseds"'+(ui.salesBusy?' disabled':'')+'>入力できる人を保存</button></div>'+
+    '<div class="row"><button class="btn sm pri" type="button" data-act="saleseds"'+(ui.salesBusy?' disabled':'')+'>入力できる人を保存</button></div>'+btnSt("saleseds")+
     '<p class="note" style="margin:0">入れられる会社は役割で決まります（全社＝3社、GM＝GMの会社だけ、業務管理・経理＝担当の会社、ほかはその人の会社）。役割を変えたときは、ここでもう一度保存してください。選んだ人の端末では、同期すると「数字」に売上報告と「数字を入れる」が出ます（社長の確認の印は社長だけ）。<b>あわせて、Googleスプレッドシートの「共有」で、その人を売上報告のシートの「編集者」に加えてください</b>（このシートはHUBの外で作ったので、HUBからは共有できません）。</p></div></details>';
 }
 /* v1.50.170 社長：売上報告の担当名を、社員一覧の正規氏名（フルネーム）にそろえる。選んだ月（今月・確定前の月）の担当タブのC列を書き換える。
@@ -4983,15 +4983,22 @@ function salesNamePanel(){
     '<div class="sales-lab">そろえる月</div>'+ms.map(m=>'<label class="req-opt"><input type="checkbox" data-sales-nm-month="'+h(m.key)+'"'+(sel[m.key]?' checked':'')+'>'+Number(m.key.slice(5))+'月'+(pchkMonth(m.key)?'（確定前・'+md(salesFixDate(m.key))+'確定）':'（今月）')+'</label>').join("")+
     (names.length?'<div class="sales-lab">名前ごとの人</div>'+names.map(n=>'<label class="f sales-in"><span>'+h(n)+'</span><select data-sales-nm-pick="'+h(n)+'"><option value="">そのまま（人ではない・決めない）</option>'+people.map(p=>'<option value="'+h(p.sheetId)+'"'+(cur(n)===p.sheetId?' selected':'')+'>'+h(CPGNames.clean(p.name))+'</option>').join("")+'</select></label>').join(""):(keys.length?'<p class="note" style="margin:0">担当の行がありません</p>':''))+
     '<div class="row"><button class="btn sm" type="button" data-act="salesnmplan"'+(ui.salesBusy||!keys.length?' disabled':'')+'>前と後を見る</button></div>'+
-    (plan?(plan.cells.length?'<div class="note" style="margin:0"><b>書き換える名前（'+plan.cells.length+'マス）</b><ul style="margin:4px 0 0;padding-left:18px">'+plan.moves.map(m=>'<li>'+Number(m.key.slice(5))+'月 '+h(m.co)+'：'+h(m.from)+' → '+h(m.to)+'</li>').join("")+'</ul>'+(plan.rv.length?'見直しの日を引き継ぐ行：'+plan.rv.length+'行':'')+'</div><div class="row"><button class="btn sm pri" type="button" data-act="salesnmgo"'+(ui.salesBusy?' disabled':'')+'>この内容でシートに書く</button></div>':'<p class="note" style="margin:0">そろえる名前はありません（もうそろっているか、「そのまま」です）</p>'):'')+
+    (plan?(plan.cells.length?'<div class="note" style="margin:0"><b>書き換える名前（'+plan.cells.length+'マス）</b><ul style="margin:4px 0 0;padding-left:18px">'+plan.moves.map(m=>'<li>'+Number(m.key.slice(5))+'月 '+h(m.co)+'：'+h(m.from)+' → '+h(m.to)+'</li>').join("")+'</ul>'+(plan.rv.length?'見直しの日を引き継ぐ行：'+plan.rv.length+'行':'')+'</div><div class="row"><button class="btn sm pri" type="button" data-act="salesnmgo"'+(ui.salesBusy?' disabled':'')+'>この内容でシートに書く</button></div>':'<p class="note" style="margin:0">そろえる名前はありません（もうそろっているか、「そのまま」です）</p>'):'')+btnSt("salesnmgo")+
     '</div></details>';
 }
 /* v1.50.112 トシさんの指示：めったに変えないので「数字を入れる」の中のいちばん下に置く（前は売上報告の欄の上のほう） */
 /* v1.50.68 社長：売上の確定（月末から何日）を変える。社員一覧の「HUBの設定」に残し、入力できる人の記録シートにも書く */
+/* v1.50.173 トシさんの声（12/3「時間がかかる時に更新中なのか終わったのかわからない」。知らせが画面の上にしか出ず、下にいると見えない）：
+   押したボタンのすぐ下に「保存中…」→「✓ 済み」／「× 理由」を出す。保存中はそのボタンを押せない。前の知らせ（画面の上）もそのまま残す */
+const btnStSet=(id,st,text)=>{ui.btnSt={id,st,text:String(text||"")}};
+const btnBusy=id=>!!(ui.btnSt&&ui.btnSt.id===id&&ui.btnSt.st==="busy");
+const btnSt=id=>{const b=ui.btnSt;if(!b||b.id!==id)return "";
+  const col=b.st==="busy"?"var(--muted)":b.st==="ok"?"var(--green)":"var(--red)",lead=b.st==="busy"?"保存中…":b.st==="ok"?"✓ 済み":"× ";
+  return '<p class="btn-st" data-btn-st="'+h(id)+'" role="status" aria-live="polite" style="margin:0;font-weight:700;color:'+col+';overflow-wrap:anywhere">'+lead+(b.st==="ok"&&b.text?'：':'')+h(b.text)+'</p>'};
 function salesFixPanel(){
   return '<details class="sales-open sub" id="sales-fix"'+(ui.salesFixOpen?' open':'')+'><summary>売上の確定日<span class="sales-open-sub">月末から'+salesFixDays()+'日</span></summary><div style="display:flex;flex-direction:column;gap:6px">'+
     '<label class="f sales-in"><span>月末から何日で確定するか</span><input id="se_fixdays" inputmode="numeric" autocomplete="off" value="'+salesFixDays()+'"></label>'+
-    '<div class="row"><button class="btn sm pri" type="button" data-act="salesfix"'+(ui.salesBusy?' disabled':'')+'>確定日を保存</button></div>'+
+    '<div class="row"><button class="btn sm pri" type="button" data-act="salesfix"'+(ui.salesBusy?' disabled':'')+'>確定日を保存</button></div>'+btnSt("salesfix")+
     '<p class="note" style="margin:0">確定日までの月には「速報」と出します（例：月末から45日なら、9月は11/14、10月は12/15）。社内で縮めたら、ここで日数を変えてください。</p></div></details>';
 }
 async function salesFixSave(v){
@@ -5142,7 +5149,7 @@ function salesSec(){
     (myCos.length?'':'<p class="banner" role="status" style="margin:0">数字を入れられる会社がありません。社長に「入力できる人」をもう一度保存してもらってください</p>')+
     '<div class="sales-lab">会社を選ぶ'+(admin?'':'（あなたが入れられる会社）')+'</div><div class="picks" role="group" aria-label="会社">'+myCos.map(k=>'<button class="pick" type="button" data-sales-edco="'+k+'" aria-pressed="'+(k===eco)+'">'+k+'</button>').join("")+'</div>'+
     '<div class="sales-lab">入れるものを選ぶ</div><div class="picks" role="group" aria-label="入れるもの">'+[["day","毎日の受注"],["co","会社の数字"],["st","担当者別"]].map(([k,l])=>'<button class="pick" type="button" data-sales-edkind="'+k+'" aria-pressed="'+(k===ekind)+'">'+l+'</button>').join("")+'</div>'+
-    '<div class="sales-in-wrap">'+eform+'</div><div class="row"><button class="btn pri" type="button" data-act="salessave"'+busy+'>シートに保存</button></div>'+
+    '<div class="sales-in-wrap">'+eform+'</div><div class="row"><button class="btn pri" type="button" data-act="salessave"'+busy+'>シートに保存</button></div>'+btnSt("salessave")+
     '<p class="note" style="margin:0">変えたマスだけを書きます。会社の「更新日」は今日になります。シートで誰かが先に変えていたら、書かずに止めます。</p>'+(admin?'<div class="sales-fix-in">'+salesFixPanel()+'</div>':'')+'</div></details>';
   const pre=salesPrelim(M.key)?'<p class="sales-prebar" role="status"><b>速報</b>　'+Number(M.key.slice(5))+'月の売上は '+md(salesFixDate(M.key))+' に確定します（月末から'+salesFixDays()+'日）。それまで実績売上・粗利・担当者別は増えていきます（直しでまれに減ります）。受注は変わりません</p>':'<p class="note" style="margin:0">'+Number(M.key.slice(5))+'月の売上は確定しています（'+md(salesFixDate(M.key))+'）</p>';
   /* v1.50.105 トシさんの指示：「入力できる人」はふだん触らないので、会社のカードの下（いちばん下）へ */
@@ -6173,7 +6180,7 @@ function dSettings(){
         '<div class="row note"><span class="chip">'+h(coList(s).join("・")||"会社なし")+'</span><span class="chip'+(isViewer(s)?' ro':'')+'">'+h(roleLabel(s))+'</span>'+(s.caseCode?'<span class="chip num">受付番号 '+h(s.caseCode)+'-</span>'+(codeLegacy(s.caseCode)&&!s.removed?'<span class="chip nco">2文字・3文字に入れ直してください</span>':''):'')+'</div>'+
         '<div class="note num">シート '+h(s.sheetId.slice(0,10))+'…・追加 '+md(s.addedAt)+'・'+h(staffSyncText(s))+'</div>'+((t=>t?'<div class="note">'+h(t.text)+'</div>'+(t.review?'<div class="note cal-review" style="color:var(--amber);overflow-wrap:anywhere">'+h(t.review)+'</div>':''):'')(staffCalText(s)))+
         (s.nameHistory?.length?'<details><summary>氏名の変更履歴</summary><ul>'+s.nameHistory.map(r=>'<li>'+h(r.before)+' → '+h(r.after)+'（'+h(new Date(r.at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"}))+' JST）</li>').join("")+'</ul></details>':'')+
-        (ui.dName===s.sheetId?'<label class="f">正規氏名<input id="dn_name" maxlength="100" value="'+h(ui.dNameDraft??s.name)+'"></label><div class="row"><button class="btn pri" data-act="dn-save">変更内容を確認</button><button class="btn" data-act="dn-cancel">やめる</button></div><p class="note">過去の担当キー・案件・履歴は置換しません。同姓同名はGmailとシートIDで対象を確認してください。</p>':'')+
+        btnSt("dn:"+s.sheetId)+btnSt("dr:"+s.sheetId)+(ui.dName===s.sheetId?'<label class="f">正規氏名<input id="dn_name" maxlength="100" value="'+h(ui.dNameDraft??s.name)+'"></label><div class="row"><button class="btn pri" data-act="dn-save"'+(btnBusy("dn:"+s.sheetId)?' disabled':'')+'>変更内容を確認</button><button class="btn" data-act="dn-cancel"'+(btnBusy("dn:"+s.sheetId)?' disabled':'')+'>やめる</button></div><p class="note">過去の担当キー・案件・履歴は置換しません。同姓同名はGmailとシートIDで対象を確認してください。</p>':'')+
         (ui.dRole===i?roleForm("dr",s)+'<div class="row"><button class="btn pri" type="button" data-act="droledo"'+(ui.dbusy?' disabled':'')+'>保存する</button><button class="btn" type="button" data-act="droleno">やめる</button></div>':'')+
         (ui.dUnshare===i?'<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:8px"><span>'+h(s.name)+'さんの役割を外します。共有は次の一覧で確認します。旧共有・帰属不明の共有は残り、アクセスが続く場合があります。シートは消しません。</span><div class="row"><button class="btn danger" type="button" data-act="dunsharedo">共有を外す</button><button class="btn" type="button" data-act="dunshareno">やめる</button></div></div>':'')+'</li>').join("")+'</ul>':'<p class="note" style="margin:0">まだ社員はいません。</p>')+
       '<div class="row"><button class="btn sm" type="button" data-act="dreload"'+(ui.dbusy?' disabled':'')+'>一覧を読み直す</button><span class="note">ほかの端末で追加・共有を外した社員を反映します</span></div>'+
@@ -6472,11 +6479,11 @@ document.addEventListener("click",e=>{
     adminCodesSave(r.changes,(text,ok)=>{log.push({ok:ok===false?"warn":true,text});render()}).then(()=>{ui.dCodes=false;ui.dCodesDraft=null},err=>{log.push({ok:false,text:"途中で止まりました："+(err.message==="http"?dMsg(err):err.message||dMsg(err))})}).finally(()=>{ui.dbusy=false;render()});return}
   if(a==="ordinfix"||a==="ordinskip"){if(ui.ordInBusy)return;ui.ordInBusy=true;ui.ordInMsg=null;render();
     ordInDecide(Number(el.dataset.i),a==="ordinfix").then(()=>{ui.ordInMsg={ok:true,text:a==="ordinfix"?"売上報告を直して、入力シートに「反映済み」を付けました":"直さずに、入力シートに「見送り」を付けました"}},err=>{ui.ordInMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.ordInBusy=false;render()});return}
-  if(a==="salessave"){if(ui.salesBusy)return;ui.salesBusy=true;ui.salesMsg=null;ui.salesDiffWarn="";ui.salesEdOpen=true;
+  if(a==="salessave"){if(ui.salesBusy)return;ui.salesBusy=true;ui.salesMsg=null;ui.salesDiffWarn="";ui.salesEdOpen=true;btnStSet("salessave","busy");
     salesSave().then(n=>{ui.salesMsg={ok:true,text:n?"シートに保存しました（"+n+"か所）":"変わったところはありません"};
       /* v1.50.124 保存したあと、その月・その会社の会社の行と担当者別の合計が違えば、赤で知らせる */
       const S=ui.sales,M=S&&S.months.find(m=>m.key===ui.salesMonth),co=(ui.salesEd&&ui.salesEd.co)||salesMyCos()[0],d=M&&co?salesCoDiff(M,co):null;
-      ui.salesDiffWarn=d?co+" の会社の行と担当の合計が違います："+salesDiffText(d)+"。どちらが正しいか確かめてください":""},err=>{ui.salesMsg={ok:false,text:err.message==="http"?(err.status===403?"このシートに書く権限がありません":dMsg(err)):err.message}}).finally(()=>{ui.salesBusy=false;render()});render();return}
+      ui.salesDiffWarn=d?co+" の会社の行と担当の合計が違います："+salesDiffText(d)+"。どちらが正しいか確かめてください":""},err=>{ui.salesMsg={ok:false,text:err.message==="http"?(err.status===403?"このシートに書く権限がありません":dMsg(err)):err.message}}).finally(()=>{btnStSet("salessave",ui.salesMsg&&ui.salesMsg.ok?"ok":"ng",ui.salesMsg&&ui.salesMsg.text);ui.salesBusy=false;render()});render();return}
   if(a==="planopen"){const go=()=>{const d=document.getElementById("plan-add"),bar=document.querySelector("main>.scope-bar");if(d){const y=d.getBoundingClientRect().top+scrollY-((bar&&bar.getBoundingClientRect().bottom)||0)-8;scrollTo({top:Math.max(0,y),behavior:"smooth"})}};
     /* 開いていても入力欄が画面の外（下にスクロールしたあと）なら、閉じずに入力欄へ動く */
     if(ui.planOpen){const d=document.getElementById("plan-add"),bar=document.querySelector("main>.scope-bar"),r=d&&d.getBoundingClientRect(),lim=(bar&&bar.getBoundingClientRect().bottom)||0;if(r&&(r.top<lim-4||r.top>innerHeight-40)){go();return}}
@@ -6487,14 +6494,14 @@ document.addEventListener("click",e=>{
   if(a==="planmap"){const p=val("pl_place").trim();if(!p){toast("場所を入れてください");return}if(noMapPlace(p)){toast("「"+p+"」は住所ではないので地図を出しません（Googleマップでは、地図を開いた人の登録した場所が出てしまいます）",6000);return}window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p),"_blank","noopener");return}
   if(a==="planadd"){if(ui.planBusy)return;try{planRead()}catch(e){}ui.planBusy=true;ui.planMsg=null;render();
     planAdd().then(t=>{ui.planMsg={ok:true,text:"「"+t+"」を「CPG HUB」に登録しました"};if(!planRest(ui.plan.kind))planPlaceRemember(ui.plan.place);const d=ui.plan.date;ui.plan={kind:"",date:d};/* 場所も空にする */gResetReads();toast("予定を登録しました")},err=>{ui.planMsg={ok:false,text:err.message==="signin"?"Googleにログインしてから登録してください":err.message==="http"?"登録できませんでした（"+dMsg(err)+"）":err.message}}).finally(()=>{ui.planBusy=false;render()});return}
-  if(a==="salesfix"){if(ui.salesBusy)return;const v=Math.round(Number(val("se_fixdays")));ui.salesBusy=true;ui.salesMsg=null;ui.salesFixOpen=true;render();
-    salesFixSave(v).then(()=>{ui.salesMsg={ok:true,text:"確定日を「月末から"+v+"日」にしました"}},err=>{ui.salesMsg={ok:false,text:"保存できませんでした："+(err.message==="http"?dMsg(err):err.message)}}).finally(()=>{ui.salesBusy=false;render()});return}
+  if(a==="salesfix"){if(ui.salesBusy)return;const v=Math.round(Number(val("se_fixdays")));ui.salesBusy=true;ui.salesMsg=null;ui.salesFixOpen=true;btnStSet("salesfix","busy");render();
+    salesFixSave(v).then(()=>{ui.salesMsg={ok:true,text:"確定日を「月末から"+v+"日」にしました"}},err=>{ui.salesMsg={ok:false,text:"保存できませんでした："+(err.message==="http"?dMsg(err):err.message)}}).finally(()=>{btnStSet("salesfix",ui.salesMsg&&ui.salesMsg.ok?"ok":"ng",ui.salesMsg&&ui.salesMsg.text);ui.salesBusy=false;render()});return}
   if(a==="salesnmplan"){const S=ui.sales;if(!S)return;const pick={};document.querySelectorAll('[data-sales-nm-pick]').forEach(x=>{pick[x.dataset.salesNmPick]=x.value});ui.salesNmPick=pick;ui.salesNmOpen=true;
     const keys=salesNmMonths(S).map(m=>m.key).filter(k=>(ui.salesNm||{})[k]);ui.salesNmPlanned=salesNmPlan(S,keys,pick);render();return}
-  if(a==="salesnmgo"){if(ui.salesBusy||!ui.salesNmPlanned)return;const plan=ui.salesNmPlanned;ui.salesBusy=true;ui.salesMsg=null;ui.salesNmOpen=true;render();
-    salesNmGo(plan).then(n=>{ui.salesNmPlanned=null;ui.salesMsg={ok:true,text:"担当名を "+n+" マス、社員一覧の名前にそろえました"+(plan.rv.length?"（見直しの日 "+plan.rv.length+" 行を引き継ぎました）":"")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
-  if(a==="saleseds"){if(ui.salesBusy)return;const ids=[...document.querySelectorAll('[data-sales-ed]')].filter(x=>x.checked).map(x=>x.dataset.salesEd);ui.salesBusy=true;ui.salesMsg=null;ui.salesEdsOpen=true;render();
-    salesEdSave(ids).then(w=>{ui.salesMsg={ok:true,text:"入力できる人を保存しました（記録シートを書き直した人 "+w+"人）。選んだ人を、シートの共有で編集者に加えてください"}},err=>{ui.salesMsg={ok:false,text:"保存できませんでした："+(err.message==="http"?dMsg(err):err.message)}}).finally(()=>{ui.salesBusy=false;render()});return}
+  if(a==="salesnmgo"){if(ui.salesBusy||!ui.salesNmPlanned)return;const plan=ui.salesNmPlanned;ui.salesBusy=true;ui.salesMsg=null;ui.salesNmOpen=true;btnStSet("salesnmgo","busy");render();
+    salesNmGo(plan).then(n=>{ui.salesNmPlanned=null;ui.salesMsg={ok:true,text:"担当名を "+n+" マス、社員一覧の名前にそろえました"+(plan.rv.length?"（見直しの日 "+plan.rv.length+" 行を引き継ぎました）":"")}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{btnStSet("salesnmgo",ui.salesMsg&&ui.salesMsg.ok?"ok":"ng",ui.salesMsg&&ui.salesMsg.text);ui.salesBusy=false;render()});return}
+  if(a==="saleseds"){if(ui.salesBusy)return;const ids=[...document.querySelectorAll('[data-sales-ed]')].filter(x=>x.checked).map(x=>x.dataset.salesEd);ui.salesBusy=true;ui.salesMsg=null;ui.salesEdsOpen=true;btnStSet("saleseds","busy");render();
+    salesEdSave(ids).then(w=>{ui.salesMsg={ok:true,text:"入力できる人を保存しました（記録シートを書き直した人 "+w+"人）。選んだ人を、シートの共有で編集者に加えてください"}},err=>{ui.salesMsg={ok:false,text:"保存できませんでした："+(err.message==="http"?dMsg(err):err.message)}}).finally(()=>{btnStSet("saleseds",ui.salesMsg&&ui.salesMsg.ok?"ok":"ng",ui.salesMsg&&ui.salesMsg.text);ui.salesBusy=false;render()});return}
   if(a==="salescheck"){if(ui.salesBusy)return;const co=el.dataset.co;ui.salesBusy=true;ui.salesMsg=null;render();
     salesCheck(co).then(()=>{ui.salesMsg={ok:true,text:co+"：今日の社長の確認を付けました"}},err=>{ui.salesMsg={ok:false,text:err.message==="http"?dMsg(err):err.message}}).finally(()=>{ui.salesBusy=false;render()});return}
   if(a==="salespchk"){if(ui.salesBusy)return;const key=el.dataset.key,co=el.dataset.co,k=el.dataset.k;ui.salesBusy=true;ui.salesMsg=null;render();
@@ -6530,7 +6537,8 @@ document.addEventListener("click",e=>{
   if(a==="daskadd"){const q=ui.dAsk;ui.dAsk=null;if(q)q.run("");return}
   if(a==="daskswap"){const q=ui.dAsk,x=q&&q.swaps[Number(el.dataset.i)];ui.dAsk=null;if(x)q.run(x.sheetId);return}
   if(a==="dn-cancel"){ui.dNameDraft=null;ui.dName=null;render();return}
-  if(a==="dn-save"){const target=D().staff.find(s=>s.sheetId===ui.dName),name=val("dn_name");if(!target||shareRunning)return;ui.dNameDraft=name;const log=[];ui.dmsg=log;adminNameSave(target.sheetId,name,t=>{log.push({ok:true,text:t});render()}).then(()=>{ui.dName=null;ui.dNameDraft=null;log.push({ok:true,text:"正規氏名を保存・読戻し確認しました。社員・閲覧者は次の同期で表示に反映します。"})},e=>log.push({ok:false,text:e.message})).finally(render);return}
+  if(a==="dn-save"){const target=D().staff.find(s=>s.sheetId===ui.dName),name=val("dn_name");if(!target||shareRunning)return;const bid="dn:"+target.sheetId;if(btnBusy(bid))return;ui.dNameDraft=name;const log=[];ui.dmsg=log;btnStSet(bid,"busy");render();
+    adminNameSave(target.sheetId,name,t=>{log.push({ok:true,text:t});render()}).then(()=>{ui.dName=null;ui.dNameDraft=null;const t="正規氏名を保存・読戻し確認しました。社員・閲覧者は次の同期で表示に反映します。";log.push({ok:true,text:t});btnStSet(bid,"ok",CPGNames.clean(name)+"に変えました（読み戻しで確認）")},e=>{log.push({ok:false,text:e.message});btnStSet(bid,"ng",e.message)}).finally(render);return}
   if(a==="dcaltargets"){if(ui.dbusy)return;const log=[];ui.dbusy=true;ui.dview="";ui.dmsg=log;render();
     /* v1.50.4 押したら、v1.50.3 と同じ画面下の表示で進み具合・結果・止まった所を出す */
     let cur=null;
@@ -6546,8 +6554,8 @@ document.addEventListener("click",e=>{
     if(v.role==="GM"&&!v.gmCo){ui.dview="";ui.dmsg=[{ok:false,text:"GMを務める会社を選んでください"}];render();return}
     if(CHARGE_ROLES.includes(v.role)&&!v.charge){ui.dview="";ui.dmsg=[{ok:false,text:"担当の会社を選んでください"}];render();return}
     const light=!shareFieldsChanged(s,v);
-    const run=swapId=>{const log=[];ui.dRole=null;ui.dbusy=true;ui.dview="";ui.dmsg=log;render();
-      (light&&!swapId?adminLightSave(s.sheetId,v,(text,ok)=>{log.push({ok:ok===false?"warn":true,text});render()}):adminRoleSave(s.sheetId,v,swapId,(text,ok)=>{log.push({ok:ok===false?"warn":true,text});render()})).catch(err=>{log.push({ok:false,text:"途中で止まりました："+(err.message==="http"?dMsg(err):err.message||dMsg(err))})}).finally(()=>{ui.dbusy=false;render()})};
+    const run=swapId=>{const log=[],bid="dr:"+s.sheetId;let failed="";ui.dRole=null;ui.dbusy=true;ui.dview="";ui.dmsg=log;btnStSet(bid,"busy");render();
+      (light&&!swapId?adminLightSave(s.sheetId,v,(text,ok)=>{log.push({ok:ok===false?"warn":true,text});render()}):adminRoleSave(s.sheetId,v,swapId,(text,ok)=>{log.push({ok:ok===false?"warn":true,text});render()})).catch(err=>{failed="途中で止まりました："+(err.message==="http"?dMsg(err):err.message||dMsg(err));log.push({ok:false,text:failed})}).finally(()=>{btnStSet(bid,failed?"ng":"ok",failed||"会社・役割を保存しました");ui.dbusy=false;render()})};
     /* v1.50.19 同じ会社のGMは何人でも置ける。すでにGMがいるときは「〇人目のGMとして追加」か「入れ替え」を選ぶ（その会社のGMのままの人を保存するときは聞かない） */
     const others=v.gmCo&&s.gmCo!==v.gmCo?D().staff.filter(x=>!x.removed&&x.sheetId!==s.sheetId&&x.gmCo===v.gmCo):[];
     if(others.length){ui.dAsk=gmAsk(v.gmCo,others,run);render();showAlert();return}
@@ -6920,6 +6928,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.173",admin:true,text:"社長の端末の管理のボタン（正規氏名・会社・役割・売上報告の保存・担当名をそろえる・確定日・入力できる人）を押すと、ボタンのすぐ下に「保存中…」「✓ 済み」「× 理由」を出すようにしました。保存中はボタンを押せません。"},
  {v:"1.50.172",text:"営繕の案件にも仕事番号を入れられるようにしました（施工中・完工・請求・入金の画面）。入れなくても先へ進めます。仕事番号が入った営繕は、「数字」の現場管理表の進み具合にも出ます。営繕でも、仕事番号がないまま予定を入れようとすると「現場管理表がまだです」と知らせます。"},
  {v:"1.50.171",text:"仕事番号の進み具合（施工中）の日数の言葉を「引渡から」から「仕事番号を入れてから」に変えました（仕事番号を入れて引渡済にした日から数えています）。"},
  {v:"1.50.170",admin:true,text:"売上報告の担当名を、社員一覧の名前（フルネーム）にそろえられるようにしました（社長の端末の「担当名を社員一覧の名前にそろえる」）。画面もフルネームで出します。"},
