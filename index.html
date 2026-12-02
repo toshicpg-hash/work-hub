@@ -4826,13 +4826,7 @@ function rvPeople(S,M,co){const rows=M.staff.filter(x=>x.co===co&&RV_STATES.incl
     return {name,last,ago,stale:!last||ago>RV_DAYS}})}
 const rvStale=(S,M,co)=>rvPeople(S,M,co).filter(x=>x.stale);
 const rvText=x=>x.last?md(x.last)+"（"+(x.ago===0?"今日":x.ago+"日前")+"）":"なし";
-/* v1.50.170 トシさんの指示（12/2 20:04「売上報告もフルネームで統一しよう」・20:05「見づらいのも困る」・20:07「空白入れてそろえて」）：
-   担当名はシートではフルネーム（社員一覧の正規氏名）で持ち、画面では短く出す。名字だけ。同じ会社・同じ月に同じ名字の人がいれば名前の1字を足す（例：見本一・見本二）。
-   空白の無い名前（業管・営業外売上など）はそのまま。data-name などの鍵はフルネームのまま */
-function salesShort(name,others){const n=CPGNames.clean(name),parts=n.split(" ");if(parts.length<2)return n;const fam=parts[0],given=parts.slice(1).join("");
-  const dup=(others||[]).some(o=>{const q=CPGNames.clean(o);return q!==n&&q.split(" ")[0]===fam});return dup?fam+given.slice(0,1):fam}
-const salesCoNames=(M,co)=>[...new Set(((M&&M.staff)||[]).filter(x=>x.co===co).map(x=>x.name))];
-const rvStaleText=(a,names)=>a.map(x=>(names?salesShort(x.name,names):x.name)+"："+(x.last?md(x.last)+"から"+x.ago+"日":"見直しなし")).join("・");
+const rvStaleText=a=>a.map(x=>x.name+"："+(x.last?md(x.last)+"から"+x.ago+"日":"見直しなし")).join("・");
 /* v1.50.163 トシさんの気づき（11/30「売上報告を更新しないとボタンを押せないようになっているはずだけど、更新せずに確認ボタンが押せる」）：
    確定前の月（今なら10月）の会社の行の「更新日」（HUBで数字を直して保存した日）が3日より前、または空なら、その月の確認のボタン（確定前の毎日・月1回）は押せない（v1.50.164 で今月の分は外した）。
    「見直した（変わりなし）」だけでは外れない（担当の見直しの止めはそのまま）。確定した月の月1回の確認は止めない */
@@ -4873,7 +4867,7 @@ async function salesReview(key,co,name){
 async function salesPchkPress(key,co,k){
   const S=ui.sales,t=todayS();if(!S)throw Error("先に読み込んでください");if(!pchkMonth(key,t))throw Error(Number(key.slice(5))+"月は確定前ではありません");
   const me=k==="boss"?null:salesChkMe();if(k==="boss"?!D().admin:!salesChkCan(me,co,k))throw Error("この確認はできません（"+SMON_LABEL[k]+"・"+co+"）");
-  {const M=S.months.find(m=>m.key===key),st=M?rvStale(S,M,co):[];if(st.length)throw Error(co+"：3日以内に見直していない担当があるので、確認は押せません（"+rvStaleText(st,salesCoNames(M,co))+"）。担当ごとの数字を見直してから押してください");}
+  {const M=S.months.find(m=>m.key===key),st=M?rvStale(S,M,co):[];if(st.length)throw Error(co+"：3日以内に見直していない担当があるので、確認は押せません（"+rvStaleText(st)+"）。担当ごとの数字を見直してから押してください");}
   salesUpdGate(key,co);
   await gAuthorize(true);
   if((D().admin||salesCan())&&!S.view){await pchkWrite(S,[{key,co,date:t,k}]);await salesLoad();return "sheet"}
@@ -4971,7 +4965,7 @@ function salesNamePanel(){
   const pick=ui.salesNmPick||{},cur=n=>Object.prototype.hasOwnProperty.call(pick,n)?pick[n]:salesNmGuess(n);
   const plan=ui.salesNmPlanned;
   return '<details class="sales-open sub" id="sales-nm"'+(ui.salesNmOpen?' open':'')+'><summary>担当名を社員一覧の名前にそろえる</summary><div style="display:flex;flex-direction:column;gap:6px">'+
-    '<p class="note" style="margin:0">担当者別の「担当」の名前を、社員一覧の名前（フルネーム）にそろえます。画面では名字だけを出します（同じ名字の人がいれば名前の1字を足します）。選んだ月だけ書き換え、ほかの月は変えません。確定前の月は、見直しの日も新しい名前に引き継ぎます。</p>'+
+    '<p class="note" style="margin:0">担当者別の「担当」の名前を、社員一覧の名前（フルネーム）にそろえます。画面もフルネームで出します。選んだ月だけ書き換え、ほかの月は変えません。確定前の月は、見直しの日も新しい名前に引き継ぎます。</p>'+
     '<div class="sales-lab">そろえる月</div>'+ms.map(m=>'<label class="req-opt"><input type="checkbox" data-sales-nm-month="'+h(m.key)+'"'+(sel[m.key]?' checked':'')+'>'+Number(m.key.slice(5))+'月'+(pchkMonth(m.key)?'（確定前・'+md(salesFixDate(m.key))+'確定）':'（今月）')+'</label>').join("")+
     (names.length?'<div class="sales-lab">名前ごとの人</div>'+names.map(n=>'<label class="f sales-in"><span>'+h(n)+'</span><select data-sales-nm-pick="'+h(n)+'"><option value="">そのまま（人ではない・決めない）</option>'+people.map(p=>'<option value="'+h(p.sheetId)+'"'+(cur(n)===p.sheetId?' selected':'')+'>'+h(CPGNames.clean(p.name))+'</option>').join("")+'</select></label>').join(""):(keys.length?'<p class="note" style="margin:0">担当の行がありません</p>':''))+
     '<div class="row"><button class="btn sm" type="button" data-act="salesnmplan"'+(ui.salesBusy||!keys.length?' disabled':'')+'>前と後を見る</button></div>'+
@@ -5025,7 +5019,7 @@ function salesSec(){
     sumP=a=>a.some(x=>x.prof!=null)?sumBy(a,"prof"):null,
     /* v1.50.158 トシさんの指示（11/27）：施工中の行の数字（件数・金額）を青にする（.sales-wip） */
     /* v1.50.49 名前は1人1回。同じ人の続きの行（施工中など）は状態だけ */
-    row=(x,i,a)=>{const first=!i||a[i-1].name!==x.name;return '<tr class="'+[x.state==="完了"?'sales-done':'',x.state==="施工中"?'sales-wip':'',first?'sales-who':''].filter(Boolean).join(' ')+'"><td'+(String(x.name).length<=6||String(salesShort(x.name,a.filter(q=>q.co===x.co).map(q=>q.name))).length<=6?' style="white-space:nowrap"':'')+'>'+(first?h(salesShort(x.name,a.filter(q=>q.co===x.co).map(q=>q.name)))+(()=>{const r=rvp&&rvp.find(q=>q.name===x.name);return r?'<span class="sales-rv'+(r.stale?' stale':'')+'">最終見直し '+h(rvText(r))+'</span>':''})():'')+'<span class="sales-state">'+h(x.state)+'</span></td><td class="num">'+cnt(x.n)+'</td>'+(hasBase?'<td class="num">'+yn(x.base)+'</td>':'')+'<td class="num">'+yn(x.amt)+'</td><td class="num">'+prof(x.prof,x.amt)+'</td></tr>'};
+    row=(x,i,a)=>{const first=!i||a[i-1].name!==x.name;return '<tr class="'+[x.state==="完了"?'sales-done':'',x.state==="施工中"?'sales-wip':'',first?'sales-who':''].filter(Boolean).join(' ')+'"><td'+(String(x.name).length<=6?' style="white-space:nowrap"':'')+'>'+(first?h(x.name)+(()=>{const r=rvp&&rvp.find(q=>q.name===x.name);return r?'<span class="sales-rv'+(r.stale?' stale':'')+'">最終見直し '+h(rvText(r))+'</span>':''})():'')+'<span class="sales-state">'+h(x.state)+'</span></td><td class="num">'+cnt(x.n)+'</td>'+(hasBase?'<td class="num">'+yn(x.base)+'</td>':'')+'<td class="num">'+yn(x.amt)+'</td><td class="num">'+prof(x.prof,x.amt)+'</td></tr>'};
     const part=(label,a)=>'<tr class="sales-sum'+(label==="完了物件"?' sales-done':label==="施工中"?' sales-wip':'')+'"><td><b>'+label+'</b></td><td class="num"><b>'+cnt(sumBy(a,"n"))+'</b></td>'+(hasBase?'<td></td>':'')+'<td class="num"><b>'+yn(sumBy(a,"amt"))+'</b></td><td class="num"><b>'+prof(sumP(a),sumBy(a,"amt"))+'</b></td></tr>';
     /* v1.50.46 合計は完了＋施工中（営業外売上などの「その他」は入れない。今の3社報告の合計と同じ） */
     const done=st.filter(x=>x.state==="完了"),wip=st.filter(x=>x.state==="施工中"),main=done.concat(wip),other=st.some(x=>x.state==="その他"),n=sumBy(main,"n");
@@ -5070,10 +5064,10 @@ function salesSec(){
     const updB=salesUpdBlock(M,c.co),updU=updB?salesUpd(M,c.co):null,offB=b=>b.replace('<button ','<button disabled aria-disabled="true" '),updX=b=>updB?offB(b):b;
     const updMsg='<b>まだ押せません：</b>'+h(updB?salesUpdText(c.co,updU):"")+'。'+UPD_DAYS+'日以内に数字を直して保存すると押せます（「見直した（変わりなし）」だけでは押せません）。',updWhy='<p class="sales-upd-why" role="status">'+updMsg+'</p>';
     const pBtnX=k=>rvSt.length||updB?offB(pBtn(k)):pBtn(k);
-    const rvWhy=rvSt.length&&pTodo.length?'<p class="sales-rv-why" role="status"><b>まだ押せません：</b>3日以内に見直していない担当がいます（'+h(rvStaleText(rvSt,salesCoNames(M,c.co)))+'）。担当ごとの数字を見直して、「見直した」を押してから確認してください。</p>':'';
+    const rvWhy=rvSt.length&&pTodo.length?'<p class="sales-rv-why" role="status"><b>まだ押せません：</b>3日以内に見直していない担当がいます（'+h(rvStaleText(rvSt))+'）。担当ごとの数字を見直して、「見直した」を押してから確認してください。</p>':'';
     const rvBox=pOn&&rvP.length?'<details class="sales-open sub sales-rv-box"'+(rvSt.length||(ui.salesRvOpen||{})[c.co]?' open':'')+' data-rv-co="'+h(c.co)+'"><summary>担当の見直し<span class="sales-open-sub">'+(rvSt.length?'見直していない '+rvSt.length+'人':'全員 3日以内')+'</span></summary>'+
       '<p class="note" style="margin:0">担当ごとの最後に見直した日です。数字を直したとき、または「見直した（変わりなし）」を押したときに残ります。'+RV_DAYS+'日より前の人がいると、確定前の確認は押せません。</p>'+
-      '<ul class="sales-rv-list">'+rvP.map(x=>'<li class="'+(x.stale?'stale':'')+'"><span><b>'+h(salesShort(x.name,salesCoNames(M,c.co)))+'</b>　最終見直し '+h(rvText(x))+'</span>'+(rvMe&&x.ago!==0?'<button class="btn sm" type="button" data-act="salesrv" data-key="'+h(M.key)+'" data-co="'+h(c.co)+'" data-name="'+h(x.name)+'"'+busy+'>見直した（変わりなし）</button>':'')+'</li>').join("")+'</ul></details>':'';
+      '<ul class="sales-rv-list">'+rvP.map(x=>'<li class="'+(x.stale?'stale':'')+'"><span><b>'+h(x.name)+'</b>　最終見直し '+h(rvText(x))+'</span>'+(rvMe&&x.ago!==0?'<button class="btn sm" type="button" data-act="salesrv" data-key="'+h(M.key)+'" data-co="'+h(c.co)+'" data-name="'+h(x.name)+'"'+busy+'>見直した（変わりなし）</button>':'')+'</li>').join("")+'</ul></details>':'';
     /* v1.50.160 トシさんの気づき（11/28「進藤はボタンの意味伝わってない」）：毎日の確認（確定前）と月に1回の確認の違いを見出しと説明で分ける。
        毎日の確認を、役割ごとに何日押していないかを出す */
     const mN=Number(M.key.slice(5)),pGap=k=>{const last=pAll.filter(x=>x[k]).map(x=>x.date).sort().at(-1)||"";if(!last)return {t:'まだ押していない',red:true};const a=rvAgo(last);return a===0?{t:'今日押した',red:false}:{t:a+'日押していない（最後 '+md(last)+'）',red:a>=2}};
@@ -6908,7 +6902,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.170",admin:true,text:"売上報告の担当名を、社員一覧の名前（フルネーム）にそろえられるようにしました（社長の端末の「担当名を社員一覧の名前にそろえる」）。画面では名字だけを出し、同じ名字の人がいれば名前の1字を足します。"},
+ {v:"1.50.170",admin:true,text:"売上報告の担当名を、社員一覧の名前（フルネーム）にそろえられるようにしました（社長の端末の「担当名を社員一覧の名前にそろえる」）。画面もフルネームで出します。"},
  {v:"1.50.169",text:"精算書・締めの表の氏名は、社長が登録した名前を使うようにしました。同期のたびに、端末の名前の設定も社長の登録にそろいます。"},
  {v:"1.50.168",admin:true,text:"ホームに「金額の直し（見積額・入金額・請求額）」を出すようにしました（社長・本部長・GM）。社員が案件の金額を直した記録が、直近14日分、一覧で見られます。"},
  {v:"1.50.167",text:"案件で「見積額を直す」と「入金額を直す」ができるようになりました。見積を出したあとでも、入金済みでも、入力した本人の端末で直せます。理由を入れると、前と後の金額が残ります。"},

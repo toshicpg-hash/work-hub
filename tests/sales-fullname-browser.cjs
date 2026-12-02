@@ -1,12 +1,12 @@
 /* Synthetic fixtures only (fictional names, IDs and numbers). Google requests are answered by an in-memory fake; no live accounts or network writes.
-   v1.50.170 売上報告の担当名を社員一覧の名前（フルネーム）にそろえる。画面では名字だけ（同じ名字は名前の1字を足す）
+   v1.50.170 売上報告の担当名を社員一覧の名前（フルネーム）にそろえる。画面もフルネーム
    v1.50.159 確定前の月の担当ごとの「最後に見直した日」。3日以内に見直していない担当がいる会社は、確定前の確認を押せない
    v1.50.163 会社の数字の更新日が3日より前（空）だと、確認（今月・確定前の毎日、確定していない月の月1回）は押せない。「見直した」だけでは外れない */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..'),results=[];
-const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,rvPeople,salesPchkPress,salesReview,salesUpd,salesUpdDay,salesNmPlan,salesNmGo,salesShort,salesMonPress,salesChkPress,dchkList,salesDayChk,DSCOPE,GSCOPE};';
+const hook='window.PC={get db(){return DB},get ui(){return ui},G,go,render,save,salesLoad,salesChkReflect,salesViewRows,salesViewParse,salesViewUse,pchkMonth,rvPeople,salesPchkPress,salesReview,salesUpd,salesUpdDay,salesNmPlan,salesNmGo,salesMonPress,salesChkPress,dchkList,salesDayChk,DSCOPE,GSCOPE};';
 const SALES='salesfixture00000000000002';
 const CO=['会社','目標売上','目標粗利','実績売上','実績粗利','前月売上','前月粗利','最終粗利予想','人件費','Notes未入力','社長確認日','本部長確認日','GM確認日','GMの名前','更新日'];
 const coRows=()=>[CO,['CP',100,50,80,40,0,0,'','','','','','','見本GM','11/23'],['AT',100,50,30,10,0,0,'','','','','','','見本GM2','11/23'],['CPY',100,50,70,30,0,0,'','','','','','','見本GM3','11/23']];
@@ -43,9 +43,6 @@ async function main(){
  F['担当の見直し']=[['月','会社','担当','状態','見直した日','見直した人','書いた日時'],['2026-11','CP','例田','完了','2026-12-01','社長','x'],['2026-11','CP','例田','施工中','2026-12-01','社長','x'],['2026-11','CP','見本','完了','2026-11-30','社長','x'],['2026-11','CP','見本','施工中','2026-12-02','社長','x'],['2026-11','CP','例田 二郎','完了','2026-12-02','社長','x'],['2026-11','CP','例田 二郎','施工中','2026-12-02','社長','x'],['2026-11','CP','業管','完了','2026-12-02','社長','x'],['2026-11','CP','業管','施工中','2026-12-02','社長','x']];
  const open=async key=>{await p.evaluate(key=>{PC.ui.salesMonth=key;PC.ui.salesMonthPicked=true;PC.ui.salesCoOpen={CP:true};PC.go('stats')},key);await p.evaluate(()=>{document.querySelectorAll('details[data-fold="sales"]').forEach(d=>d.open=true);document.querySelectorAll('details.sales-card,details.sales-staff,details.sales-rv-box').forEach(d=>d.open=true)})};
  const card='details.sales-card[data-sales-co="CP"]',shot=n=>process.env.SHOT_DIR?path.join(process.env.SHOT_DIR,n):path.join(require('node:os').tmpdir(),n);
- await check('画面の名前は名字だけ。同じ名字の人だけ名前の1字を足す（データはフルネームのまま）',async()=>{
-  assert.deepEqual(await p.evaluate(()=>[PC.salesShort('例田 一郎',['例田 一郎','例田 二郎','見本 花子']),PC.salesShort('見本 花子',['例田 一郎','見本 花子']),PC.salesShort('例田 一郎',['例田 一郎','見本 花子']),PC.salesShort('業管',['業管']),PC.salesShort('例田',['例田','例田 二郎'])]),['例田一','見本','例田','業管','例田']);
- });
  await check('11月（確定前）の前：短い名前のまま。400pxではみ出しなし',async()=>{
   await p.evaluate(async()=>{await PC.salesLoad()});await open('2026-11');
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
@@ -69,10 +66,10 @@ async function main(){
   assert.equal(F['担当の見直し'].length,rv0+4,'old rows kept');
   assert.match(await p.textContent('body'),/担当名を 4 マス、社員一覧の名前にそろえました（見直しの日 4 行を引き継ぎました）/);
  });
- await check('後：見直しの最後の日は前と同じ（止めは変わらない）。画面は名字だけ（例田一・例田二・見本）。400pxではみ出しなし',async()=>{
+ await check('後：見直しの最後の日は前と同じ（止めは変わらない）。画面もフルネーム。400pxではみ出しなし',async()=>{
   const ppl=await p.evaluate(()=>{const S=PC.ui.sales,M=S.months.find(m=>m.key==='2026-11');return PC.rvPeople(S,M,'CP').map(x=>[x.name,x.last,x.stale])});
   assert.deepEqual(ppl,[['例田 一郎','2026-12-01',false],['見本 花子','2026-11-30',false],['例田 二郎','2026-12-02',false],['業管','2026-12-02',false]]);
-  await open('2026-11');const tbl=await p.textContent(card+' .sales-st');assert.match(tbl,/例田一最終見直し/);assert.match(tbl,/例田二最終見直し/);assert.match(tbl,/見本最終見直し/);assert.doesNotMatch(tbl,/例田 一郎/);
+  await open('2026-11');const tbl=await p.textContent(card+' .sales-st');assert.match(tbl,/例田 一郎最終見直し/);assert.match(tbl,/例田 二郎最終見直し/);assert.match(tbl,/見本 花子最終見直し/);assert.doesNotMatch(tbl,/例田最終見直し/);
   assert.equal(await p.locator(card+' [data-act=salesrv][data-name="例田 一郎"]').count()>=0,true);
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
   await p.locator(card).screenshot({path:shot('sales-fullname-after-400.png')});
