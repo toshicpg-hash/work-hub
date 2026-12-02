@@ -97,7 +97,7 @@ async function main(){
    await A.p.click('[data-sales-month="2026-09"]');assert.match(await A.p.textContent('#stats-sales'),/51,300,000円/);
    for(const sm of await A.p.$$('#stats-sales details:not([data-fold]):not([hidden]):not(.sales-card) > summary'))await sm.click();
    const t2=await A.p.textContent('#stats-sales');
-   for(const k of ['前月の金額','最終粗利予想','目標粗利率','この月の確認（月に1回）','見本 一郎','第1事業部','第2事業部','完了物件','施工中','合計','1件単価','営業外売上','毎日の受注受注Total','更新日'])assert.ok(t2.includes(k),k);
+   for(const k of ['前月の金額','最終粗利予想','目標粗利率','この月の確認（月に1回）','見本一','第1事業部','第2事業部','完了物件','施工中','合計','1件単価','営業外売上','毎日の受注受注Total','更新日'])assert.ok(t2.includes(k),k);
    assert.equal(await A.p.$$eval('#stats-sales .sales-col[data-sales-day^="CP|"]',a=>a.length),30);
    /* v1.50.105 並びは 売上 → 確認日 → 担当者別 → 毎日の受注（トシさんの指示）。開け閉めの見出しは色の帯 */
    const cpText=await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).textContent();
@@ -113,7 +113,7 @@ async function main(){
    assert.doesNotMatch(t2,/人件費|Notes未入力/);
    /* v1.50.49 名前は1人1回（2行目は状態だけ）。会社のカードは粗利が先で、粗利率を目立たせる */
    const cpNames=await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-st tbody td:first-child').allTextContents();
-   assert.equal(cpNames.filter(x=>x.startsWith('見本 一郎')).length,1,'one name per person '+cpNames);assert.ok(cpNames.includes('施工中'),'second row shows only the state');
+   assert.equal(cpNames.filter(x=>x.startsWith('見本一')).length,1/* v1.50.170 画面は名字だけ（同じ名字は名前の1字） */,'one name per person '+cpNames);assert.ok(cpNames.includes('施工中'),'second row shows only the state');
    /* v1.50.50 並びは 売上 → 粗利（粗利は枠で目立たせる） */
    const mains=await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-main > div').allTextContents();
    assert.match(mains[0],/^売上（実績）/);assert.match(mains[1],/^粗利（実績）.*粗利率 \d+%/);
@@ -246,7 +246,7 @@ async function main(){
     assert.ok(r.n>=2&&r.allWip&&r.blue&&r.doneNot,JSON.stringify(r));}
    assert.match(await A.p.textContent('#stats-sales .sales-st thead'),/金額（円）.*粗利（円）粗利率/);assert.match(await A.p.textContent('#stats-sales .sales-st tbody'),/[\d,]+粗利率 \d+%/);assert.match(await A.p.locator('#stats-sales .sales-st tr.sales-sum').last().textContent(),/合計.*[\d,]+粗利率 \d+%/);
    /* v1.50.48 状態は名前の下。表は右が切れない（横にはみ出さない） */
-   assert.match(await A.p.locator('#stats-sales .sales-st tbody tr.sales-done td').first().textContent(),/^見本 .郎完了$/);
+   assert.match(await A.p.locator('#stats-sales .sales-st tbody tr.sales-done td').first().textContent(),/^見本.?完了$/);
    assert.deepEqual(await A.p.$$eval('#stats-sales .sales-st',a=>a.map(t=>{const w=t.closest('.tbl-wrap');return w.scrollWidth-w.clientWidth<=1})),[true,true,true],'staff tables fit');
    assert.match(await A.p.textContent('details[data-fold="sales"] > summary'),/グループ各社売上進捗報告/);/* v1.50.63 名前と青 */
    assert.equal(await A.p.$eval('details[data-fold="sales"] > summary',e=>getComputedStyle(e).backgroundColor),'rgb(29, 95, 184)');
