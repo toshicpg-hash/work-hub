@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.171" title="使い方マニュアルを開く">v1.50.171・12/3更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.171" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.172" title="使い方マニュアルを開く">v1.50.172・12/3更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.172" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.171"></script>
+<script src="./share-management.js?v=1.50.172"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.171"></script>
-<script src="./calendar-view-scope.js?v=1.50.171"></script>
+<script src="./view-scope.js?v=1.50.172"></script>
+<script src="./calendar-view-scope.js?v=1.50.172"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -1708,6 +1708,17 @@ function payHistory(c){
   return '<details class="note"'+(ev.length<=6?' open':'')+'><summary>入金についてのやり取り（'+ev.length+'件）</summary><ol class="hist">'+ev.map(e=>'<li><span class="num">'+md(e[0])+'</span> '+h(e[2])+'</li>').join("")+'</ol></details>';
 }
 /* 施工完了 → 請求 → 入金 (partial payments allowed; 入金済 only when the total reaches the billed amount) */
+/* v1.50.172 トシさんの指示（12/3「OK、営繕も仕事番号を入れられるようにして」。営繕も現場管理表があり、仕事番号が付く）：
+   営繕の施工中・完工・請求・入金の画面に仕事番号の欄を出す。いつでも入れられ、入れなくても先へ進められる（止めない）。
+   同じ仕事番号の知らせ（v1.50.97）も同じように出す。施工中に入れたときは、その日を引渡日（仕事番号を入れた日）として残す */
+function eizenJobPanel(c){
+  const dup=ui.jobDup&&ui.jobDup.id===c.id, cur=String(c.jobNo??"").trim();
+  return '<div class="panel eizen-job"><h3>仕事番号（現場管理表）</h3>'+
+    (cur?'<p style="margin:0">今の仕事番号 <b class="num">'+h(cur)+'</b></p>':'<p class="note" style="margin:0">現場管理表で仕事番号が振られたら入れてください。入れなくても、施工完了・請求・入金は記録できます。</p>')+
+    '<label class="f">仕事番号<input type="text" id="d_job" inputmode="numeric" placeholder="現場管理表の仕事番号" value="'+h(dup?ui.jobDup.no:cur)+'"></label>'+
+    (dup?'<p class="note" role="alert" style="margin:0;color:var(--amber)"><b>同じ仕事番号の案件があります：</b>'+h(ui.jobDup.text)+'。別の工事なら、現場管理表の番号を確かめてください。同じ工事の続きで間違いなければ、もう一度押してください。</p>':'')+
+    '<div class="row"><button class="btn" type="button" data-act="eizenjob">'+(cur?'仕事番号を直す':'仕事番号を入れる')+'</button></div></div>';
+}
 function payPanel(c){
   const S=DB.settings, t=todayS();
   if(c.stage==="handed"||c.stage==="working")return '<div class="panel"><h3>次にやること：施工完了の記録</h3>'+
@@ -1882,7 +1893,7 @@ function vDetail(){
   }else if(c.stage==="lost"){
     act=c.cancelledAt?'<div class="ro"><b>受注後取消済み</b><br>'+h(japanStamp(c.cancelledAt))+'<br>理由：'+h(c.cancelReason)+'<br>元の記録を保持しています。毎日の一覧には出ません。再開はできません。</div>':'<div class="ro">'+(isPreCancel(c)?'見積前のキャンセル（'+h(String(c.lossReason).slice(CANCEL_PFX.length))+'・'+md(c.lossDate)+'）。毎日の一覧には出ません。<button class="btn sm" type="button" data-act="reopen">キャンセルを取り消して元に戻す</button>':'失注（'+h(c.lossReason)+'・'+md(c.lossDate)+'）。毎日の一覧には出ません。<button class="btn sm" type="button" data-act="reopen">見積提出済に戻す</button>')+'</div>';
   }else if(ro){
-    act=(isEizen(c)?'<div class="ro">受付・見積の記録は読み取り専用です。施工完了・請求・入金を記録します。</div>':'<div class="ro"><b>Access引渡済</b>　仕事番号 <b class="num">'+h(c.jobNo)+'</b>（'+md(c.handedDate)+'）<br>受付内容と立会の記録は読み取り専用です。施工完了・請求・入金はここで記録します。</div>')+payPanel(c);
+    act=(isEizen(c)?'<div class="ro">受付・見積の記録は読み取り専用です。施工完了・請求・入金を記録します。</div>'+eizenJobPanel(c):'<div class="ro"><b>Access引渡済</b>　仕事番号 <b class="num">'+h(c.jobNo)+'</b>（'+md(c.handedDate)+'）<br>受付内容と立会の記録は読み取り専用です。施工完了・請求・入金はここで記録します。</div>')+payPanel(c);
   }
   if(c.stage==="won")act+=ui.wonCancel===c.id?'<div class="panel" role="alert"><h3>受注後の依頼を取り消しますか？</h3><p>'+h(c.id)+' ／ '+h(c.property)+' '+h(c.room)+' ／ '+h(c.client)+'</p><p>受注日 '+h(c.orderDate)+'・見積 '+yen(estOf(c))+'。元の記録を残し、自動ToDoと動いている案件から外します。完了・入金済みにはしません。「数字」の元の受注月の受注件数・受注額には残ります。取消を新たな失注実績には加算しません。</p><label class="f">取消理由（必須）<textarea id="d_cancel_reason" maxlength="1000"></textarea></label><div class="row"><button class="btn danger" data-act="woncancelsave">取消を記録する</button><button class="btn" data-act="woncancelno">やめる</button></div><p id="wonCancelStatus" role="status"></p></div>':'<div class="row"><button class="btn danger" data-act="woncancelask">受注後の依頼を取り消す</button></div>';
   if((c.stage==="new"||c.stage==="site")&&!c.cancelledAt)act+=preCancelPanel(c);
@@ -2970,7 +2981,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.171";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.172";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3169,7 +3180,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.171" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.172" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -6743,6 +6754,10 @@ document.addEventListener("click",e=>{
     return}
   if(a==="reopen"){if(isPreCancel(c)){c.stage=!isEizen(c)&&c.siteDate?"site":"new";c.lossReason="";c.lossDate="";save();render();toast("キャンセルを取り消しました。立会・現地調査の予定は、必要なら入れ直してください");return}
     c.stage="quoted";c.lossReason="";c.lossDate="";save();render();return}
+  if(a==="eizenjob"&&isEizen(c)&&["working","built","billed","paid"].includes(c.stage)){const j=val("d_job").trim();if(!j){toast("仕事番号を入力してください");return}
+    if(jobNorm(j)===jobNorm(c.jobNo)){ui.jobDup=null;render();return}
+    {const dup=jobNoDups(j,c.id);if(dup.length&&!(ui.jobDup&&ui.jobDup.id===c.id&&ui.jobDup.no===j)){ui.jobDup={id:c.id,no:j,text:dup.slice(0,3).map(x=>x.id+"（"+[x.property,x.room].filter(Boolean).join(" ")+"）").join("・")+(dup.length>3?" ほか"+(dup.length-3)+"件":"")};render();toast("同じ仕事番号の案件があります。確かめてください",5000);return}
+     ui.jobDup=null;}const had=!!String(c.jobNo??"").trim();c.jobNo=j;if(c.stage==="working"&&!c.handedDate)c.handedDate=todayS();save();render();toast(had?"仕事番号を直しました":"仕事番号を入れました");return}
   if(a==="hand"){const j=val("d_job").trim();if(!j){toast("Accessで振られた仕事番号を入力してください");return}
     /* v1.50.97 同じ仕事番号の案件がすでにあれば、いったん知らせる（止めはしない。2回目に押せば記録する） */
     {const dup=jobNoDups(j,c.id);if(dup.length&&!(ui.jobDup&&ui.jobDup.id===c.id&&ui.jobDup.no===j)){ui.jobDup={id:c.id,no:j,text:dup.slice(0,3).map(x=>x.id+"（"+[x.property,x.room].filter(Boolean).join(" ")+"）").join("・")+(dup.length>3?" ほか"+(dup.length-3)+"件":"")};render();toast("同じ仕事番号の案件があります。確かめてください",5000);return}
@@ -6902,6 +6917,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.172",text:"営繕の案件にも仕事番号を入れられるようにしました（施工中・完工・請求・入金の画面）。入れなくても先へ進めます。仕事番号が入った営繕は、「数字」の現場管理表の進み具合にも出ます。"},
  {v:"1.50.171",text:"仕事番号の進み具合（施工中）の日数の言葉を「引渡から」から「仕事番号を入れてから」に変えました（仕事番号を入れて引渡済にした日から数えています）。"},
  {v:"1.50.170",admin:true,text:"売上報告の担当名を、社員一覧の名前（フルネーム）にそろえられるようにしました（社長の端末の「担当名を社員一覧の名前にそろえる」）。画面もフルネームで出します。"},
  {v:"1.50.169",text:"精算書・締めの表の氏名は、社長が登録した名前を使うようにしました。同期のたびに、端末の名前の設定も社長の登録にそろいます。"},
