@@ -1,4 +1,4 @@
-/* v1.50.104 「現場管理表がまだです」：受注済みで仕事番号がない案件（営繕を除く）に予定を入れようとしたら知らせる。止めない。
+/* v1.50.104 「現場管理表がまだです」：受注済みで仕事番号がない案件（v1.50.172から営繕も）に予定を入れようとしたら知らせる。止めない。
    Synthetic only (fictional names, U-92xx numbers); no Google requests. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
@@ -24,12 +24,14 @@ const check=async(n,fn)=>{await fn();results.push(n);console.log('PASS',n)};
    mk('U-9201','reno','won',{planDate:'2026-11-20'}),       /* 予定日あり・仕事番号なし */
    mk('U-9202','reno','won',{}),                             /* 「予定を入れる」の作業で予定あり（下で予定を足す） */
    mk('U-9203','reno','won',{}),                             /* 予定なし */
-   mk('U-9204','eizen','won',{planDate:'2026-11-21'}),       /* 営繕：除く */
+   mk('U-9204','eizen','won',{planDate:'2026-11-21'}),       /* 営繕（v1.50.172から同じに知らせる。ホームのAccess引渡待ちには入らない） */
+   mk('U-9206','eizen','working',{planDate:'2026-11-23'}),   /* 営繕の施工中・仕事番号なし */
+   mk('U-9207','eizen','working',{jobNo:'J-TEST-07',planDate:'2026-11-23'}), /* 営繕・仕事番号あり */
    mk('U-9205','reno','handed',{jobNo:'J-TEST-05',planDate:'2026-11-22'}));
   JPN.save();JPN.keepEvents([{hub:'U-9202',calendarId:'hub@group.calendar.google.com',title:'作業　見本ハイツ 202',start:'2026-11-19T09:00:00+09:00',end:'2026-11-19T12:00:00+09:00'}]);JPN.go('home')});
- await check('ホームの「Access引渡待ち」：予定がもう入っている案件の件数を「うち予定あり」で出す（営繕・予定なしは数えない）',async()=>{
-  assert.deepEqual(await p.evaluate(()=>['U-9201','U-9202','U-9203','U-9204','U-9205'].map(id=>JPN.jobPending(JPN.db.cases.find(c=>c.id===id)))),[true,true,true,false,false]);
-  const t=await p.locator('#home-access').innerText();assert.match(t,/うち予定あり 2件（現場管理表がまだ）/,t);
+ await check('ホームの「Access引渡待ち」：予定がもう入っている案件の件数を「うち予定あり」で出す（予定なしは数えない。受注済みのままの営繕は入る。施工中の営繕は引渡の段階を通らないので入らない）',async()=>{
+  assert.deepEqual(await p.evaluate(()=>['U-9201','U-9202','U-9203','U-9204','U-9205','U-9206','U-9207'].map(id=>JPN.jobPending(JPN.db.cases.find(c=>c.id===id)))),[true,true,true,true,false,true,false]);
+  const t=await p.locator('#home-access').innerText();assert.match(t,/うち予定あり 3件（現場管理表がまだ）/,t);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow at 400px');
  });
  await check('予定を入れる：作業で仕事番号のない案件を選ぶと知らせる。仕事番号のある案件・案件なしでは出ない',async()=>{
@@ -41,11 +43,13 @@ const check=async(n,fn)=>{await fn();results.push(n);console.log('PASS',n)};
   await p.selectOption('#pl_case','');assert.equal(await p.locator('#plan-add .job-pending').count(),0);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  });
- await check('案件の画面：予定がもう入っているのに仕事番号がない受注済みの案件は「Accessへ引渡」の欄で知らせる。予定なし・営繕・仕事番号ありは出ない',async()=>{
+ await check('案件の画面：予定がもう入っているのに仕事番号がない受注済みの案件は「Accessへ引渡」の欄で知らせる。予定なし・仕事番号ありは出ない。営繕も同じに知らせる（v1.50.172）',async()=>{
   await p.evaluate(()=>JPN.go('detail',{caseId:'U-9201'}));assert.match(await p.locator('main').innerText(),/この案件は予定がもう入っています。現場管理表がまだです/);
   await p.evaluate(()=>JPN.go('detail',{caseId:'U-9202'}));assert.match(await p.locator('main').innerText(),/この案件は予定がもう入っています/,'a plan entered with 予定を入れる counts');
   await p.evaluate(()=>JPN.go('detail',{caseId:'U-9203'}));assert.equal(await p.locator('main .job-pending').count(),0,'no plan yet: the usual Access panel only');
-  await p.evaluate(()=>JPN.go('detail',{caseId:'U-9204'}));assert.equal(await p.locator('main .job-pending').count(),0);
+  await p.evaluate(()=>JPN.go('detail',{caseId:'U-9204'}));assert.match(await p.locator('main').innerText(),/この案件は予定がもう入っています。現場管理表がまだです/,'v1.50.172 eizen too');
+  await p.evaluate(()=>JPN.go('detail',{caseId:'U-9206'}));assert.match(await p.locator('main').innerText(),/この案件は予定がもう入っています。現場管理表がまだです/,'v1.50.172 eizen working without a number');
+  await p.evaluate(()=>JPN.go('detail',{caseId:'U-9207'}));assert.equal(await p.locator('main .job-pending').count(),0,'eizen with a number: no note');
   await p.evaluate(()=>JPN.go('detail',{caseId:'U-9205'}));assert.equal(await p.locator('main .job-pending').count(),0);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  });
