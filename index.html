@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.170" title="使い方マニュアルを開く">v1.50.170・12/2更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.170" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.171" title="使い方マニュアルを開く">v1.50.171・12/3更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.171" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.170"></script>
+<script src="./share-management.js?v=1.50.171"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.170"></script>
-<script src="./calendar-view-scope.js?v=1.50.170"></script>
+<script src="./view-scope.js?v=1.50.171"></script>
+<script src="./calendar-view-scope.js?v=1.50.171"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2970,7 +2970,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.170";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.171";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3114,7 +3114,7 @@ function vStats(){
   const JOB_PAY_RED=32, t0=todayS(), since=d=>d?Math.max(0,diffDays(t0,d)):null;
   const jobAll=all.filter(c=>String(c.jobNo??"").trim()&&!c.cancelledAt&&c.stage!=="lost");
   const jobSt=[
-    {k:"work",label:"施工中（未完工）",f:c=>c.stage==="handed"||c.stage==="working",d:c=>since(c.handedDate),red:()=>false,from:"引渡から"},
+    {k:"work",label:"施工中（未完工）",f:c=>c.stage==="handed"||c.stage==="working",d:c=>since(c.handedDate),red:()=>false,from:"仕事番号を入れてから"}, /* v1.50.171 トシさんの指示（12/3「「仕事番号を入れてから」に変えて」）：数えているのは、仕事番号を入れて引渡済にした日から */
     {k:"bill",label:"完工・未請求",f:c=>c.stage==="built",d:c=>since(c.builtDate),red:n=>n!=null&&n>(Number(S.billAfter)||0),from:"完工から"},
     {k:"pay",label:"請求済み・入金待ち",f:c=>c.stage==="billed"&&remainOf(c)>0,d:c=>since(c.billDate),red:n=>n!=null&&n>=JOB_PAY_RED,from:"請求から"},
     {k:"paid",label:"今月の入金済み",f:c=>c.stage==="paid"&&String(c.paidDate||"").slice(0,7)===t0.slice(0,7),d:c=>since(c.paidDate),red:()=>false,from:"入金から"}];
@@ -3169,7 +3169,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.170" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.171" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -6902,6 +6902,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.171",text:"仕事番号の進み具合（施工中）の日数の言葉を「引渡から」から「仕事番号を入れてから」に変えました（仕事番号を入れて引渡済にした日から数えています）。"},
  {v:"1.50.170",admin:true,text:"売上報告の担当名を、社員一覧の名前（フルネーム）にそろえられるようにしました（社長の端末の「担当名を社員一覧の名前にそろえる」）。画面もフルネームで出します。"},
  {v:"1.50.169",text:"精算書・締めの表の氏名は、社長が登録した名前を使うようにしました。同期のたびに、端末の名前の設定も社長の登録にそろいます。"},
  {v:"1.50.168",admin:true,text:"ホームに「金額の直し（見積額・入金額・請求額）」を出すようにしました（社長・本部長・GM）。社員が案件の金額を直した記録が、直近14日分、一覧で見られます。"},
