@@ -71,7 +71,10 @@ async function main(){
    await p.evaluate(()=>SS.go('company'));await require('./scope-selection-helper').allPeople(p);
    const sums=await p.$$eval('.panel:has(h3:text-matches("動いている案件")) details > summary',a=>a.map(x=>x.textContent));
    assert.ok(sums.some(x=>x.startsWith('黒木 試験一（1件）'))&&sums.some(x=>x.startsWith('黒木 見本二（1件）')),sums.join('|'));
-   const li=await p.$$eval('h3:text("同期の状況")+ul li',a=>a.map(x=>({t:x.textContent,c:getComputedStyle(x).color})));
+   /* v1.50.176 会社ごとに分けて出す（.sync-co の中の ul） */
+   const li=await p.$$eval('.panel:has(h3:text("同期の状況")) .sync-co li',a=>a.map(x=>({t:x.textContent,c:getComputedStyle(x).color})));
+   const heads=await p.$$eval('.panel:has(h3:text("同期の状況")) .sync-co > .row',a=>a.map(x=>x.textContent));assert.ok(heads.length>=1&&heads.every(x=>/人/.test(x)),heads.join('|'));
+   const order=['複数の会社','CP','CPY','AT','会社未設定'],pos=heads.map(x=>order.indexOf((x.match(/^(複数の会社|CPY|CP|AT|会社未設定)/)||[])[1]));assert.ok(pos.every(i=>i>=0)&&pos.every((v,i)=>!i||v>pos[i-1]),'order '+heads.join('|'));
    const a=li.find(x=>x.t.startsWith('黒木 試験一')),b=li.find(x=>x.t.startsWith('黒木 見本二')),ex=li.find(x=>x.t.startsWith('例題 花子'));
    assert.ok(a&&!a.t.includes('今日まだ同期していません'),JSON.stringify(li));
    assert.ok(b&&b.t.includes('（今日まだ同期していません）'),JSON.stringify(li));
