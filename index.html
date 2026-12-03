@@ -95,7 +95,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 
 .sync-time-fold .fold-hint{color:var(--accent,#2b6cb0);margin-left:4px}.sync-time-fold[open] .fold-hint{display:none}
 .sales-st tr.sales-wip td.num{color:var(--blue)}
-.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:nowrap}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
+/* v1.50.174 トシさん（12/4「数字が切れるね」）：見直しの日の行が折り返さず担当の列が広がり、金額・粗利が右に切れていた。名前は名字と名前の間、見直しの日は「最終見直し」・日付・（○日前）の間で折り返す */.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:normal;word-break:keep-all}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
 .syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
@@ -295,7 +295,7 @@ main details[data-fold="sales"]>summary.foldh::after{content:"タップして開
 /* 入れられる欄は薄い黄色 */
 #stats-sales .sales-in input,#stats-sales .sales-in select{background:var(--amber-soft);border:2px solid var(--amber);border-radius:8px;color:var(--fg)}
 #stats-sales .sales-big{font-size:24px;font-weight:800;line-height:1.2}
-.sales-rate{font-size:15px;color:var(--fg)}.sales-rate b{font-size:20px;font-weight:800;color:var(--green)}.sales-st td,.sales-st th{padding:6px 3px}.sales-st td:nth-child(2),.sales-st td.num,.sales-st th{white-space:nowrap}
+.sales-rate{font-size:15px;color:var(--fg)}.sales-rate b{font-size:20px;font-weight:800;color:var(--green)}table.items.sales-st td,table.items.sales-st th{padding:6px 3px}.sales-st td:nth-child(2),.sales-st td.num,.sales-st th{white-space:nowrap}
 .reqbox{display:flex;flex-direction:column;gap:8px;padding:10px 0 4px;border-bottom:1px dashed var(--line)}
 .reqbox h3{margin:0;font-size:16px;color:var(--amber)}
 /* 設定の欄の開け閉め */
@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.173" title="使い方マニュアルを開く">v1.50.173・12/3更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.173" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.174" title="使い方マニュアルを開く">v1.50.174・12/4更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.174" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.173"></script>
+<script src="./share-management.js?v=1.50.174"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.173"></script>
-<script src="./calendar-view-scope.js?v=1.50.173"></script>
+<script src="./view-scope.js?v=1.50.174"></script>
+<script src="./calendar-view-scope.js?v=1.50.174"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2984,7 +2984,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.173";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.174";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3183,7 +3183,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.173" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.174" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -5040,7 +5040,7 @@ function salesSec(){
     sumP=a=>a.some(x=>x.prof!=null)?sumBy(a,"prof"):null,
     /* v1.50.158 トシさんの指示（11/27）：施工中の行の数字（件数・金額）を青にする（.sales-wip） */
     /* v1.50.49 名前は1人1回。同じ人の続きの行（施工中など）は状態だけ */
-    row=(x,i,a)=>{const first=!i||a[i-1].name!==x.name;return '<tr class="'+[x.state==="完了"?'sales-done':'',x.state==="施工中"?'sales-wip':'',first?'sales-who':''].filter(Boolean).join(' ')+'"><td'+(String(x.name).length<=6?' style="white-space:nowrap"':'')+'>'+(first?h(x.name)+(()=>{const r=rvp&&rvp.find(q=>q.name===x.name);return r?'<span class="sales-rv'+(r.stale?' stale':'')+'">最終見直し '+h(rvText(r))+'</span>':''})():'')+'<span class="sales-state">'+h(x.state)+'</span></td><td class="num">'+cnt(x.n)+'</td>'+(hasBase?'<td class="num">'+yn(x.base)+'</td>':'')+'<td class="num">'+yn(x.amt)+'</td><td class="num">'+prof(x.prof,x.amt)+'</td></tr>'};
+    row=(x,i,a)=>{const first=!i||a[i-1].name!==x.name;return '<tr class="'+[x.state==="完了"?'sales-done':'',x.state==="施工中"?'sales-wip':'',first?'sales-who':''].filter(Boolean).join(' ')+'"><td>'+(first?'<span class="sales-nm">'+h(x.name)+'</span>'+(()=>{const r=rvp&&rvp.find(q=>q.name===x.name);return r?'<span class="sales-rv'+(r.stale?' stale':'')+'">最終見直し '+h(rvText(r)).replace("（","<wbr>（")+'</span>':''})():'')+'<span class="sales-state">'+h(x.state)+'</span></td><td class="num">'+cnt(x.n)+'</td>'+(hasBase?'<td class="num">'+yn(x.base)+'</td>':'')+'<td class="num">'+yn(x.amt)+'</td><td class="num">'+prof(x.prof,x.amt)+'</td></tr>'};
     const part=(label,a)=>'<tr class="sales-sum'+(label==="完了物件"?' sales-done':label==="施工中"?' sales-wip':'')+'"><td><b>'+label+'</b></td><td class="num"><b>'+cnt(sumBy(a,"n"))+'</b></td>'+(hasBase?'<td></td>':'')+'<td class="num"><b>'+yn(sumBy(a,"amt"))+'</b></td><td class="num"><b>'+prof(sumP(a),sumBy(a,"amt"))+'</b></td></tr>';
     /* v1.50.46 合計は完了＋施工中（営業外売上などの「その他」は入れない。今の3社報告の合計と同じ） */
     const done=st.filter(x=>x.state==="完了"),wip=st.filter(x=>x.state==="施工中"),main=done.concat(wip),other=st.some(x=>x.state==="その他"),n=sumBy(main,"n");
@@ -6928,6 +6928,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.174",text:"売上報告の担当者別の表で、文字を大きくした端末でも金額・粗利が右に切れないようにしました（担当の名前と「最終見直し」の日付が折り返します）。"},
  {v:"1.50.173",admin:true,text:"社長の端末の管理のボタン（正規氏名・会社・役割・売上報告の保存・担当名をそろえる・確定日・入力できる人）を押すと、ボタンのすぐ下に「保存中…」「✓ 済み」「× 理由」を出すようにしました。保存中はボタンを押せません。"},
  {v:"1.50.172",text:"営繕の案件にも仕事番号を入れられるようにしました（施工中・完工・請求・入金の画面）。入れなくても先へ進めます。仕事番号が入った営繕は、「数字」の現場管理表の進み具合にも出ます。営繕でも、仕事番号がないまま予定を入れようとすると「現場管理表がまだです」と知らせます。"},
  {v:"1.50.171",text:"仕事番号の進み具合（施工中）の日数の言葉を「引渡から」から「仕事番号を入れてから」に変えました（仕事番号を入れて引渡済にした日から数えています）。"},

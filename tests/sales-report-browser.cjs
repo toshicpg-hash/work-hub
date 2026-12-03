@@ -124,7 +124,8 @@ async function main(){
    assert.match(await A.p.locator('#stats-sales .panel').filter({hasText:'3社の合計'}).locator('.sales-profbox').textContent(),/粗利.*粗利率 \d+%/);
    /* v1.50.50 粗利の枠は横いっぱい */
    assert.ok(await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-profbox').evaluate(b=>b.getBoundingClientRect().width>=b.parentElement.getBoundingClientRect().width-1),'profit box spans the card');
-   const nameLines=await A.p.$$eval('#stats-sales .sales-st tbody tr:not(.sales-sum) td:first-child[style*="nowrap"]',a=>a.map(td=>{const r=document.createRange();r.selectNodeContents(td.firstChild);return r.getClientRects().length}));
+   /* v1.50.174 名前は折り返し禁止をやめた（文字を大きくした端末で金額が切れたため）。400pxのふつうの文字では1行のまま */
+   const nameLines=await A.p.$$eval('#stats-sales .sales-st tbody tr:not(.sales-sum) td:first-child .sales-nm',a=>a.filter(s=>s.textContent.length<=6).map(s=>s.getClientRects().length));
    assert.ok(nameLines.length>0&&nameLines.every(n=>n<=1),'names on one line '+nameLines);
    assert.deepEqual(await A.p.$$eval('#stats-sales .sales-co h3',a=>a.map(x=>x.textContent)),['CP本社','ATアートテック','CPY横浜'],'company order CP, AT, CPY');
    await A.p.click('#stats-sales .sales-col[data-sales-day="CP|1"]');assert.equal(await A.p.$$eval('#stats-sales details:not([data-fold])[open]',a=>a.length)>0,true,'open sections stay open');

@@ -80,6 +80,14 @@ async function main(){
   await open('2026-11');const tbl=await p.textContent(card+' .sales-st');assert.match(tbl,/例田 一郎最終見直し/);assert.match(tbl,/例田 二郎最終見直し/);assert.match(tbl,/見本 花子最終見直し/);assert.doesNotMatch(tbl,/例田最終見直し/);
   assert.equal(await p.locator(card+' [data-act=salesrv][data-name="例田 一郎"]').count()>=0,true);
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
+  /* v1.50.174 トシさん（12/4「数字が切れるね」）：文字を大きくした端末でも、担当の表（金額・粗利）が枠の中に収まる */
+  for(const width of [400,360,308]){await p.setViewportSize({width,height:900});const w=await p.evaluate(()=>{
+    const t=document.querySelector('.sales-st'),wrap=t.closest('.tbl-wrap');
+    /* 7桁の金額（架空の例：8,765,432円・粗利 2,345,678円）に置きかえて測る。308px は 400px の端末で文字を1.3倍にしたときと同じ幅 */
+    const keep=[...t.querySelectorAll('td.num')].map(td=>[td,td.innerHTML]);keep.forEach(([td],i)=>{td.innerHTML=i%3===0?'12件':i%3===1?'8,765,432':'2,345,678<span class="sales-pct">粗利率 26.8%</span>'});
+    const r=[t.scrollWidth,wrap.clientWidth,[...t.querySelectorAll('thead th')].map(x=>Math.round(x.getBoundingClientRect().width)).join('/')];keep.forEach(([td,h])=>td.innerHTML=h);return r});
+    assert.ok(w[0]<=w[1],'table '+w[0]+' > box '+w[1]+' at '+width+'px cols '+w[2])}
+  await p.setViewportSize({width:400,height:900});
   await p.locator(card).screenshot({path:shot('sales-fullname-after-400.png')});
  });
  await check('社長の端末だけ：見るだけの端末には出さない',async()=>{await p.evaluate(()=>{PC.db.settings.data.admin=false;PC.render()});assert.equal(await p.locator('#sales-nm').count(),0);await p.evaluate(()=>{PC.db.settings.data.admin=true;PC.render()})});
