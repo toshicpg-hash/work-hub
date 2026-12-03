@@ -544,8 +544,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.174" title="使い方マニュアルを開く">v1.50.174・12/4更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.174" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.175" title="使い方マニュアルを開く">v1.50.175・12/4更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.175" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -605,10 +605,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.174"></script>
+<script src="./share-management.js?v=1.50.175"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.174"></script>
-<script src="./calendar-view-scope.js?v=1.50.174"></script>
+<script src="./view-scope.js?v=1.50.175"></script>
+<script src="./calendar-view-scope.js?v=1.50.175"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -2857,7 +2857,11 @@ function vCal(){return planAddSec()+vCalBody()}
 function vCalBody(){
   const t=todayS();
   const dueToday=scopeTodos().filter(x=>!x.done&&/^\d{4}-\d{2}-\d{2}$/.test(x.due||"")&&x.due<=t);
-  const day=s=>({td:s===t?dueToday:[]});
+  /* v1.50.175 トシさん（12/4「ここにToDoでると私のように大勢みる人はみずらい」）：何人かのToDoが出るとき（全員・会社で見ている社長・GMなど）は、
+     今日の欄にToDoを1件ずつ並べず、件数の1行だけにする（押すとToDoの画面）。1人分（自分だけ・1人を選んだとき）は今までどおり1件ずつ */
+  const tdOwners=new Set(dueToday.map(x=>x._scopeOwner||D().sheetId||"self")),tdMany=tdOwners.size>1;
+  const tdSum=()=>{const o=dueToday.filter(x=>x.due<t).length,n=dueToday.length-o;return '<button type="button" data-nav="todo" class="wkev td'+(o?" over":"")+' td-sum"><span class="ev td'+(o?" over":"")+'">ToDo</span><span class="t">'+(o?'期限切れ '+o+'件':'')+(o&&n?'・':'')+(n?'今日まで '+n+'件':'')+'（'+tdOwners.size+'人）ToDoで見る</span></button>'};
+  const day=s=>({td:s===t&&!tdMany?dueToday:[],sum:s===t&&tdMany?tdSum():""});
   const [rFrom,rTo]=calRange();
   const raw=gcalRange(rFrom,rTo), context=scopeContext(), loaded=scopeLoadSel(context), model=CPGViewScope.model(context,loaded.selection);
   const mapping=CPGCalendarScope.load(localStorage,scopeIdentity());
@@ -2896,7 +2900,7 @@ function vCalBody(){
       const s=addDays(from,i), d=parseYmd(s), b=day(s), hol=holidayName(s);
       const kind=dayKind(s), cls=["wkd",s===t?"today":"",kind].join(" ");
       const items=gday(s).map(x=>'<div class="wkev gcev"><span class="ev '+evCls(x)+'">'+h(evLab(x))+'</span>'+(x.time==="終日"?"":'<span class="wkt">'+wkTime(x.time)+'</span>')+'<span class="t">'+h(x.title)+'</span></div>').join("")+
-        b.td.map(x=>'<button type="button" data-nav="todo" class="wkev td'+(x.due<t?" over":"")+'"><span class="ev td'+(x.due<t?" over":"")+'">ToDo</span><span class="t">'+h(x.title)+'</span>'+dueLabel(x.due)+'</button>').join("");
+        b.td.map(x=>'<button type="button" data-nav="todo" class="wkev td'+(x.due<t?" over":"")+'"><span class="ev td'+(x.due<t?" over":"")+'">ToDo</span><span class="t">'+h(x.title)+'</span>'+dueLabel(x.due)+'</button>').join("")+b.sum;
       rows+='<div class="wkrow '+kind+(s===ui.calDay?" sel":"")+'"><button type="button" class="'+cls+'" data-day="'+s+'" aria-label="'+mdw(s)+(hol?' '+hol:'')+'を日表示で開く"'+(s===t?' aria-current="date"':'')+'><span class="dn">'+d.getDate()+'</span><span class="dw">'+WD[d.getDay()]+'</span></button>'+
         '<div class="wki">'+(hol?'<span class="hol-name">'+hol+'</span>':'')+(items||(!isUnknown(s)?'<span class="wknone">予定なし</span>':''))+unknown(s)+'</div></div>';
     }
@@ -2910,7 +2914,7 @@ function vCalBody(){
       '<div class="ttl">'+h(x.title)+'</div>'+(x.loc?'<div class="row note"><span style="min-width:0;overflow-wrap:anywhere">'+h(x.loc)+'</span>'+(noMapPlace(x.loc)?'':'<a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(x.loc)+'">地図</a>')+'</div>':'')+'</div>').join("");
     return '<section class="sec">'+
       nav(1,'<span class="dtitle '+dayKind(ui.calDay)+'">'+mdw(ui.calDay)+'</span>'+(holidayName(ui.calDay)?' <span class="hol-name">'+holidayName(ui.calDay)+'</span>':''),"今日","前の日","次の日")+
-      gst+'<div class="list">'+unknown(ui.calDay)+gRows+sel.td.map(x=>'<button type="button" class="card" data-nav="todo">'+todoCardHeading(x,'<span class="chip">ToDo</span>')+'<span class="note">ToDo画面で確認する</span></button>').join("")+((gRows||sel.td.length||isUnknown(ui.calDay))?'':'<div class="empty">この日の予定とToDoはありません</div>')+'</div>'+note+'</section>';
+      gst+'<div class="list">'+unknown(ui.calDay)+gRows+sel.td.map(x=>'<button type="button" class="card" data-nav="todo">'+todoCardHeading(x,'<span class="chip">ToDo</span>')+'<span class="note">ToDo画面で確認する</span></button>').join("")+sel.sum+((gRows||sel.td.length||sel.sum||isUnknown(ui.calDay))?'':'<div class="empty">この日の予定とToDoはありません</div>')+'</div>'+note+'</section>';
   }
   const [y,m]=ui.calMonth.split("-").map(Number);
   const first=new Date(y,m-1,1), start=new Date(y,m-1,1-first.getDay());
@@ -2921,7 +2925,7 @@ function vCalBody(){
     const all=gday(s).map(x=>["ev "+evCls(x),evLab(x)+" "+x.title]);
     const shown=all.slice(0,2).map(([cl,l])=>'<span class="'+cl+'">'+h(l)+'</span>').join("");
     const more=all.length>2?'<span class="ev td">ほか'+(all.length-2)+'件</span>':'';
-    const tdl=b.td.length?'<span class="ev td'+(b.td.some(x=>x.due<t)?" over":"")+'">ToDo '+b.td.length+'</span>':'';
+    const tl=s===t?dueToday:b.td,tdl=tl.length?'<span class="ev td'+(tl.some(x=>x.due<t)?" over":"")+'">ToDo '+tl.length+'</span>':'';
     cells+='<button type="button" class="'+cls+'" data-day="'+s+'" aria-label="'+(dt.getMonth()+1)+'月'+dt.getDate()+'日'+(hol?' '+hol:'')+'を日表示で開く"><span class="n">'+dt.getDate()+'</span>'+(hol?'<span class="hn">'+hol+'</span>':'')+shown+more+tdl+(isUnknown(s)?'<span class="ev '+(projected.dayState(s)==='unfetched'?'cal-unfetched':'cal-unidentified')+'">'+({unfetched:'未取得',additional:'一部未取得',privacy:'要同期',unidentified:'持ち主不明あり'})[projected.dayState(s)]+'</span>':'')+'</button>';
   }
   return '<section class="sec">'+'<div class="calnav"><button class="btn sm" type="button" data-mon="-1" aria-label="前の月">‹</button><h2 class="num">'+y+'年'+m+'月</h2><button class="btn sm" type="button" data-mon="0">今月</button><button class="btn sm" type="button" data-mon="1" aria-label="次の月">›</button>'+views+'</div>'+
@@ -2984,7 +2988,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.174";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.175";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3183,7 +3187,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.174" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.175" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -6928,6 +6932,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.175",admin:true,text:"予定の画面の今日の欄で、何人かのToDoが出るとき（全員や会社で見ているとき）は、1件ずつ並べず「期限切れ ○件・今日まで ○件（○人）」の1行にしました。押すとToDoの画面が開きます。"},
  {v:"1.50.174",text:"売上報告の担当者別の表で、文字を大きくした端末でも金額・粗利が右に切れないようにしました（担当の名前と「最終見直し」の日付が折り返します）。"},
  {v:"1.50.173",admin:true,text:"社長の端末の管理のボタン（正規氏名・会社・役割・売上報告の保存・担当名をそろえる・確定日・入力できる人）を押すと、ボタンのすぐ下に「保存中…」「✓ 済み」「× 理由」を出すようにしました。保存中はボタンを押せません。"},
  {v:"1.50.172",text:"営繕の案件にも仕事番号を入れられるようにしました（施工中・完工・請求・入金の画面）。入れなくても先へ進めます。仕事番号が入った営繕は、「数字」の現場管理表の進み具合にも出ます。営繕でも、仕事番号がないまま予定を入れようとすると「現場管理表がまだです」と知らせます。"},
