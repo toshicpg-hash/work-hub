@@ -90,7 +90,7 @@ async function main(){
    assert.deepEqual(f.tabs.map(t=>t.rows[0].length),[15,8,4,5,15,8,4,5,15,8,4,5]);
    assert.ok(f.tabs.flatMap(t=>t.rows).every(r=>!r.some(v=>/株式会社|黒木|大平/.test(String(v)))),'only fictional names');
    assert.deepEqual(tabOf(G.files.list00000000000000000001,'HUBの設定'),[['項目','値'],['売上報告ID',f.id]]);
-   assert.match(t,/2026年9月/);assert.match(t,/2026年10月/);assert.match(t,/2026年11月/);assert.match(t,/毎日の確認（今日 9日）/,'the current month opens first');
+   assert.match(t,/2026年9月/);assert.match(t,/2026年10月/);assert.match(t,/2026年11月/);assert.match(t,/毎日の確認（受注は \d+日まで）/,'the current month opens first');assert.doesNotMatch(t,/毎日の確認（今日/);
    await A.p.click('[data-sales-month="2026-10"]');const t1=await A.p.textContent('#stats-sales');
    assert.match(t1,/3社の合計/);assert.match(t1,/25,650,000円/,'10月 = half of 9月 total');
    assert.match(t1,/達成 35%/);assert.match(t,/本社/);
@@ -186,6 +186,20 @@ async function main(){
    assert.deepEqual(G.cellPuts,["'2026-11 確認'!C10"],'only the one cell (CP, day 9) is written');
    t=await box().textContent();assert.match(t,/社長 ✓ 済/);assert.match(t,/今月（9日まで）：社長 9日/);assert.equal(await box().locator('[data-act=salesdchk][data-key="2026-11"][data-dday="9"]').count(),0);
    assert.match(await A.p.textContent('#stats-sales'),/CP：11\/9の受注の社長の確認を付けました/);
+   /* v1.50.177 チップは「受注が入っている最後の日まで」：今日（9日）の受注がまだなら、今日の行が未でも、8日までの受注に印が全部あれば「✓ 済」（前は今日の行を見て毎日「未」だった） */
+   {assert.match(t,/毎日の確認（受注は 9日まで）/);
+    const r=await A.p.evaluate(()=>{const M=BB.ui.sales.months.find(m=>m.key==='2026-11');const keep=M.days;M.days=M.days.filter(x=>!(x.co==='CP'&&x.day===9));
+      const c9=M.chk.find(x=>x.co==='CP'&&x.day===9),was=c9.boss;c9.boss=false;
+      const miss=M.days.filter(x=>x.co==='CP'&&(x.n!=null||x.amt!=null)&&x.day<=8).map(x=>x.day).filter(d=>{const c=M.chk.find(z=>z.co==='CP'&&z.day===d);return !(c&&c.boss)});
+      for(const d of miss)M.chk.find(z=>z.co==='CP'&&z.day===d).boss=true;
+      BB.render();const box=[...document.querySelectorAll('#stats-sales .panel')].find(p=>p.textContent.includes('CP本社')).querySelector('.sales-chk:not(.sales-mon)');
+      const t1=box.textContent;
+      /* 8日の印を外すと「未（1日分）」 */
+      const c8=M.chk.find(z=>z.co==='CP'&&z.day===8),w8=c8.boss;c8.boss=false;BB.render();
+      const t2=[...document.querySelectorAll('#stats-sales .panel')].find(p=>p.textContent.includes('CP本社')).querySelector('.sales-chk:not(.sales-mon)').textContent;
+      c8.boss=w8;for(const d of miss)M.chk.find(z=>z.co==='CP'&&z.day===d).boss=false;c9.boss=was;M.days=keep;BB.render();return {t1,t2}});
+    assert.match(r.t1,/毎日の確認（受注は 8日まで）/,r.t1);assert.match(r.t1,/社長 ✓ 済/,'today\'s row is unchecked, but every order day up to the 8th is checked');
+    assert.match(r.t2,/社長 未（1日分）/,r.t2);}
    /* v1.50.113 はじめに開く月は今月（翌月のタブを先に作っても、空の翌月を開かない）。人が選んだ月はそのまま。社員に書き出すのは4か月 */
    {const r=await A.p.evaluate(()=>{const S=BB.ui.sales,mk=keys=>({...S,keys});const out=[];
       BB.ui.salesMonthPicked=false;BB.ui.salesMonth='';BB.salesSet(mk(['2026-09','2026-10','2026-11','2026-12']));out.push(BB.ui.salesMonth);
