@@ -38,14 +38,15 @@ async function main(){
 
  const open=async()=>{await p.evaluate(()=>{PC.ui.salesMonth='2026-10';PC.ui.salesMonthPicked=true;PC.ui.salesCoOpen={CP:true};PC.go('stats')});await p.evaluate(()=>{document.querySelectorAll('details[data-fold="sales"]').forEach(d=>d.open=true);document.querySelectorAll('details.sales-card,details.sales-staff').forEach(d=>d.open=true)})};
  const card='details.sales-card[data-sales-co="CP"]';
- await check('見直しがないと、確定前の確認（社長）は押せず、理由（どの担当が見直していないか）を出す。担当者別に「最終見直し なし」（400px）',async()=>{
+ await check('v1.50.178 見直しがない担当がいても、確定前の確認（社長）は押せる（止めは会社の更新日だけ）。見直していない担当は一言と赤の目印で出す。担当者別に「最終見直し なし」（400px）',async()=>{
   await p.evaluate(async()=>{await PC.salesLoad()});await open();
-  const b=p.locator(card+' .sales-pchk [data-act=salespchk][data-k=boss]');assert.equal(await b.count(),1);assert.equal(await b.isDisabled(),true);
-  assert.match(await p.textContent(card+' .sales-rv-why'),/3日以内に見直していない担当がいます（見本A：見直しなし・見本B：見直しなし）/);
+  const b=p.locator(card+' .sales-pchk [data-act=salespchk][data-k=boss]');assert.equal(await b.count(),1);assert.equal(await b.isDisabled(),false,'not blocked by stale reviews');
+  const rn=await p.textContent(card+' .sales-rv-note');assert.match(rn,/3日より前から見直していない担当がいます（見本A：見直しなし・見本B：見直しなし）。完工がなく数字が動いていない担当なら、そのまま確認してかまいません。/);assert.doesNotMatch(rn,/まだ押せません/);
+  assert.equal(await p.locator(card+' .sales-rv-why').count(),0,'the old blocking message is gone');
+  assert.match(await p.textContent(card+' .sales-rv-box'),/日より前の人は赤で出ます（目印です。完工がなく数字が動かない担当もいるので、確認は止めません）/);
   const tbl=await p.textContent(card+' .sales-st');assert.match(tbl,/見本A最終見直し なし/);assert.doesNotMatch(tbl,/営業外売上（見本）最終見直し/,'その他 row has no review');
   assert.equal(await p.locator(card+' .sales-rv.stale').count(),2);
-  const err=await p.evaluate(async()=>{try{await PC.salesPchkPress('2026-10','CP','boss');return ''}catch(e){return e.message}});assert.match(err,/見直していない担当があるので、確認は押せません/);
-  assert.equal(F['確定前の確認'],undefined,'nothing written');
+  assert.equal(F['確定前の確認'],undefined,'nothing written yet');
   /* トシさんの気づき（進藤GMが2つのボタンを取り違え）：見出し・説明・ボタンの言葉で分ける。何日押していないかを出す */
   const pb=await p.textContent(card+' .sales-pchk');assert.match(pb,/10月分・毎日の確認（確定前・今日 24日）/);assert.match(pb,/毎日押すボタンです。/);assert.match(pb,/社長：まだ押していない/);
   assert.match(await b.textContent(),/^【毎日】10月（確定前）の今日の分を確認済みにする（社長）$/);
@@ -55,17 +56,17 @@ async function main(){
   const ov=await p.evaluate(()=>{const d=document.documentElement;return Math.max(d.scrollWidth-d.clientWidth,...[...document.querySelectorAll('.panel,section')].map(x=>x.scrollWidth-x.clientWidth))});assert.ok(ov<=0,'overflow '+ov);
   await p.locator(card+' .sales-pchk').screenshot({path:path.join(require('node:os').tmpdir(),'sales-review-400.png')});
  });
- await check('「見直した（変わりなし）」で、その担当の完了・施工中の行に今日の日付を残す（タブを作る・数字は変えない）。全員そろうと押せる',async()=>{
+ await check('「見直した（変わりなし）」で、その担当の完了・施工中の行に今日の日付を残す（タブを作る・数字は変えない）。全員そろうと一言が消える',async()=>{
   const before=JSON.stringify(F['2026-10 担当']);
   await p.click(card+' [data-act=salesrv][data-name="見本A"]');await p.waitForFunction(()=>!PC.ui.salesBusy);
   assert.equal(await p.evaluate(()=>PC.ui.salesMsg&&PC.ui.salesMsg.ok),true,await p.evaluate(()=>JSON.stringify(PC.ui.salesMsg)));
   assert.deepEqual(F['担当の見直し'].map(r=>r.slice(0,6)),[['月','会社','担当','状態','見直した日','見直した人'],['2026-10','CP','見本A','完了','2026-11-24','社長'],['2026-10','CP','見本A','施工中','2026-11-24','社長']]);
   assert.equal(JSON.stringify(F['2026-10 担当']),before,'numbers untouched');
-  await open();assert.equal(await p.locator(card+' .sales-pchk [data-act=salespchk][data-k=boss]').isDisabled(),true,'見本B still not reviewed');
-  assert.match(await p.textContent(card+' .sales-rv-why'),/見本B：見直しなし/);assert.doesNotMatch(await p.textContent(card+' .sales-rv-why'),/見本A/);
+  await open();assert.equal(await p.locator(card+' .sales-pchk [data-act=salespchk][data-k=boss]').isDisabled(),false,'見本B not reviewed, still pressable');
+  assert.match(await p.textContent(card+' .sales-rv-note'),/見本B：見直しなし/);assert.doesNotMatch(await p.textContent(card+' .sales-rv-note'),/見本A/);
   assert.match(await p.textContent(card+' .sales-st'),/見本A最終見直し 11\/24（今日）/);
   await p.click(card+' [data-act=salesrv][data-name="見本B"]');await p.waitForFunction(()=>!PC.ui.salesBusy);await open();
-  assert.equal(await p.locator(card+' .sales-rv-why').count(),0);
+  assert.equal(await p.locator(card+' .sales-rv-note').count(),0);
   await p.click(card+' .sales-pchk [data-act=salespchk][data-k=boss]');await p.waitForFunction(()=>!PC.ui.salesBusy);
   assert.equal(await p.evaluate(()=>PC.ui.salesMsg&&PC.ui.salesMsg.ok),true);assert.deepEqual(F['確定前の確認'][1],['2026-10','CP','2026-11-24',true,false,false]);
   await open();assert.match(await p.textContent(card+' .sales-pgap'),/社長：今日押した/);
@@ -73,16 +74,18 @@ async function main(){
   await p.evaluate(()=>{PC.ui.sales.pchk.push({key:'2026-10',co:'CP',date:'2026-11-22',boss:false,hq:true,gm:false,row:9});PC.render()});await open();
   assert.match(await p.textContent(card+' .sales-pgap'),/本部長：2日押していない（最後 11\/22）/);assert.equal(await p.locator(card+' .sales-pgap span.red').count(),2,'本部長 2 days and GM never are red');
  });
- await check('3日前までは押せる、4日前になると押せない（日付が進んだとき）',async()=>{
+ await check('3日前までは目印なし、4日前になると赤の目印（日付が進んだとき）。v1.50.178 から赤でも確認は押せる',async()=>{
   const st=async day=>{await p.evaluate(day=>{PC.ui.sales.rv=PC.ui.sales.rv.map(x=>({...x,date:day}))},day);return p.evaluate(()=>{const S=PC.ui.sales,M=S.months.find(m=>m.key==='2026-10');return PC.rvPeople(S,M,'CP').map(x=>[x.name,x.ago,x.stale])})};
   assert.deepEqual(await st('2026-11-21'),[['見本A',3,false],['見本B',3,false]]);
   assert.deepEqual(await st('2026-11-20'),[['見本A',4,true],['見本B',4,true]]);
+  /* v1.50.178 4日前（赤の目印）でも、確定前の確認は押せる */
+  const err=await p.evaluate(async()=>{try{await PC.salesPchkPress('2026-10','CP','boss');return ''}catch(e){return e.message}});assert.equal(err,'','stale reviews do not block: '+err);
   await p.evaluate(async()=>{await PC.salesLoad()});
  });
  await check('v1.50.163 会社の更新日が3日より前だと、見直しがそろっていても確定前・月1回の確認は押せず、理由を出す。確定した月の月1回は止めない（400px）',async()=>{
   /* 今は 11/24（社長は今日の確定前の確認を押し済み）。10月の会社の行の更新日を 11/20（4日前）にする */
   F['2026-10 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/20'});await p.evaluate(async()=>{await PC.salesLoad()});await open();
-  assert.equal(await p.locator(card+' .sales-rv-why').count(),0,'reviews are all fresh');
+  assert.equal(await p.locator(card+' .sales-rv-note').count(),0,'reviews are all fresh');
   assert.match(await p.textContent(card+'>summary .sales-quick .sales-upd-why'),/まだ押せません：CPの会社の数字の更新日が11\/20（4日前）。3日以内に数字を直して保存すると押せます（「見直した（変わりなし）」だけでは押せません）。/,'on the company row');
   assert.match(await p.textContent(card+' .sales-mon .sales-upd-why'),/11\/20（4日前）/,'and in the monthly box');
   assert.equal(await p.locator(card+' .sales-mon [data-act=salesmon][data-k=boss]').isDisabled(),true,'monthly check of the unfixed month');
