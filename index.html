@@ -95,7 +95,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 
 .sync-time-fold .fold-hint{color:var(--accent,#2b6cb0);margin-left:4px}.sync-time-fold[open] .fold-hint{display:none}
 .sales-st tr.sales-wip td.num{color:var(--blue)}
-/* v1.50.174 トシさん（12/4「数字が切れるね」）：見直しの日の行が折り返さず担当の列が広がり、金額・粗利が右に切れていた。名前は名字と名前の間、見直しの日は「最終見直し」・日付・（○日前）の間で折り返す */.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:normal;word-break:keep-all}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-rv-note{margin:4px 0;overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
+/* v1.50.174 トシさん（12/4「数字が切れるね」）：見直しの日の行が折り返さず担当の列が広がり、金額・粗利が右に切れていた。名前は名字と名前の間、見直しの日は「最終見直し」・日付・（○日前）の間で折り返す */.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:normal;word-break:keep-all}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-rv-note{margin:4px 0;overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
 .syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
@@ -4843,11 +4843,14 @@ function rvPeople(S,M,co){const rows=M.staff.filter(x=>x.co===co&&RV_STATES.incl
   return names.map(name=>{const ds=rows.filter(x=>x.name===name).map(x=>rvRowLast(S,M.key,co,name,x.state)),last=ds.includes("")?"":ds.sort()[0]||"",ago=last?rvAgo(last):null;
     return {name,last,ago,stale:!last||ago>RV_DAYS}})}
 const rvStale=(S,M,co)=>rvPeople(S,M,co).filter(x=>x.stale);
+/* v1.50.178 トシさん（12/5「見直しが1人もされてない時は押せない」「その形でお願いします」）：3日以内に見直した担当が1人もいないときだけ、確定前の確認を止める。
+   1人でも見直していれば押せる（数字の動いていない担当は赤の目印だけ）。担当者別の行がない月は止めない（会社の更新日の止めは別にかかる） */
+const rvNone=(S,M,co)=>{const a=rvPeople(S,M,co);return a.length>0&&a.every(x=>x.stale)};
 const rvText=x=>x.last?md(x.last)+"（"+(x.ago===0?"今日":x.ago+"日前")+"）":"なし";
 const rvStaleText=a=>a.map(x=>x.name+"："+(x.last?md(x.last)+"から"+x.ago+"日":"見直しなし")).join("・");
 /* v1.50.163 トシさんの気づき（11/30「売上報告を更新しないとボタンを押せないようになっているはずだけど、更新せずに確認ボタンが押せる」）：
    確定前の月（今なら10月）の会社の行の「更新日」（HUBで数字を直して保存した日）が3日より前、または空なら、その月の確認のボタン（確定前の毎日・月1回）は押せない（v1.50.164 で今月の分は外した）。
-   「見直した（変わりなし）」だけでは外れない。確定した月の月1回の確認は止めない。v1.50.178 から担当の見直しの日では止めない（止めはこの更新日だけ） */
+   「見直した（変わりなし）」だけでは外れない。確定した月の月1回の確認は止めない。v1.50.178 から担当の見直しは「1人も見直していないとき」だけ止める（rvNone） */
 const UPD_DAYS=3;
 function salesUpdDay(key,v){const t=String(v??"").trim(),f=(y,mo,d)=>y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
   let m=t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);if(m)return f(+m[1],+m[2],+m[3]);
@@ -4887,7 +4890,8 @@ async function salesPchkPress(key,co,k){
   const me=k==="boss"?null:salesChkMe();if(k==="boss"?!D().admin:!salesChkCan(me,co,k))throw Error("この確認はできません（"+SMON_LABEL[k]+"・"+co+"）");
   /* v1.50.178 トシさんの指示（12/5「担当によっては3日以上完工がなく売上がたたないことはままあります。大型案件の多い専務などは特に。1人でも売上げがたてばGMはチェックすべき」
      「ここは私がうまく伝えてこれなかったところなので直すべき」「意図とちがっています」）：担当の見直しの日では止めない（見直しの日は目印として出すだけ）。
-     数字を直さずに押すだけ、を防ぐ止めは、会社の更新日（salesUpdGate）で残す */
+     数字を直さずに押すだけ、を防ぐ止めは、会社の更新日（salesUpdGate）と、3日以内に見直した担当が1人もいないとき（rvNone）の2つ */
+  {const M=S.months.find(m=>m.key===key);if(M&&rvNone(S,M,co))throw Error(co+"：3日以内に見直した担当がいないので、確認は押せません（"+rvStaleText(rvStale(S,M,co))+"）。数字が動いた担当を見直してから押してください");}
   salesUpdGate(key,co);
   await gAuthorize(true);
   if((D().admin||salesCan())&&!S.view){await pchkWrite(S,[{key,co,date:t,k}]);await salesLoad();return "sheet"}
@@ -5090,15 +5094,17 @@ function salesSec(){
     const pPend=k=>!!pend[[M.key,c.co,"p"+tdS,k].join("|")];
     const pBtn=k=>'<button class="btn sm pri" type="button" data-act="salespchk" data-key="'+h(M.key)+'" data-co="'+h(c.co)+'" data-k="'+k+'"'+busy+'>【毎日】'+Number(M.key.slice(5))+'月（確定前）の今日の分を確認済みにする（'+SMON_LABEL[k]+'）</button>';
     const pTodo=pWho.filter(k=>!(tdp&&tdp[k])&&!pPend(k));
-    /* v1.50.159 担当の見直し：最後に見直した日を担当ごとに出す。v1.50.178 から確認は止めない（3日より前の担当は赤の目印と、ボタンの近くの一言だけ） */
+    /* v1.50.159 担当の見直し：最後に見直した日を担当ごとに出す。v1.50.178 から、3日以内に見直した担当が1人もいないときだけ止める（ほかは赤の目印と一言だけ） */
     const rvP=pOn?rvPeople(S,M,c.co):[],rvSt=rvP.filter(x=>x.stale),rvMe=pOn&&rvCan(chkMe,c.co);
     /* v1.50.163 会社の数字の更新日が古いと、確認のボタンは押せない（理由は会社名の行と、確定前の欄に出す） */
     const updB=salesUpdBlock(M,c.co),updU=updB?salesUpd(M,c.co):null,offB=b=>b.replace('<button ','<button disabled aria-disabled="true" '),updX=b=>updB?offB(b):b;
     const updMsg='<b>まだ押せません：</b>'+h(updB?salesUpdText(c.co,updU):"")+'。'+UPD_DAYS+'日以内に数字を直して保存すると押せます（「見直した（変わりなし）」だけでは押せません）。',updWhy='<p class="sales-upd-why" role="status">'+updMsg+'</p>';
-    const pBtnX=k=>updB?offB(pBtn(k)):pBtn(k);
-    const rvWhy=rvSt.length&&pTodo.length?'<p class="note sales-rv-note" role="status">3日より前から見直していない担当がいます（'+h(rvStaleText(rvSt))+'）。完工がなく数字が動いていない担当なら、そのまま確認してかまいません。</p>':'';
+    const rvNo=pOn&&rvP.length>0&&rvSt.length===rvP.length;
+    const pBtnX=k=>updB||rvNo?offB(pBtn(k)):pBtn(k);
+    const rvWhy=rvNo&&pTodo.length?'<p class="sales-rv-why" role="status"><b>まだ押せません：</b>3日以内に見直した担当がいません（'+h(rvStaleText(rvSt))+'）。数字が動いた担当を見直して「見直した」を押すか、数字を直してから確認してください。</p>'
+      :rvSt.length&&pTodo.length?'<p class="note sales-rv-note" role="status">3日より前から見直していない担当がいます（'+h(rvStaleText(rvSt))+'）。完工がなく数字が動いていない担当なら、そのまま確認してかまいません。</p>':'';
     const rvBox=pOn&&rvP.length?'<details class="sales-open sub sales-rv-box"'+(rvSt.length||(ui.salesRvOpen||{})[c.co]?' open':'')+' data-rv-co="'+h(c.co)+'"><summary>担当の見直し<span class="sales-open-sub">'+(rvSt.length?'見直していない '+rvSt.length+'人':'全員 3日以内')+'</span></summary>'+
-      '<p class="note" style="margin:0">担当ごとの最後に見直した日です。数字を直したとき、または「見直した（変わりなし）」を押したときに残ります。'+RV_DAYS+'日より前の人は赤で出ます（目印です。完工がなく数字が動かない担当もいるので、確認は止めません）。</p>'+
+      '<p class="note" style="margin:0">担当ごとの最後に見直した日です。数字を直したとき、または「見直した（変わりなし）」を押したときに残ります。'+RV_DAYS+'日より前の人は赤で出ます（目印です）。1人でも'+RV_DAYS+'日以内に見直していれば確認は押せます。1人も見直していないときは押せません。</p>'+
       '<ul class="sales-rv-list">'+rvP.map(x=>'<li class="'+(x.stale?'stale':'')+'"><span><b>'+h(x.name)+'</b>　最終見直し '+h(rvText(x))+'</span>'+(rvMe&&x.ago!==0?'<button class="btn sm" type="button" data-act="salesrv" data-key="'+h(M.key)+'" data-co="'+h(c.co)+'" data-name="'+h(x.name)+'"'+busy+'>見直した（変わりなし）</button>':'')+'</li>').join("")+'</ul></details>':'';
     /* v1.50.160 トシさんの気づき（11/28「進藤はボタンの意味伝わってない」）：毎日の確認（確定前）と月に1回の確認の違いを見出しと説明で分ける。
        毎日の確認を、役割ごとに何日押していないかを出す */
@@ -6944,7 +6950,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当の見直しが3日より前の人がいても押せるようにしました（完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},
+ {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当のうち1人でも3日以内に見直していれば押せるようにしました（前は全員そろわないと押せませんでした。完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。1人も見直していないときは押せません。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},
  {v:"1.50.177",text:"売上報告の「毎日の確認」の済み・未を、今日の行ではなく「受注が入っている最後の日まで」で出すようにしました（受注は次の日以降に入るので、前は全部確認していても毎日「未」と出ていました）。"},
  {v:"1.50.176",admin:true,text:"会社の動きの「同期の状況」を、会社ごと（CP・CPY・AT）に分けて出すようにしました。会社ごとに人数と、今日まだ同期していない人数も出ます。"},
  {v:"1.50.175",admin:true,text:"予定の画面の今日の欄で、何人かのToDoが出るとき（全員や会社で見ているとき）は、1件ずつ並べず「期限切れ ○件・今日まで ○件（○人）」の1行にしました。押すとToDoの画面が開きます。"},
