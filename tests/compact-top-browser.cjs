@@ -43,7 +43,8 @@ async function main(){
     const sel=v==='stats'&&role==='admin'?'details[data-fold="sales"]':v==='cal'?'#plan-add':FIRST[v];
     const top=await p.evaluate(sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect().top:null},sel);
     assert.ok(top!==null&&top<=844/3,v+' first item top '+top);
-    if(sel!==FIRST[v]){const t2=await p.evaluate(sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect().top:null},FIRST[v]);assert.ok(t2!==null&&t2<=844/2,v+' stats panel top '+t2)}
+    /* v1.50.179 トシさんの指示（12/6「売上報告の下 案件の進捗が会社毎にわかるように」）：社長の端末は売上報告のすぐ下に「各社の案件の動き」。その見出しが画面の上半分に入ればよい（見積と受注はその下） */
+    if(sel!==FIRST[v]){const fsel=v==='stats'&&role==='admin'?'#stats-coflow':FIRST[v];const t2=await p.evaluate(sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect().top:null},fsel);assert.ok(t2!==null&&t2<=844/2,v+' stats panel top '+t2)}
     assert.ok(await overflow(p)<=0,v+' overflow');}
   });
   await check(role+'：説明の文章は常には出さず、開発者向けの言葉も出さない',async()=>{
@@ -115,7 +116,7 @@ async function main(){
    for(const v of VIEWS){await p.evaluate(v=>CT.go(v),v);assert.ok(await overflow(p)<=0,w+' '+v)}
    /* v1.50.54 社長の端末の数字タブはグループ各社売上報告がいちばん上。見積決定率は上半分に入ればよい */
    if(w===820)for(const v of VIEWS){await p.evaluate(v=>CT.go(v),v);const sel=v==='stats'?'details[data-fold="sales"]':FIRST[v];const top=await p.evaluate(sel=>document.querySelector(sel)?.getBoundingClientRect().top,sel);assert.ok(top<=900/3,w+' '+v+' '+top);
-    if(v==='stats'){const t2=await p.evaluate(sel=>document.querySelector(sel)?.getBoundingClientRect().top,FIRST[v]);assert.ok(t2<=900/2,w+' stats panel '+t2)}}
+    if(v==='stats'){const t2=await p.evaluate(sel=>(document.querySelector('#stats-coflow')||document.querySelector(sel))?.getBoundingClientRect().top,FIRST[v]);assert.ok(t2<=900/2,w+' stats panel '+t2)}}
    assert.deepEqual(errors,[]);await c.close()}
  });
  console.log('ALL PASS',results.length);

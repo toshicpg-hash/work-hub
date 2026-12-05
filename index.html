@@ -175,7 +175,12 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 #home-summary .tile.alert,#home-company.alert,#home-requests.alert,#home-sync .tile.alert{border-color:var(--red);background:var(--red-soft)}
 #home-company.alert .s,#home-requests.alert .s{color:var(--red)}
 .tile.wide{grid-column:1/-1}
-#stats-coflow .sec-h{flex-wrap:wrap;gap:4px 10px}.coflow{margin:0 0 12px}.coflow-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.coflow-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.coflow-t{cursor:default;padding:10px 8px;min-width:0}.coflow-t:hover{border-color:var(--line)}.coflow-t .v small{font-size:14px;font-weight:700;margin-left:2px}.coflow-t .s{overflow-wrap:anywhere}.coflow-t[data-k=won] .v{color:var(--accent)}#stats-coflow .coflow-t .coflow-amt{font-size:15px;color:var(--fg);font-weight:800}
+/* v1.50.179 トシさん（12/6「ホームが知りたい情報のダッシュボードに」「スッキリしていてごちゃつかないように」「タイルの大きさは大きくなくてもスマホでみて押せればいい」）：
+   今日のまとめのタイルを小さく。スマホは3列、数字は少し小さく、余白を詰める（押せる高さは保つ）。いちばん上の「今月の受注」（ordtile）は今までどおり（社長 12/6「ここはなくさない」） */
+#home-summary .tiles{gap:8px}#home-summary .tile:not(.ordtile){padding:8px 10px;border-radius:10px;min-height:60px;justify-content:flex-start}
+#home-summary .tile:not(.ordtile) .k{font-size:11.5px;line-height:1.3}#home-summary .tile:not(.ordtile) .v{font-size:22px;line-height:1.15}#home-summary .tile:not(.ordtile) .s{font-size:11.5px;line-height:1.35}
+@media (max-width:559px){#home-summary .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#stats-coflow .sec-h{flex-wrap:wrap;gap:4px 10px}#stats-coflow .coflow{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:0 0 6px}#stats-coflow .coflow-h{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}#stats-coflow .coflow-h .note{font-size:11px;line-height:1.2}#stats-coflow .coflow-t{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}#stats-coflow .coflow-t .k{font-size:11px;color:var(--muted);font-weight:700;line-height:1.2}#stats-coflow .coflow-t .v{font-size:20px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}#stats-coflow .coflow-t .v small{font-size:12px;font-weight:700;margin-left:1px}#stats-coflow .coflow-t[data-k=won] .v{color:var(--accent)}#stats-coflow .coflow-amt{font-size:12.5px;font-weight:800;color:var(--fg);overflow-wrap:anywhere;line-height:1.25}#stats-coflow .coflow-y{font-size:11px;color:var(--muted);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .tile .s{font-size:12.5px;color:var(--muted);font-weight:700}
 .tile.alert .s b{color:var(--red)}
 .payline{font-size:12.5px;display:flex;gap:8px;flex-wrap:wrap}
@@ -1378,13 +1383,13 @@ function vHome(){
     '<button type="button" class="tile'+(urgent.length?" alert":"")+'" data-nav="cases" data-type="kinkyu"><span class="k">対応中の緊急</span><span class="v">'+urgent.length+'</span></button>'+
     '<button type="button" class="tile" data-nav="cases"><span class="k">動いている案件</span><span class="v">'+active.length+'</span></button>'+
     (()=>{const ids=planHubIds(),ahead=waiting.filter(c=>jobPending(c)&&hasPlan(c,ids)).length;
-      return '<button type="button" id="home-access" class="tile'+(waiting.length?' alert':'')+'" data-nav="cases" data-handoff="1"><span class="k">Access引渡待ち</span><span class="v">'+waiting.length+'件</span><span class="s">受注済み・仕事番号待ち</span>'+(ahead?'<span class="s" style="color:var(--red);font-weight:700">うち予定あり '+ahead+'件（現場管理表がまだ）</span>':'')+'</button>'})()+
+      return '<button type="button" id="home-access" class="tile'+(waiting.length?' alert':'')+'" data-nav="cases" data-handoff="1"><span class="k">Access引渡待ち</span><span class="v">'+waiting.length+'件</span><span class="s">仕事番号待ち</span>'+(ahead?'<span class="s" style="color:var(--red);font-weight:700">うち予定あり '+ahead+'件（現場管理表がまだ）</span>':'')+'</button>'})()+
     /* v1.50.65 今月の完工（押すと今月完工した案件だけ） */
     (()=>{const b=all.filter(builtThisMonth),amt=b.reduce((t,c)=>t+(Number(estOf(c))||0),0),bl=b.filter(billedOf).length;
       return '<button type="button" id="home-built" class="tile" data-nav="cases" data-built="1"><span class="k">今月の完工</span><span class="v">'+b.length+'件</span><span class="s num">見積額 '+yen(amt)+'</span><span class="s num">うち請求済み '+bl+'件</span></button>'})()+
-    '<button type="button" class="tile wide'+(unLate?" alert":"")+'" data-nav="stats" data-jump="stats-unpaid"><span class="k">未入金（請求済みで入金待ち）</span><span class="v num">'+un.length+'件 '+yen(unSum)+'</span><span class="s">'+(unLate?'<b>入金予定日を過ぎたもの '+unLate+'件</b>':'遅れはありません')+'</span></button>'+
-    '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">領収書（立替）<br>未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span></button>'+
-    '<button type="button" class="tile" data-nav="rcpt" data-rtab2="claims"><span class="k">領収書（立替）<br>提出済・未精算</span><span class="v num">'+rsub.length+'件</span><span class="s num">'+yen(rSum(rsub))+'</span></button>'+
+    '<button type="button" class="tile'+(unLate?" alert":"")+'" data-nav="stats" data-jump="stats-unpaid"><span class="k">未入金</span><span class="v num">'+un.length+'件</span><span class="s num">'+yen(unSum)+'</span><span class="s">'+(unLate?'<b>予定日超え '+unLate+'件</b>':'遅れなし')+'</span></button>'+
+    '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">領収書 未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span></button>'+
+    '<button type="button" class="tile" data-nav="rcpt" data-rtab2="claims"><span class="k">領収書 未精算</span><span class="v num">'+rsub.length+'件</span><span class="s num">'+yen(rSum(rsub))+'</span><span class="s">提出済み</span></button>'+
   '</div></section>'+
   ((D().admin||D().viewListId)?sentRequestTile():'<button type="button" id="home-requests" class="tile wide'+(ordOver?' alert':'')+'" data-nav="todo" style="width:100%"><span class="k">タスクリクエスト</span><span class="v">'+ord.length+'件</span><span class="s">'+(ordOver?'期限切れ '+ordOver+'件':'期限切れ 0件')+'</span></button>')+
   (rnotes.length?'<button type="button" class="tile alert" data-nav="rcpt"><span class="v">領収書の注意 '+rnotes.length+'件</span><span class="s">'+rnotes.map(h).join('・')+'</span></button>':'')+
@@ -3113,8 +3118,8 @@ function coFlowSec(){
     const m=Object.fromEntries(kinds.map(([k])=>[k,pick(mine,k,d=>d.slice(0,7)===mon)])),y=Object.fromEntries(kinds.map(([k])=>[k,pick(mine,k,d=>d===yd)]));
     if(co==="会社未設定"&&!kinds.some(([k])=>m[k].length||y[k].length))return "";
     const dec=m.won.length+m.lost.length,rate=dec?Math.round(m.won.length/dec*100):null;
-    return '<div class="coflow" data-coflow="'+h(co)+'"><div class="coflow-h">'+coChip(co)+'<span class="note num">受注率 '+(rate==null?'—':rate+'%')+'</span></div><div class="coflow-tiles">'+
-      kinds.map(([k,l])=>'<div class="tile coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].length+'<small>件</small></span><span class="s num coflow-amt">'+yen(sum(m[k]))+'</span><span class="s num coflow-y">前日 '+y[k].length+'件'+(y[k].length?'<br>'+yen(sum(y[k])):'')+'</span></div>').join("")+'</div></div>'}).join("");
+    return '<div class="coflow" data-coflow="'+h(co)+'"><div class="coflow-h">'+coChip(co)+'<span class="note num">受注率 '+(rate==null?'—':rate+'%')+'</span></div>'+
+      kinds.map(([k,l])=>'<div class="coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].length+'<small>件</small></span><span class="coflow-amt num">'+yen(sum(m[k]))+'</span><span class="coflow-y num">前日 '+y[k].length+'件'+(y[k].length?'<br>'+yen(sum(y[k])):'')+'</span></div>').join("")+'</div>'}).join("");
   return '<section class="sec" id="stats-coflow"><div class="sec-h"><h2>各社の案件の動き</h2><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日は'+md(yd)+'</span></div>'+cards+
     '<p class="note" style="margin:0">見積提出は見積提出日、受注は受注日、失注は失注日で数えます（下の「見積と受注」と同じ数え方。見積前のキャンセルは入れません）。金額は見積額。受注率は 受注 ÷（受注＋失注）。</p></section>';
 }
@@ -6972,7 +6977,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.179",admin:true,text:"数字の画面の売上報告のすぐ下に「各社の案件の動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。"},
+ {v:"1.50.179",admin:true,text:"数字の画面の売上報告のすぐ下に「各社の案件の動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
  {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当のうち1人でも3日以内に見直していれば押せるようにしました（前は全員そろわないと押せませんでした。完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。1人も見直していないときは押せません。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},
  {v:"1.50.177",text:"売上報告の「毎日の確認」の済み・未を、今日の行ではなく「受注が入っている最後の日まで」で出すようにしました（受注は次の日以降に入るので、前は全部確認していても毎日「未」と出ていました）。"},
  {v:"1.50.176",admin:true,text:"会社の動きの「同期の状況」を、会社ごと（CP・CPY・AT）に分けて出すようにしました。会社ごとに人数と、今日まだ同期していない人数も出ます。"},
