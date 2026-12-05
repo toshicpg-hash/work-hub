@@ -43,7 +43,7 @@ async function main(){
     const sel=v==='stats'&&role==='admin'?'details[data-fold="sales"]':v==='cal'?'#plan-add':FIRST[v];
     const top=await p.evaluate(sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect().top:null},sel);
     assert.ok(top!==null&&top<=844/3,v+' first item top '+top);
-    /* v1.50.179 トシさんの指示（12/6「売上報告の下 案件の進捗が会社毎にわかるように」）：社長の端末は売上報告のすぐ下に「各社の案件の動き」。その見出しが画面の上半分に入ればよい（見積と受注はその下） */
+    /* v1.50.179 トシさんの指示（12/6「売上報告の下 案件の進捗が会社毎にわかるように」）：社長の端末は売上報告のすぐ下に「各社のHUBの動き」。その見出しが画面の上半分に入ればよい（見積と受注はその下） */
     if(sel!==FIRST[v]){const fsel=v==='stats'&&role==='admin'?'#stats-coflow':FIRST[v];const t2=await p.evaluate(sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect().top:null},fsel);assert.ok(t2!==null&&t2<=844/2,v+' stats panel top '+t2)}
     assert.ok(await overflow(p)<=0,v+' overflow');}
   });

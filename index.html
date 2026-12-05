@@ -3120,8 +3120,8 @@ function coFlowSec(){
     const dec=m.won.length+m.lost.length,rate=dec?Math.round(m.won.length/dec*100):null;
     return '<div class="coflow" data-coflow="'+h(co)+'"><div class="coflow-h">'+coChip(co)+'<span class="note num">受注率 '+(rate==null?'—':rate+'%')+'</span></div>'+
       kinds.map(([k,l])=>'<div class="coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].length+'<small>件</small></span><span class="coflow-amt num">'+yen(sum(m[k]))+'</span><span class="coflow-y num">前日 '+y[k].length+'件'+(y[k].length?'<br>'+yen(sum(y[k])):'')+'</span></div>').join("")+'</div>'}).join("");
-  return '<section class="sec" id="stats-coflow"><div class="sec-h"><h2>各社の案件の動き</h2><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日は'+md(yd)+'</span></div>'+cards+
-    '<p class="note" style="margin:0">見積提出は見積提出日、受注は受注日、失注は失注日で数えます（下の「見積と受注」と同じ数え方。見積前のキャンセルは入れません）。金額は見積額。受注率は 受注 ÷（受注＋失注）。</p></section>';
+  return '<section class="sec" id="stats-coflow"><div class="sec-h"><h2>各社のHUBの動き</h2><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日は'+md(yd)+'</span></div>'+cards+
+    '<p class="note" style="margin:0">社員がHUBに入れた案件の動きです。上の「今月の受注」は会社の現場管理表の受注なので、数が違うことがあります。見積提出は見積提出日、受注は受注日、失注は失注日で数えます（下の「見積と受注」と同じ数え方。見積前のキャンセルは入れません）。金額は見積額。受注率は 受注 ÷（受注＋失注）。</p></section>';
 }
 function vStats(){
   const mk=statsMonth(),periodLabel=ui.statsPeriod==='all'?'全期間':Number(mk.slice(0,4))+'年'+Number(mk.slice(5))+'月';
@@ -6977,7 +6977,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.179",admin:true,text:"数字の画面の売上報告のすぐ下に「各社の案件の動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
+ {v:"1.50.179",admin:true,text:"数字の画面の売上報告のすぐ下に「各社のHUBの動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
  {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当のうち1人でも3日以内に見直していれば押せるようにしました（前は全員そろわないと押せませんでした。完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。1人も見直していないときは押せません。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},
  {v:"1.50.177",text:"売上報告の「毎日の確認」の済み・未を、今日の行ではなく「受注が入っている最後の日まで」で出すようにしました（受注は次の日以降に入るので、前は全部確認していても毎日「未」と出ていました）。"},
  {v:"1.50.176",admin:true,text:"会社の動きの「同期の状況」を、会社ごと（CP・CPY・AT）に分けて出すようにしました。会社ごとに人数と、今日まだ同期していない人数も出ます。"},

@@ -30,7 +30,7 @@ async function main(){
    ['EX-6','CPY','lost','','','2026-12-05',0,{lossReason:CF.CANCEL_PFX+'見本'}],
    ['EX-7','','sent','2026-12-01','','',11000]
   ].map(([id,company,stage,estSentDate,orderDate,lossDate,estAmount,x])=>Object.assign(CF.CASE_DEFAULTS(),{id,company,stage,estSentDate,orderDate,lossDate,estAmount,type:'reno',lossReason:'価格',property:'見本物件',tantou:'見本担当',receivedAt:'2026-11-01T00:00:00Z'},x||{}));CF.save();CF.go('stats')});
-  await check('各社の案件の動き：今月と前日の見積提出・受注・失注（件数と見積額、'+width+'px）',async()=>{
+  await check('各社のHUBの動き：今月と前日の見積提出・受注・失注（件数と見積額、'+width+'px）',async()=>{
    assert.equal(await p.locator('#stats-coflow').count(),1,'section exists');
    const order=await p.$$eval('#stats-coflow [data-coflow]',a=>a.map(e=>e.dataset.coflow));assert.deepEqual(order,['CP','AT','CPY','会社未設定']);
    assert.match(await p.textContent('#stats-coflow .sec-h'),/12月（6日まで）・前日は12\/5/);
