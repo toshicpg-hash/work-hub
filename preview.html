@@ -180,7 +180,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 #home-summary .tiles{gap:8px}#home-summary .tile:not(.ordtile){padding:8px 10px;border-radius:10px;min-height:60px;justify-content:flex-start}
 #home-summary .tile:not(.ordtile) .k{font-size:11.5px;line-height:1.3}#home-summary .tile:not(.ordtile) .v{font-size:22px;line-height:1.15}#home-summary .tile:not(.ordtile) .s{font-size:11.5px;line-height:1.35}
 @media (max-width:559px){#home-summary .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#home-summary .home-unpaid{grid-column:span 2}}
-#stats-coflow .sec-h{flex-wrap:wrap;gap:4px 10px}#stats-coflow .coflow{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:0 0 6px}#stats-coflow .coflow-h{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}#stats-coflow .coflow-h .note{font-size:11px;line-height:1.2}#stats-coflow .coflow-t{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}#stats-coflow .coflow-t .k{font-size:11px;color:var(--muted);font-weight:700;line-height:1.2}#stats-coflow .coflow-t .v{font-size:20px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}#stats-coflow .coflow-t .v small{font-size:12px;font-weight:700;margin-left:1px}#stats-coflow .coflow-t[data-k=won] .v{color:var(--accent)}#stats-coflow .coflow-amt{font-size:12.5px;font-weight:800;color:var(--fg);overflow-wrap:anywhere;line-height:1.25}#stats-coflow .coflow-y{font-size:11px;color:var(--muted);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#home-coflow{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}#home-coflow .coflow-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 6px}#home-coflow .coflow-ttl{font-size:13px;font-weight:800;color:var(--fg)}#home-coflow .coflow-top .note{font-size:11px}#home-coflow .coflow-note{margin:2px 0 0;font-size:11px;line-height:1.4}#home-coflow .coflow{display:grid;grid-template-columns:54px repeat(3,minmax(0,1fr));gap:5px;align-items:stretch;margin:0 0 5px}#home-coflow .coflow-h{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}#home-coflow .coflow-h .note{font-size:10.5px;line-height:1.2}#home-coflow .coflow-t{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px;display:flex;flex-direction:column;min-width:0}#home-coflow .coflow-t .k{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.2}#home-coflow .coflow-t .v{font-size:17px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}#home-coflow .coflow-t .v small{font-size:11px;font-weight:700;margin-left:1px}#home-coflow .coflow-t[data-k=won] .v{color:var(--accent)}#home-coflow .coflow-amt{font-size:11.5px;font-weight:800;color:var(--fg);overflow-wrap:anywhere;line-height:1.25}#home-coflow .coflow-y{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .tile .s{font-size:12.5px;color:var(--muted);font-weight:700}
 .tile.alert .s b{color:var(--red)}
 .payline{font-size:12.5px;display:flex;gap:8px;flex-wrap:wrap}
@@ -1377,6 +1377,7 @@ function vHome(){
   (hasExamples()?'<div class="banner"><b>試作です。</b>（架空）のサンプルを含みます。</div>':'')+
   '<section class="sec" id="home-summary"><div class="sec-h"><h2>今日のまとめ</h2></div><div class="tiles">'+
     ordTile()+ /* v1.50.60 今月の受注（今日まで） */
+    (salesViewOn()?coFlowSec():'')+ /* v1.50.179 トシさん（12/6「そのハブの動きをホームにタイルで出して」）：売上報告のタイルのすぐ下に各社のHUBの動き */
 
     '<button type="button" class="tile'+(over.length?" alert":"")+'" data-nav="todo"><span class="k">期限切れのToDo</span><span class="v">'+over.length+'</span></button>'+
     '<button type="button" class="tile" data-nav="todo"><span class="k">今日までのToDo</span><span class="v">'+todayT.length+'</span></button>'+
@@ -3103,7 +3104,7 @@ async function numWriteAll(data){
 /* v1.50.55 数字タブのまとまりを畳める。最初は畳み、開けたかどうかはこの端末に覚える（foldGet/foldSet） */
 function statFold(key,title,sub,body,id){return '<section class="sec"'+(id?' id="'+id+'"':'')+'><details class="statfold" data-fold="'+key+'"'+(foldGet()[key]?' open':'')+'><summary>'+title.replace('<h2>','<h2 class="statfold-t">')+(sub?'<span class="statfold-sub num">'+sub+'</span>':'')+'</summary>'+body+'</details></section>'}
 /* v1.50.179 トシさんの指示（12/6「ハブの動きがタイルで一目で見れるようにしてほしい。各社の受注失注、提出見積もり受注失注」）：
-   数字の画面の売上報告のすぐ下に、会社ごとの「見積提出・受注・失注」を今月と前日で出す（件数を大きく、金額は小さく）。
+   ホームの売上報告のタイル（今月の受注）のすぐ下に、会社ごとの「見積提出・受注・失注」を今月と前日で出す（12/6「そのハブの動きをホームにタイルで出してって言った」。数字の画面には出さない＝ダブらせない）。
    数え方は下の「見積と受注」と同じ（見積提出＝見積提出日、受注＝受注日（受注後の取り消しも受注に数える）、失注＝失注日。見積前のキャンセルは入れない）。
    人・会社の選択（上の会社・人）に従う。会社の並びは売上報告と同じ（CP・AT・CPY）、案件に会社がないものは「会社未設定」 */
 function coFlowSec(){
@@ -3120,8 +3121,8 @@ function coFlowSec(){
     const dec=m.won.length+m.lost.length,rate=dec?Math.round(m.won.length/dec*100):null;
     return '<div class="coflow" data-coflow="'+h(co)+'"><div class="coflow-h">'+coChip(co)+'<span class="note num">受注率 '+(rate==null?'—':rate+'%')+'</span></div>'+
       kinds.map(([k,l])=>'<div class="coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].length+'<small>件</small></span><span class="coflow-amt num">'+yen(sum(m[k]))+'</span><span class="coflow-y num">前日 '+y[k].length+'件'+(y[k].length?'<br>'+yen(sum(y[k])):'')+'</span></div>').join("")+'</div>'}).join("");
-  return '<section class="sec" id="stats-coflow"><div class="sec-h"><h2>各社のHUBの動き</h2><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日は'+md(yd)+'</span></div>'+cards+
-    '<p class="note" style="margin:0">社員がHUBに入れた案件の動きです。上の「今月の受注」は会社の現場管理表の受注なので、数が違うことがあります。見積提出は見積提出日、受注は受注日、失注は失注日で数えます（下の「見積と受注」と同じ数え方。見積前のキャンセルは入れません）。金額は見積額。受注率は 受注 ÷（受注＋失注）。</p></section>';
+  return '<div id="home-coflow" class="coflow-box"><div class="coflow-top"><span class="coflow-ttl">各社のHUBの動き</span><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日 '+md(yd)+'</span></div>'+cards+
+    '<p class="note coflow-note">社員がHUBに入れた案件の数です（上の今月の受注は現場管理表の数）。金額は見積額、受注率＝受注÷（受注＋失注）。</p></div>';
 }
 function vStats(){
   const mk=statsMonth(),periodLabel=ui.statsPeriod==='all'?'全期間':Number(mk.slice(0,4))+'年'+Number(mk.slice(5))+'月';
@@ -3181,7 +3182,7 @@ function vStats(){
       :'<div class="empty">未入金の案件はありません</div>'),"stats-unpaid");
   return (hasExamples()?'<div class="banner"><b>集計について：</b>（架空）の例と、入力した案件をあわせた数字です。</div>':'')+
   /* v1.50.54 グループ各社売上報告は数字タブのいちばん上（社長の端末だけ）。v1.50.63 名前を「グループ各社売上進捗報告」に（トシさんの指示） */
-  (salesViewOn()?foldSec("sales","グループ各社|売上進捗報告",salesSec(),!!ui.salesBusy,SALES_OLD_NAME)+(coMode?'':coFlowSec()):'')+
+  (salesViewOn()?foldSec("sales","グループ各社|売上進捗報告",salesSec(),!!ui.salesBusy,SALES_OLD_NAME):'')+
   statsWhoSeg()+(coMode&&!coMode.cases?statsCompanyEmpty(coMode):
   (coMode||scopeState().usable)?(coMode?'<section class="sec">'+statsCompanyNote(coMode)+'</section>'+unpaidSec:statsNote()?'<section class="sec">'+statsNote()+'</section>':'')+
   '<section class="sec" id="stats-won">'+statsPeriodControls()+(undatedLost.length?'<p class="banner stats-undated">失注日が未入力の案件 '+undatedLost.length+'件（案件を開いて日付を入れてください）</p>':'')+'<div class="sec-h stats-modebar">'+statsModeSeg()+'</div>'+
@@ -6977,7 +6978,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.179",admin:true,text:"数字の画面の売上報告のすぐ下に「各社のHUBの動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
+ {v:"1.50.179",admin:true,text:"ホームの売上報告（今月の受注）のすぐ下に「各社のHUBの動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
  {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当のうち1人でも3日以内に見直していれば押せるようにしました（前は全員そろわないと押せませんでした。完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。1人も見直していないときは押せません。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},
  {v:"1.50.177",text:"売上報告の「毎日の確認」の済み・未を、今日の行ではなく「受注が入っている最後の日まで」で出すようにしました（受注は次の日以降に入るので、前は全部確認していても毎日「未」と出ていました）。"},
  {v:"1.50.176",admin:true,text:"会社の動きの「同期の状況」を、会社ごと（CP・CPY・AT）に分けて出すようにしました。会社ごとに人数と、今日まだ同期していない人数も出ます。"},
