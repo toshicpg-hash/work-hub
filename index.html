@@ -179,7 +179,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
    今日のまとめのタイルを小さく。スマホは3列、数字は少し小さく、余白を詰める（押せる高さは保つ）。いちばん上の「今月の受注」（ordtile）は今までどおり（社長 12/6「ここはなくさない」） */
 #home-summary .tiles{gap:8px}#home-summary .tile:not(.ordtile){padding:8px 10px;border-radius:10px;min-height:60px;justify-content:flex-start}
 #home-summary .tile:not(.ordtile) .k{font-size:11.5px;line-height:1.3}#home-summary .tile:not(.ordtile) .v{font-size:22px;line-height:1.15}#home-summary .tile:not(.ordtile) .s{font-size:11.5px;line-height:1.35}
-@media (max-width:559px){#home-summary .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:559px){#home-summary .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#home-summary .home-unpaid{grid-column:span 2}}
 #stats-coflow .sec-h{flex-wrap:wrap;gap:4px 10px}#stats-coflow .coflow{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:0 0 6px}#stats-coflow .coflow-h{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}#stats-coflow .coflow-h .note{font-size:11px;line-height:1.2}#stats-coflow .coflow-t{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}#stats-coflow .coflow-t .k{font-size:11px;color:var(--muted);font-weight:700;line-height:1.2}#stats-coflow .coflow-t .v{font-size:20px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}#stats-coflow .coflow-t .v small{font-size:12px;font-weight:700;margin-left:1px}#stats-coflow .coflow-t[data-k=won] .v{color:var(--accent)}#stats-coflow .coflow-amt{font-size:12.5px;font-weight:800;color:var(--fg);overflow-wrap:anywhere;line-height:1.25}#stats-coflow .coflow-y{font-size:11px;color:var(--muted);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .tile .s{font-size:12.5px;color:var(--muted);font-weight:700}
 .tile.alert .s b{color:var(--red)}
@@ -1387,9 +1387,9 @@ function vHome(){
     /* v1.50.65 今月の完工（押すと今月完工した案件だけ） */
     (()=>{const b=all.filter(builtThisMonth),amt=b.reduce((t,c)=>t+(Number(estOf(c))||0),0),bl=b.filter(billedOf).length;
       return '<button type="button" id="home-built" class="tile" data-nav="cases" data-built="1"><span class="k">今月の完工</span><span class="v">'+b.length+'件</span><span class="s num">見積額 '+yen(amt)+'</span><span class="s num">うち請求済み '+bl+'件</span></button>'})()+
-    '<button type="button" class="tile'+(unLate?" alert":"")+'" data-nav="stats" data-jump="stats-unpaid"><span class="k">未入金</span><span class="v num">'+un.length+'件</span><span class="s num">'+yen(unSum)+'</span><span class="s">'+(unLate?'<b>予定日超え '+unLate+'件</b>':'遅れなし')+'</span></button>'+
-    '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">領収書 未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span></button>'+
-    '<button type="button" class="tile" data-nav="rcpt" data-rtab2="claims"><span class="k">領収書 未精算</span><span class="v num">'+rsub.length+'件</span><span class="s num">'+yen(rSum(rsub))+'</span><span class="s">提出済み</span></button>'+
+    '<button type="button" class="tile home-unpaid'+(unLate?" alert":"")+'" data-nav="stats" data-jump="stats-unpaid"><span class="k">未入金（請求済みで入金待ち）</span><span class="v num">'+un.length+'件 '+yen(unSum)+'</span><span class="s">'+(unLate?'<b>予定日超え '+unLate+'件</b>':'遅れなし')+'</span></button>'+
+    /* v1.50.179 トシさん（12/6「領収書のタイルは一つでもいいのでは?」）：未提出と提出済・未精算を1つのタイルに。押すと領収書の画面 */
+    '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">領収書 未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span><span class="s num">未精算 '+rsub.length+'件 '+yen(rSum(rsub))+'</span></button>'+
   '</div></section>'+
   ((D().admin||D().viewListId)?sentRequestTile():'<button type="button" id="home-requests" class="tile wide'+(ordOver?' alert':'')+'" data-nav="todo" style="width:100%"><span class="k">タスクリクエスト</span><span class="v">'+ord.length+'件</span><span class="s">'+(ordOver?'期限切れ '+ordOver+'件':'期限切れ 0件')+'</span></button>')+
   (rnotes.length?'<button type="button" class="tile alert" data-nav="rcpt"><span class="v">領収書の注意 '+rnotes.length+'件</span><span class="s">'+rnotes.map(h).join('・')+'</span></button>':'')+
