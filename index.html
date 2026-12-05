@@ -1383,8 +1383,8 @@ function vHome(){
     (()=>{const b=all.filter(builtThisMonth),amt=b.reduce((t,c)=>t+(Number(estOf(c))||0),0),bl=b.filter(billedOf).length;
       return '<button type="button" id="home-built" class="tile" data-nav="cases" data-built="1"><span class="k">今月の完工</span><span class="v">'+b.length+'件</span><span class="s num">見積額 '+yen(amt)+'</span><span class="s num">うち請求済み '+bl+'件</span></button>'})()+
     '<button type="button" class="tile wide'+(unLate?" alert":"")+'" data-nav="stats" data-jump="stats-unpaid"><span class="k">未入金（請求済みで入金待ち）</span><span class="v num">'+un.length+'件 '+yen(unSum)+'</span><span class="s">'+(unLate?'<b>入金予定日を過ぎたもの '+unLate+'件</b>':'遅れはありません')+'</span></button>'+
-    '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">立替 未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span></button>'+
-    '<button type="button" class="tile" data-nav="rcpt" data-rtab2="claims"><span class="k">提出済・未精算</span><span class="v num">'+rsub.length+'件</span><span class="s num">'+yen(rSum(rsub))+'</span></button>'+
+    '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">領収書（立替）<br>未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span></button>'+
+    '<button type="button" class="tile" data-nav="rcpt" data-rtab2="claims"><span class="k">領収書（立替）<br>提出済・未精算</span><span class="v num">'+rsub.length+'件</span><span class="s num">'+yen(rSum(rsub))+'</span></button>'+
   '</div></section>'+
   ((D().admin||D().viewListId)?sentRequestTile():'<button type="button" id="home-requests" class="tile wide'+(ordOver?' alert':'')+'" data-nav="todo" style="width:100%"><span class="k">タスクリクエスト</span><span class="v">'+ord.length+'件</span><span class="s">'+(ordOver?'期限切れ '+ordOver+'件':'期限切れ 0件')+'</span></button>')+
   (rnotes.length?'<button type="button" class="tile alert" data-nav="rcpt"><span class="v">領収書の注意 '+rnotes.length+'件</span><span class="s">'+rnotes.map(h).join('・')+'</span></button>':'')+
