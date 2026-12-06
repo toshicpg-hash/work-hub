@@ -39,7 +39,7 @@ async function main(){
     if(n===3)assert.equal(await p.evaluate(()=>ST.ui.type),'all');
     if(n===5)assert.equal(await p.locator('#builtOnly').isChecked(),true);
     if(n===6){assert.equal(await p.locator('#stats-unpaid').count(),1);const box=await p.locator('#stats-unpaid').boundingBox();assert.ok(box.y<150);}
-    /* v1.50.179 トシさん（12/6「領収書のタイルは一つでもいいのでは?」）：領収書は1つのタイル（未提出の件数、未提出・未精算の金額） */
+    /* v1.50.179 社長（12/6「領収書のタイルは一つでもいいのでは?」）：領収書は1つのタイル（未提出の件数、未提出・未精算の金額） */
     if(n===7)assert.equal(await p.evaluate(()=>ST.ui.view),'rcpt');
     await p.evaluate(()=>ST.go('home'));
    }

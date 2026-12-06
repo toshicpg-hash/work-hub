@@ -45,7 +45,7 @@ section .calnav{flex-wrap:wrap;gap:6px}section .calnav h2{font-size:16px;margin:
 
 /* v1.49.3 上の部分を細く：会社・人は1行の小さな選択（押すと端末の選択画面が開く）、注意は赤い札1つ、説明はⓘ */
 .scope-bar{display:flex;flex-direction:column;gap:4px;padding:0;margin-bottom:-8px}
-/* v1.50.70 会社・人の切り替えは、下までスクロールしても上の固定欄（見出しのすぐ下）に残す（トシさんの指示） */
+/* v1.50.70 会社・人の切り替えは、下までスクロールしても上の固定欄（見出しのすぐ下）に残す（社長の指示） */
 main>.scope-bar{position:sticky;top:calc(var(--hdr-h,64px) + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding:4px 0;margin-top:-4px;box-shadow:0 6px 6px -6px rgba(0,0,0,.18)}
 main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{margin:0}
 .scope-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
@@ -95,7 +95,7 @@ main>.scope-bar .infobox{max-height:40vh;overflow:auto}main>.infobox.info-below{
 
 .sync-time-fold .fold-hint{color:var(--accent,#2b6cb0);margin-left:4px}.sync-time-fold[open] .fold-hint{display:none}
 .sales-st tr.sales-wip td.num{color:var(--blue)}
-/* v1.50.174 トシさん（12/4「数字が切れるね」）：見直しの日の行が折り返さず担当の列が広がり、金額・粗利が右に切れていた。名前は名字と名前の間、見直しの日は「最終見直し」・日付・（○日前）の間で折り返す */.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:normal;word-break:keep-all}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-rv-note{margin:4px 0;overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
+/* v1.50.174 社長（12/4「数字が切れるね」）：見直しの日の行が折り返さず担当の列が広がり、金額・粗利が右に切れていた。名前は名字と名前の間、見直しの日は「最終見直し」・日付・（○日前）の間で折り返す */.sales-rv{display:block;font-size:.78em;font-weight:400;color:var(--muted);white-space:normal;word-break:keep-all}.sales-rv.stale{color:var(--red);font-weight:700}.fix-list{list-style:none;margin:6px 0 0;padding:0}.fix-list li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.fix-what{color:var(--fg)}.sales-dchk{margin-top:6px}.sales-dchk-list{list-style:none;margin:4px 0 0;padding:0}.sales-dchk-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.sales-dchk-list .btn{white-space:normal;text-align:left}.sales-dchk-re{display:block;font-size:.85em;color:var(--red);font-weight:700}.sales-dchk-more{flex-basis:100%;margin:0}.sales-rv-why,.sales-upd-why{margin:4px 0;color:var(--red);overflow-wrap:anywhere}.sales-rv-note{margin:4px 0;overflow-wrap:anywhere}.sales-quick .sales-upd-why{display:block;flex-basis:100%;font-size:.82em}.sales-rv-list{list-style:none;margin:6px 0 0;padding:0}.sales-rv-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--muted)}.sales-rv-list li.stale span{color:var(--red)}
 .sales-pgap span{white-space:nowrap;display:inline-block}.sales-pgap span.red{color:var(--red);font-weight:700}.sales-kind{overflow-wrap:anywhere}
 .syncall li{overflow-wrap:anywhere}.syncall li.late{color:var(--red)}
 </style>
@@ -176,7 +176,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 #home-company.alert .s,#home-requests.alert .s{color:var(--red)}
 .tile.wide{grid-column:1/-1}
 .date-clear{align-self:flex-start;margin-top:4px}
-/* v1.50.179 トシさん（12/6「ホームが知りたい情報のダッシュボードに」「スッキリしていてごちゃつかないように」「タイルの大きさは大きくなくてもスマホでみて押せればいい」）：
+/* v1.50.179 社長（12/6「ホームが知りたい情報のダッシュボードに」「スッキリしていてごちゃつかないように」「タイルの大きさは大きくなくてもスマホでみて押せればいい」）：
    今日のまとめのタイルを小さく。スマホは3列、数字は少し小さく、余白を詰める（押せる高さは保つ）。いちばん上の「今月の受注」（ordtile）は今までどおり（社長 12/6「ここはなくさない」） */
 #home-summary .tiles{gap:8px}#home-summary .tile:not(.ordtile){padding:8px 10px;border-radius:10px;min-height:60px;justify-content:flex-start}
 #home-summary .tile:not(.ordtile) .k{font-size:11.5px;line-height:1.3}#home-summary .tile:not(.ordtile) .v{font-size:22px;line-height:1.15}#home-summary .tile:not(.ordtile) .s{font-size:11.5px;line-height:1.35}
@@ -241,7 +241,7 @@ ol.hist li{overflow-wrap:anywhere}
 /* v1.50.46 見出し「グループ各社売上報告」を目立たせる */
 main details[data-fold="sales"]>summary.foldh{background:var(--accent);color:var(--accent-fg);border-radius:12px;padding:10px 14px}
 details[data-fold="sales"]>summary.foldh h2{font-size:22px;font-weight:800;color:var(--accent-fg)}
-/* v1.50.63 まわりの見出し（緑がかった色）と同化しないよう、青に（トシさんの指示）。暗い画面でも同じ青と白 */
+/* v1.50.63 まわりの見出し（緑がかった色）と同化しないよう、青に（社長の指示）。暗い画面でも同じ青と白 */
 main details[data-fold="sales"]>summary.foldh{background:#1d5fb8;color:#fff;box-shadow:0 2px 6px rgba(29,95,184,.35)}
 main details[data-fold="sales"]>summary.foldh h2{color:#fff}
 .foldw{display:inline-block}/* v1.50.57 「グループ各／社売上報告」と途中で切れないように */
@@ -411,7 +411,7 @@ div.ordtile{cursor:default}
 /* v1.50.68 売上の速報 */
 .sales-pre{margin-left:6px;font-size:11px;font-weight:800;color:var(--amber);background:var(--amber-soft);border-radius:99px;padding:1px 6px}
 .sales-prebar{margin:0;padding:8px 12px;border-radius:10px;background:var(--amber-soft);font-size:13.5px}.sales-prebar b{color:var(--amber)}
-/* v1.50.80 予定を入れる：スマホで押しやすく（トシさんの指示）。登録ボタンは横いっぱい・高さ52px、日付・時刻の欄は高さ48px・字は16px */
+/* v1.50.80 予定を入れる：スマホで押しやすく（社長の指示）。登録ボタンは横いっぱい・高さ52px、日付・時刻の欄は高さ48px・字は16px */
 .pl-gsug{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}.pl-gsug[hidden]{display:none}.pl-gopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer}.pl-gopt span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}/* v1.50.84 */
 .scope-bar>.plan-fab{width:100%;min-height:44px;font-size:16px;margin-top:2px}
 .scope-bar>.calnav{flex-wrap:nowrap;gap:4px;margin-top:2px;align-items:center}.scope-bar>.calnav h2{font-size:15px;margin:0;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.180" title="使い方マニュアルを開く">v1.50.180・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.180" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.181" title="使い方マニュアルを開く">v1.50.181・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.181" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.180"></script>
+<script src="./share-management.js?v=1.50.181"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.180"></script>
-<script src="./calendar-view-scope.js?v=1.50.180"></script>
+<script src="./view-scope.js?v=1.50.181"></script>
+<script src="./calendar-view-scope.js?v=1.50.181"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -635,14 +635,14 @@ const TYPES={
 const STAGES={new:"受付",site:"現地確認済",quoted:"見積提出済",hold:"保留",won:"受注・引渡待ち",handed:"引渡済・施工中",working:"施工中",built:"完工・請求待ち",billed:"請求済・入金待ち",paid:"入金済（完了）",lost:"失注"};
 const SYMPTOMS=["水漏れ","給湯器凍結","その他"];
 const LOSS=["価格","他社に決定","時期が合わない","連絡なし","その他"];
-/* v1.50.126 トシさんの指示（黒木GMの質問 11/22）：立会・現地調査や見積の前に依頼がキャンセルになったら、理由を付けて「キャンセル」にできるようにする。
+/* v1.50.126 社長の指示（GMの質問 11/22）：立会・現地調査や見積の前に依頼がキャンセルになったら、理由を付けて「キャンセル」にできるようにする。
    前は「受付」「現地確認済」の段階に失注のボタンがなく、「この案件を削除」しかなかった（記録も理由も残らない）。
    記録は失注と同じ列に残す（段階＝失注・失注日・失注理由の頭に「キャンセル：」）。見積を出していないので、失注の件数・受注率には数えず、「数字」の「見積前のキャンセル」に出す */
 const CANCEL_PFX="キャンセル：",CANCEL_REASONS=["依頼元の都合","入居者の都合","日程が合わない","他社に依頼","その他"];
 const isPreCancel=c=>!!c&&c.stage==="lost"&&!c.cancelledAt&&String(c.lossReason||"").startsWith(CANCEL_PFX);
 const preCancelKey=c=>String(c.lossReason||"").slice(CANCEL_PFX.length).split("（")[0]||"その他";
 const CLIENT_NAMES=["アレップス","オリバー","ハウスコムコミュニケーションズ立川","ハウスコムコミュニケーションズ大和","ミニミニ城西","ミニミニ神奈川","ミニテック立川","その他"];
-/* v1.50.125 トシさんの指示：iPhoneでは入力欄の候補の一覧（datalist）が出ないため、受付の「依頼元の名前」の候補を、入力欄の下のボタンにする（どの端末も同じ）。
+/* v1.50.125 社長の指示：iPhoneでは入力欄の候補の一覧（datalist）が出ないため、受付の「依頼元の名前」の候補を、入力欄の下のボタンにする（どの端末も同じ）。
    候補は会社ごとに変えられる。社長が社員一覧の「依頼元の候補」タブ（会社・依頼元の名前）に入れる（会社が「全社」か空欄なら3社とも）。
    社長の同期で読み、全員の記録シートの「依頼元の候補」タブに書く（変わったときだけ）。社員の端末は、同期でいつも読んでいる自分の記録シートと一緒に読む（問い合わせは増えない）。
    タブがまだないときは、今までの候補（CLIENT_NAMES）を3社とも同じに出す。取引先の名前はコードに足さない（シートに置く） */
@@ -699,7 +699,7 @@ function upgrade(db){
   if(!obj(db.settings.rcpt))db.settings.rcpt={};
   const RD=RSET_DEFAULTS();withDefaults(db.settings.rcpt,RD);
   if(!obj(db.settings.rcpt.payDays))db.settings.rcpt.payDays=RD.payDays;else withDefaults(db.settings.rcpt.payDays,RD.payDays);
-  /* v1.50.59 精算日は CP（本社）が木曜・CPY が火曜（進藤さん確認）。前の初期値は逆（CP 火曜・CPY 木曜）だったので、
+  /* v1.50.59 精算日は CP（本社）が木曜・CPY が火曜（CPYのGM確認）。前の初期値は逆（CP 火曜・CPY 木曜）だったので、
      初期値のまま（CP 火曜・CPY 木曜）の端末だけ入れ替える。自分で変えた端末はそのまま。1回だけ */
   /* 済んだ印は記録（workhub_proto_v1）に入れず、端末の別のキー（workhub_pdfix_v1）に置く */
   {const pd=db.settings.rcpt.payDays;let done=false;try{done=localStorage.getItem("workhub_pdfix_v1")==="1"}catch(e){}
@@ -894,18 +894,18 @@ function corpByCo(data,co){
   .filter(x=>!x.ok||co==="all"||coList(x.s).includes(co)||x.cases.length||(x.todo||[]).length);
 }
 /* 担当の名前をそろえる（表示と絞り込みだけ。保存データは書き換えない）：
-   HUBの担当（STAFF）で始まる名前はその姓（「黒木　秀一」「黒木秀一」→「黒木」）、それ以外は空白より前（姓） */
+   HUBの担当（STAFF）で始まる名前はその姓（「名字　名前」「名字名前」→「名字」）、それ以外は空白より前（姓） */
 const surname=n=>{const t=String(n||"").trim();if(!t)return "";const flat=t.replace(/[\s　]+/g,"");
   const st=STAFF.find(x=>flat.startsWith(x));return st||t.split(/[\s　]+/)[0]};
 const staffOrder=()=>D().admin?D().staff:(ui.viewList||[]);
 /* 正規表示名と旧担当キーは分離。衝突を一覧順や役職で推測しない。 */
 const flatName=n=>String(n||"").replace(/[\s　]+/g,"");
 const ownNameProfile=()=>D().nameProfile?.sheetId===D().sheetId?D().nameProfile:null;
-/* v1.50.169 トシさんの指示（12/2 19:24「本人が操作しないで直す方法はないのかな」・19:25「本人が入れた表記でそろえる」）：
+/* v1.50.169 社長の指示（12/2 19:24「本人が操作しないで直す方法はないのかな」・19:25「本人が入れた表記でそろえる」）：
    社長が「正規氏名の変更」で決めた名前があれば、それを自分の名前にする（精算書・締めの表・記録シートの「情報」）。同期で端末の設定もそろえる */
 const myName=()=>{const o=ownNameProfile();return String((o&&o.nameChangeId&&o.name)||RS().name||"").trim()};
 /* v1.50.72 社員の端末は社員一覧を持たないので、社長が記録シートの「担当の候補」に書いた社員の一覧（氏名・会社・シートID）を使う。
-   前は自分と「黒木」「トシ」しか選べず、名字だけの「黒木」（専務と祐次郎さんのどちらか分からない）を選ぶしかなかった */
+   前は自分とHUBの担当（STAFF）の名字・「トシ」しか選べず、名字だけの担当（同じ名字の2人のどちらか分からない）を選ぶしかなかった */
 const nameCands=()=>{const c=D().nameCands;return c&&c.sheetId===D().sheetId&&Array.isArray(c.list)?c.list:null};
 const nameList=()=>staffOrder().length?staffOrder():nameCands()||(ownNameProfile()?[ownNameProfile()]:(RS().name?[{name:String(RS().name).trim(),sheetId:D().sheetId||""}]:[]));
 const ownOwner=()=>D().sheetId||(!staffOrder().length?String(RS().name||"").trim():"");
@@ -925,7 +925,7 @@ function tantouOptions(){
  for(const p of list)if(!p.removed&&!taken.has(pk(p))){const v=p.nameKey||p.registeredName||p.name;out.push({v,l:personLabel(p),disabled:CPGNames.matches(list,v,STAFF).length>1});taken.add(pk(p))}
  const seen=new Set();return out.filter(o=>!seen.has(o.v)&&seen.add(o.v));
 }
-/* v1.50.16 受付・ToDoの「担当」は、最初からこの端末の本人を選んでおく（前は一番上の「黒木」のままになり、担当を変え忘れて二重に受付することがあった）。
+/* v1.50.16 受付・ToDoの「担当」は、最初からこの端末の本人を選んでおく（前は一番上の担当のままになり、担当を変え忘れて二重に受付することがあった）。
    本人が分からないときは今までどおり（一番上） */
 function ownTantouValue(){
  const opts=tantouOptions().filter(o=>!o.disabled),own=D().sheetId,me=String(RS().name||"").trim();
@@ -935,7 +935,7 @@ function ownTantouValue(){
  if(!o&&D().admin)o=opts.find(x=>x.v===BOSS_TANTOU);
  return o?o.v:"";
 }
-/* v1.50.72 社員の端末では「社長」（トシ）を選べないようにする（トシさんの指示。社長の端末だけ残す）。今その値の案件を開いたときは出す */
+/* v1.50.72 社員の端末では「社長」（トシ）を選べないようにする（社長の指示。社長の端末だけ残す）。今その値の案件を開いたときは出す */
 const tantouOptsHtml=(sel)=>tantouOptions().filter(o=>(!o.disabled||o.v===sel)&&(D().admin||o.v!==BOSS_TANTOU||o.v===sel)).map(o=>'<option value="'+h(o.v)+'"'+(o.disabled?' disabled':'')+(sel&&o.v===sel&&!o.disabled?' selected':'')+'>'+h(o.l)+(o.disabled?'（氏名重複・選択不可）':'')+'</option>').join("");
 const isEizen=c=>c.type==="eizen";
 const isTaikyo=c=>c.type==="taikyo";
@@ -943,7 +943,7 @@ const itemsSum=(c,b)=>c.items.filter(i=>!b||i.burden===b).reduce((s,i)=>s+(Numbe
 const estOf=c=>isTaikyo(c)&&c.items.length?itemsSum(c):c.estAmount;
 /* A case stays active through 引渡・施工完了・請求 until it is fully paid; only 失注 and 入金済 end it */
 const ended=c=>c.stage==="lost"||c.stage==="paid";
-/* v1.50.65 今月の完工（完工日が今月。失注・受注後取消は入れない）。入金までの管理は別にする（トシさんの指示。しばらく運用して見る） */
+/* v1.50.65 今月の完工（完工日が今月。失注・受注後取消は入れない）。入金までの管理は別にする（社長の指示。しばらく運用して見る） */
 const builtThisMonth=c=>!!c.builtDate&&String(c.builtDate).slice(0,7)===todayS().slice(0,7)&&c.stage!=="lost";
 const billedOf=c=>!!c.billDate||c.stage==="billed"||c.stage==="paid";
 const paidSum=c=>(c.payments||[]).reduce((s,x)=>s+(Number(x.amount)||0),0);
@@ -1059,7 +1059,7 @@ function sentRequests(){
  const since=addDays(requestTodayS(),-REPLY_DAYS),replies=[...groups.values()].filter(x=>x.rank===1&&x.t.doneDate&&x.t.doneDate>=since).map(x=>x.t).sort((a,b)=>b.doneDate.localeCompare(a.doneDate)||a.tantou.localeCompare(b.tantou,'ja'));
  return {list:[...groups.values()].filter(x=>x.rank===0).map(x=>x.t).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),unread,replies};
 }
-/* v1.50.107 トシさんの指示：出したタスクリクエストの返事（完了の報告・完了メモ）を探しやすく。指示一覧に「返事」の欄、ホームのタイルに件数。
+/* v1.50.107 社長の指示：出したタスクリクエストの返事（完了の報告・完了メモ）を探しやすく。指示一覧に「返事」の欄、ホームのタイルに件数。
    まだ見ていない返事には「新」。見たかどうかはこの端末だけに覚える（指示一覧を開いた時点のものを、次に開いたときから「見た」にする） */
 const REPLY_DAYS=14, REPLY_SEEN_KEY="workhub_reqreply_seen_v1";
 function replySeen(){try{const v=JSON.parse(localStorage.getItem(REPLY_SEEN_KEY)||"[]");return new Set(Array.isArray(v)?v:[])}catch(e){return new Set()}}
@@ -1108,7 +1108,7 @@ function todoRow(t,expanded=false){
 /* v1.49.2 新しい社員・GMの初期設定の案内（ホームの一番上）。順番：ログイン → 本人の記録シート → 氏名・会社 → 最初の同期 →
    社員は記録の保存と読み戻しの確認、GM・全社は見る人用一覧。社長の端末と、すでに使っている端末には出さない */
 const obState=()=>D().ob||{};
-/* v1.50.153 トシさんの指示（11/26 社長のPCで「この端末の記録が見つかりません」「初期設定（役割：社員）」が出て、何を押せばよいか分からなかった）：
+/* v1.50.153 社長の指示（11/26 社長のPCで「この端末の記録が見つかりません」「初期設定（役割：社員）」が出て、何を押せばよいか分からなかった）：
    社長のアカウントでログインしていて、まだ社長の端末になっていない端末は、社員の初期設定を出さず、「管理をはじめる」の案内を出す */
 const adminCandidate=()=>!D().admin&&!D().sheetId&&isAdminDevice();
 const obActive=()=>{const o=obState();return !D().admin&&!o.legacy&&!o.done&&!adminCandidate()};
@@ -1167,7 +1167,7 @@ async function sheetGuardOne(id,note,skip,mark,t){
   mark[id]=t;try{localStorage.setItem(SGUARD_KEY,JSON.stringify(mark))}catch(e){}
   return need.length;
 }
-/* v1.50.142（PR#215で作った v1.50.131 の分） トシさんの指示（HUBのファイルの安全対策 3）：社員一覧・見る人用一覧・会社の数字（3社）にも、売上報告と同じ「警告だけの保護」をかける。
+/* v1.50.142（PR#215で作った v1.50.131 の分） 社長の指示（HUBのファイルの安全対策 3）：社員一覧・見る人用一覧・会社の数字（3社）にも、売上報告と同じ「警告だけの保護」をかける。
    手で書きかえようとすると注意が出る（押せば書ける。HUBの書き込みはそのまま動く）。
    社員一覧の「依頼元の候補」「HUBの設定」は社長が手で入れるタブなので、保護しない。
    1日1回・ファイルごと。軽い作業なので「1回の同期に1つ」の数には入れず、その日の2回目以降の同期でする（2日以上たっていれば最初の同期でも） */
@@ -1187,7 +1187,7 @@ async function salesAfterSync(){
     const ts=Date.now(),lap=k=>{if(syncDiag){syncDiag.salesSteps=syncDiag.salesSteps||{};syncDiag.salesSteps[k]=(syncDiag.salesSteps[k]||0)+Date.now()-lap.t}lap.t=Date.now()};lap.t=ts;
     for(let tries=1;;tries++){try{await salesLoadSync();break}catch(err){const w=err&&err.message!=="signin"&&corpErrKind(err)?corpRetryWait(err,tries):null;if(w==null||tries>=3)throw err;await corpWait(w)}}
     lap("load");const S=ui.sales,mt=S&&S.modified;row={name:"売上報告",ok:S&&S.today?true:"warn",msg:S&&S.today?"今日の更新を読みました（"+salesLast(S)+"）":"シートが今日はまだ更新されていません（最終更新 "+salesLast(S)+"）"};
-    /* v1.50.132 受注の入力シート（伊藤・橋本など）の行を売上報告に入れる。前に入れた数字を直す行は止めて、社長に確かめる */
+    /* v1.50.132 受注の入力シート（営業事務の人など）の行を売上報告に入れる。前に入れた数字を直す行は止めて、社長に確かめる */
     try{const r=await ordInReflect();if(r.msg)row.msg+="（受注の入力："+r.msg+"）";if(r.wrote)await salesLoad()}catch(err){if(err.message==="signin")throw err;row.msg+="（受注の入力シートを読めませんでした："+(err.message==="http"?dMsg(err):err.message)+"）"}
     lap("ordin");
     /* v1.50.60 今月の受注を、社員に共有済みの会社の数字のファイルに書き出す（失敗しても売上報告の行は変えず、理由を足す） */
@@ -1205,7 +1205,7 @@ async function salesAfterSync(){
   catch(err){row={name:"売上報告",ok:false,msg:"読めませんでした（"+(err.message==="http"?dMsg(err):err.message==="signin"?"ログインが切れました":err.message)+"）"}}
   ui.gsync={...ui.gsync,rows:ui.gsync.rows.concat([row])};render();
 }
-/* v1.50.118 トシさんの指示（社長の端末で「この端末の控え：Googleの回数制限（429）・3回試しました」）：控えは同期のたびに書いていた（読む・書く・読み戻す・書くで5回）。
+/* v1.50.118 社長の指示（社長の端末で「この端末の控え：Googleの回数制限（429）・3回試しました」）：控えは同期のたびに書いていた（読む・書く・読み戻す・書くで5回）。
    ・中身が前に控えたときと同じなら書かない（何も問い合わせない）。
    ・中身が変わっていても、前に控えてから3時間たつまでは書かない（次の同期で控える）。
    ・回数制限に当たったら、その場では待たず、約1分後に裏で1回だけやり直す（回数制限は1分ごとに戻るため） */
@@ -1240,7 +1240,7 @@ function bbRetryLater(){if(bbRetryTimer)clearTimeout(bbRetryTimer);
     catch(err){row={name:"この端末の控え",ok:false,msg:err.message==="signin"?"ログインが切れたため控えられませんでした":corpErrKind(err)?corpReadMsg(err)+"・1分待ってもう一度試しました（次の同期で控えます）":err.message==="http"?dMsg(err):err.message}}
     bbRowSet(row)},BB_RATE_RETRY_MS)}
 /* v1.50.35 社長の端末の控え（数字 → 管理） */
-/* v1.50.93 社員の領収書の写真を、社長のドライブの「CPG HUB 領収書（会社）」に集める（トシさんの指示：辞めた・壊れた・消したときの心配）。
+/* v1.50.93 社員の領収書の写真を、社長のドライブの「CPG HUB 領収書（会社）」に集める（社長の指示：辞めた・壊れた・消したときの心配）。
    社員の写真は本人のドライブにあり、HUBの普段の権限（HUBが作ったファイルだけ）では読めない。社長の端末だけ「ドライブを見るだけ」の権限を足し、
    社員ごとのフォルダに「コピー」する（コピーは社長の持ち物になり、元が消えても残る）。どれをコピーしたかは、コピーに付けた印（元のID）で見る */
 const PHOTO_SCOPE="https://www.googleapis.com/auth/drive.readonly",PHOTO_ROOT="CPG HUB 領収書（会社）";
@@ -1256,7 +1256,7 @@ async function photoDone(folder){
     for(const f of (r&&r.files)||[]){const s=f.appProperties&&f.appProperties.cpgSrc;if(s)out.add(s)}pt=(r&&r.nextPageToken)||""}while(pt);
   return out;
 }
-/* v1.50.121 トシさんの指示（社長の端末の同期で「領収書の写真（会社）」24.0秒・ドライブへの問い合わせ23回）：
+/* v1.50.121 社長の指示（社長の端末の同期で「領収書の写真（会社）」24.0秒・ドライブへの問い合わせ23回）：
    集め済みの写真（元のID）をこの端末に覚えておき、社員の記録の写真がぜんぶ集め済みなら、ドライブに何も問い合わせない。
    新しい写真がある人だけフォルダを確かめて集める。1日1回と「今すぐ集める」を押したときは、今までどおり全員を確かめる（社長のフォルダで消したものを集め直すため） */
 const PHOTO_SEEN_KEY="workhub_photo_seen_v1",PHOTO_FULL_MS=24*3600e3;
@@ -1335,9 +1335,9 @@ function obCheck(){
 const jobNorm=v=>String(v??"").normalize("NFKC").replace(/\s+/g,"").toUpperCase();
 function jobNoDups(no,selfId){const k=jobNorm(no);if(!k)return [];const seen=new Set(),out=[];for(const x of DB.cases.concat(scopeSourceCases().filter(c=>c.ro))){if(!x||x.id===selfId||seen.has(x.id)||jobNorm(x.jobNo)!==k)continue;seen.add(x.id);out.push(x)}return out}
 const accessWaiting=c=>c.stage==="won"&&!c.cancelledAt&&!String(c.jobNo??"").trim();
-/* v1.50.104 「現場管理表がまだです」（トシさんの指示：現場が先に動いて、あとから現場管理表（Access）が立つので管理ミスが起きている）。
+/* v1.50.104 「現場管理表がまだです」（社長の指示：現場が先に動いて、あとから現場管理表（Access）が立つので管理ミスが起きている）。
    受注済みで仕事番号がない案件に予定を入れようとしたら知らせる。止めはしない（現場が先になることもある）。
-   v1.50.172 営繕も同じ（トシさん 12/3「仕事番号がつけば全てみな管理が必要な大切な仕事だよ」）。営繕は受注で施工中になるので、施工中で仕事番号がないものも入れる */
+   v1.50.172 営繕も同じ（社長 12/3「仕事番号がつけば全てみな管理が必要な大切な仕事だよ」）。営繕は受注で施工中になるので、施工中で仕事番号がないものも入れる */
 const eizenJobWaiting=c=>isEizen(c)&&(c.stage==="won"||c.stage==="working")&&!c.cancelledAt&&!String(c.jobNo??"").trim();
 const jobPending=c=>!!c&&(isEizen(c)?eizenJobWaiting(c):accessWaiting(c));
 const JOB_PENDING_NOTE="現場管理表がまだです（仕事番号が入っていません）。現場が先になるときは、業務管理に現場管理表を頼んでください";
@@ -1378,7 +1378,7 @@ function vHome(){
   (hasExamples()?'<div class="banner"><b>試作です。</b>（架空）のサンプルを含みます。</div>':'')+
   '<section class="sec" id="home-summary"><div class="sec-h"><h2>今日のまとめ</h2></div><div class="tiles">'+
     ordTile()+ /* v1.50.60 今月の受注（今日まで） */
-    (salesViewOn()?coFlowSec():'')+ /* v1.50.179 トシさん（12/6「そのハブの動きをホームにタイルで出して」）：売上報告のタイルのすぐ下に各社のHUBの動き */
+    (salesViewOn()?coFlowSec():'')+ /* v1.50.179 社長（12/6「そのハブの動きをホームにタイルで出して」）：売上報告のタイルのすぐ下に各社のHUBの動き */
 
     '<button type="button" class="tile'+(over.length?" alert":"")+'" data-nav="todo"><span class="k">期限切れのToDo</span><span class="v">'+over.length+'</span></button>'+
     '<button type="button" class="tile" data-nav="todo"><span class="k">今日までのToDo</span><span class="v">'+todayT.length+'</span></button>'+
@@ -1390,7 +1390,7 @@ function vHome(){
     (()=>{const b=all.filter(builtThisMonth),amt=b.reduce((t,c)=>t+(Number(estOf(c))||0),0),bl=b.filter(billedOf).length;
       return '<button type="button" id="home-built" class="tile" data-nav="cases" data-built="1"><span class="k">今月の完工</span><span class="v">'+b.length+'件</span><span class="s num">見積額 '+yen(amt)+'</span><span class="s num">うち請求済み '+bl+'件</span></button>'})()+
     '<button type="button" class="tile home-unpaid'+(unLate?" alert":"")+'" data-nav="stats" data-jump="stats-unpaid"><span class="k">未入金（請求済みで入金待ち）</span><span class="v num">'+un.length+'件 '+yen(unSum)+'</span><span class="s">'+(unLate?'<b>予定日超え '+unLate+'件</b>':'遅れなし')+'</span></button>'+
-    /* v1.50.179 トシさん（12/6「領収書のタイルは一つでもいいのでは?」）：未提出と提出済・未精算を1つのタイルに。押すと領収書の画面 */
+    /* v1.50.179 社長（12/6「領収書のタイルは一つでもいいのでは?」）：未提出と提出済・未精算を1つのタイルに。押すと領収書の画面 */
     '<button type="button" class="tile'+(rnotes.length?" alert":"")+'" data-nav="rcpt"><span class="k">領収書 未提出</span><span class="v num">'+rp.length+'件</span><span class="s num">'+yen(rSum(rp))+'</span><span class="s num">未精算 '+rsub.length+'件 '+yen(rSum(rsub))+'</span></button>'+
   '</div></section>'+
   ((D().admin||D().viewListId)?sentRequestTile():'<button type="button" id="home-requests" class="tile wide'+(ordOver?' alert':'')+'" data-nav="todo" style="width:100%"><span class="k">タスクリクエスト</span><span class="v">'+ord.length+'件</span><span class="s">'+(ordOver?'期限切れ '+ordOver+'件':'期限切れ 0件')+'</span></button>')+
@@ -1428,7 +1428,7 @@ function vCompany(){
   return v.includes(k)?v.replace(k,'<div class="sec-h"><button type="button" class="back" data-nav="home">‹ ホームへ戻る</button>'+k.slice('<div class="sec-h">'.length)):'<button type="button" class="back" data-nav="home">‹ ホームへ戻る</button>'+v;
 }
 
-/* v1.50.127 トシさんの指示：役割が「社員」の人は、予定の画面で、同じ会社の人と本部長（役割「全社」）の予定も見られる（誰がどの辺りにいるか分かるように）。
+/* v1.50.127 社長の指示：役割が「社員」の人は、予定の画面で、同じ会社の人と本部長（役割「全社」）の予定も見られる（誰がどの辺りにいるか分かるように）。
    予定の画面だけ。案件・ToDo・数字などの見える範囲は変えない。人の会社と役割は、社長の同期で記録シートに届く「担当の候補」で見る（社長・見る人の端末は今までどおり） */
 const coSplit=x=>String(x||"").split(/[,、，\s]+/).filter(c=>COMPANIES.includes(c));
 function calTeam(){
@@ -1442,7 +1442,7 @@ function scopeSelId(){const i=scopeIdentity();return calTeamOn()?{...i,viewer:i.
 function scopeLoadSel(context){const l=CPGViewScope.load(localStorage,scopeSelId(),context);return calTeamOn()&&l.state==="default"?{...l,selection:{company:"all",person:"all"}}:l}
 /* Shared display selection: no business DB or synchronization changes. */
 function scopeIdentity(){return {account:D().admin?ADMIN_ACCOUNT:D().viewEmail||'',record:D().sheetId||'',viewer:D().admin?D().listId||'':D().viewListId||''};}
-/* v1.50.151 トシさんの指摘（11/26：ホームは3テンポ、ToDo・予定・ガント・領収書・会社の切り替えは1〜2テンポ遅れて切り替わる）：
+/* v1.50.151 社長の指摘（11/26：ホームは3テンポ、ToDo・予定・ガント・領収書・会社の切り替えは1〜2テンポ遅れて切り替わる）：
    画面を作る間、ToDo 1件ごとに全員の案件の一覧（scopeSourceCases）と絞り込み（scopeCases）を作り直し、その中で案件1件ごとに
    人の照らし合わせ（scopePerson → scopeContext）をやり直していた（見本の18人で、ホーム約10秒・ToDoなど約3.3秒）。
    画面を1回作る間（render の中）だけ、同じ計算の結果を使い回す。render の外は今までどおり毎回計算する（選択を変えた直後に古い結果を使わないため） */
@@ -1580,7 +1580,7 @@ function vCases(){
     (ui.csv?csvPanel(won):'')+infoBox('cases','<p>「Access書出し」は、受注して引渡しを待っている案件をAccess用に書き出します。書き出しと経理への入金確認の依頼は、上で選んだ会社・人に関係なく、この端末の案件すべてが対象です。</p>'+roNoteText())+
     roNoteWarn()+
     '<div class="row findrow"><input type="search" id="q" placeholder="物件・依頼元・番号で探す" value="'+h(ui.q)+'"><label class="f typesel"><span class="sr">依頼の種類</span><select id="c_type" aria-label="依頼の種類">'+[["all","種類：すべて"],...Object.entries(TYPES).map(([k,v])=>[k,v.label])].map(([k,l])=>'<option value="'+k+'"'+(ui.type===k?' selected':'')+'>'+h(l)+'</option>').join("")+'</select></label>'+
-    /* v1.50.71 絞り込みは、使っていても最初は畳む（トシさんの指示）。かかっている絞り込みは見出しに名前で出す */
+    /* v1.50.71 絞り込みは、使っていても最初は畳む（社長の指示）。かかっている絞り込みは見出しに名前で出す */
     '<details class="filters"'+(ui.filtersOpen?' open':'')+'><summary>絞り込み'+(nf?'<span class="filters-on">：'+[ui.payOnly&&'入金待ちだけ',ui.showEnded&&'失注・入金済も表示',ui.handoffOnly&&'Access引渡待ちだけ',ui.builtOnly&&'今月完工だけ'].filter(Boolean).join('・')+'</span>':'')+'</summary><div class="filterbox note">'+
     '<label class="row"><input type="checkbox" id="payOnly"'+(ui.payOnly?" checked":"")+'> 入金待ちだけ</label><label class="row"><input type="checkbox" id="showEnded"'+(ui.showEnded?" checked":"")+'> 失注・受注後取消・入金済も表示</label>'+
     '<label class="row"><input type="checkbox" id="handoffOnly"'+(ui.handoffOnly?' checked':'')+'> Access引渡待ちだけ（受注済み・仕事番号待ち）</label>'+
@@ -1718,7 +1718,7 @@ function payHistory(c){
   return '<details class="note"'+(ev.length<=6?' open':'')+'><summary>入金についてのやり取り（'+ev.length+'件）</summary><ol class="hist">'+ev.map(e=>'<li><span class="num">'+md(e[0])+'</span> '+h(e[2])+'</li>').join("")+'</ol></details>';
 }
 /* 施工完了 → 請求 → 入金 (partial payments allowed; 入金済 only when the total reaches the billed amount) */
-/* v1.50.172 トシさんの指示（12/3「OK、営繕も仕事番号を入れられるようにして」。営繕も現場管理表があり、仕事番号が付く）：
+/* v1.50.172 社長の指示（12/3「OK、営繕も仕事番号を入れられるようにして」。営繕も現場管理表があり、仕事番号が付く）：
    営繕の施工中・完工・請求・入金の画面に仕事番号の欄を出す。いつでも入れられ、入れなくても先へ進められる（止めない）。
    同じ仕事番号の知らせ（v1.50.97）も同じように出す。施工中に入れたときは、その日を引渡日（仕事番号を入れた日）として残す */
 function eizenJobPanel(c){
@@ -1778,7 +1778,7 @@ function billFixPanel(c){
     '<p class="note" style="margin:0">前の金額・直した日・理由は「入金についてのやり取り」に残ります。請求書は今までどおり作り直してください。</p>'+
     '<p class="note" style="margin:0">仕事番号 '+h(c.jobNo||"（なし）")+'：同じ仕事番号のまま金額が変わったときだけ使います。追加工事で別の仕事番号が振られたら、新しく受付してください（ここで足すと二重に数えます）。</p></details>';
 }
-/* v1.50.167 トシさんの指示（12/1 20:31「入金額が100万単位で違うと問題ある。見積額を間違えたときに直せないのは困る。間違いは人はする」、クロ経由）：
+/* v1.50.167 社長の指示（12/1 20:31「入金額が100万単位で違うと問題ある。見積額を間違えたときに直せないのは困る。間違いは人はする」、クロ経由）：
    見積を出したあとの見積額を、どの段階でも（見積提出済・保留・受注・施工中・完工・請求済・入金済・失注）入力した本人の端末で直せる。受付番号はそのまま。
    直す前と後の金額・直した日時・直した人・理由を案件の「見積額の直し」に残す。社長の端末の数字（今月の完工・受注額など）は、本人の次の同期で直した値になる。
    立会で箇所を入れた案件は、見積額が箇所の合計なのでここでは直さない（箇所を直す） */
@@ -1831,7 +1831,7 @@ const caseDateFields=c=>Object.fromEntries(['orderDate','lossDate','lossReason',
 function caseDateEditable(c){return !!(c&&!c.ro&&['new','site','quoted','hold','won','lost'].includes(c.stage)&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.cases.find(x=>x.id===c.id)===c);}
 function caseDateHistory(c){return Array.isArray(c.dateCorrections)&&c.dateCorrections.length?'<details class="panel"><summary>受注・失注の訂正履歴（この端末）</summary>'+c.dateCorrections.map(r=>'<div class="manual-history"><b>'+h(japanStamp(r.at))+'</b><p>'+h(r.kind==='cancel-to-lost'?'受注後取消から失注へ訂正':'日付・理由を訂正')+'</p><p>変更前：'+h(caseDateText(r.before||{}))+'</p><p>変更後：'+h(caseDateText(r.after||{}))+'</p></div>').join('')+'</details>':'';}
 function caseDateText(v){return '受注日 '+(v.orderDate||'なし')+' ／ 失注日 '+(v.lossDate||'なし')+' ／ 理由 '+(v.lossReason||'なし')+' ／ 段階 '+(STAGES[v.stage]||v.stage||'なし')+' ／ 取消日時 '+(v.cancelledAt?japanStamp(v.cancelledAt):'なし')+' ／ 取消理由 '+(v.cancelReason||'なし');}
-/* v1.50.180 トシさんの指示（12/6 9:06「不具合は年内でも構わずすぐ直さないとダメだよ」、クロ経由）：社員（CPY、12/6 8:14）が iPhone で「受注日・失注日・理由を直す」の受注日を空にできなかった。
+/* v1.50.180 社長の指示（12/6 9:06「不具合は年内でも構わずすぐ直さないとダメだよ」、クロ経由）：社員（CPY、12/6 8:14）が iPhone で「受注日・失注日・理由を直す」の受注日を空にできなかった。
    iPhone（iOS Safari）の日付の欄は、入っている日付を空にする操作が分かりにくい（「リセット」は最初の値に戻すだけのことがある）。そこで、消す前提の日付の欄の下に「○○を消す」ボタンを付け、押すと欄を空にする */
 const dateClearBtn=(id,label)=>'<button type="button" class="btn xs date-clear" data-date-clear="'+h(id)+'">'+h(label)+'</button>';
 let caseDateSession=null;
@@ -1922,7 +1922,7 @@ function vDetail(){
   (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+
   '<div class="panel"><h3>受付内容</h3><dl class="kv">'+
     '<dt>住所</dt><dd>'+(c.addr?h(c.addr)+' <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:4px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(c.addr)+'">地図を開く</a>':'—')+
-      /* v1.50.138 トシさんの指示（大平さんの質問）：登録済みの案件の住所を、あとから入れる・直す。Googleカレンダーの予定の場所も一緒に直す */
+      /* v1.50.138 社長の指示（社員の質問）：登録済みの案件の住所を、あとから入れる・直す。Googleカレンダーの予定の場所も一緒に直す */
       (ui.addrEdit===c.id?'<div class="ro" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"><label class="f">住所（Googleカレンダーの「場所」に入ります）<input type="text" id="d_addr" maxlength="200" value="'+h(c.addr||"")+'" placeholder="例：神奈川県相模原市中央区…"></label>'+
         (c.gcal&&c.gcal.id&&c.gcal.date?'<span class="note">保存すると、Googleカレンダーの予定の「場所」も直します（ログインしていなければ、次の同期で直します）。</span>':'')+
         '<div class="row"><button class="btn pri" type="button" data-act="addrsave">住所を保存</button><button class="btn" type="button" data-act="addrno">やめる</button></div></div>'
@@ -2173,7 +2173,7 @@ function gAuthorize(withData,extra,pick){
   if(!pick&&gSignedIn()&&(!withData||gHas(DSCOPE))&&(!extra||gHas(extra)))return Promise.resolve();
   if(G.pending)return G.pending;
   if(!(window.google&&google.accounts&&google.accounts.oauth2))return Promise.reject(new Error("gis"));
-  /* v1.50.147 トシさんの指摘（同期のたびにアカウントを選ぶ画面が出て煩わしい）：前にログインしたGoogleアカウントを Google に伝えて、選ぶ画面を出さずに取り直す。
+  /* v1.50.147 社長の指摘（同期のたびにアカウントを選ぶ画面が出て煩わしい）：前にログインしたGoogleアカウントを Google に伝えて、選ぶ画面を出さずに取り直す。
      「別のGoogleアカウントでログインし直す」（pick）のときは伝えない。ログインの画面が出ている間は「アプリが画面の裏にあった時間」に数えない */
   const hint=pick?"":gAcctHint();
   syncHide.authing=true;
@@ -2198,7 +2198,7 @@ async function gApi(path,opt){
     return r.status===204?null:await r.json();
   }finally{clearTimeout(tm)}
 }
-/* v1.50.78 ポップアップが止められたときの案内を具体的に（トシさんの指示。11/15 専務の端末でChromeが止めた） */
+/* v1.50.78 ポップアップが止められたときの案内を具体的に（社長の指示。11/15 専務の端末でChromeが止めた） */
 const POPUP_HELP=again=>"Googleの画面を開けませんでした。Chromeの上に「ポップアップがブロックされました」と出たら「常に表示」を押してから、"+again+"（iPhoneは「設定」→「アプリ」→「Safari」で「ポップアップブロック」をオフ）";
 const gMsg=err=>{const m=err&&err.message;return m==="gis"?"Googleの読み込みができません。通信を確認してください":m==="denied"?"許可されませんでした":m==="popup"?POPUP_HELP("もう一度押してください（同期なら「Googleとまとめて同期」）"):m==="closed"?"Googleの画面が閉じられました":
   m==="signin"?"もう一度「Googleとまとめて同期」を押してください":m==="nowrite"?"「"+GSHARED+"」カレンダーの共有がまだです。社長に共有してもらい、Gmailの招待メールで承諾してから、もう一度「Googleとまとめて同期」を押してください":err&&err.name==="AbortError"?"時間切れ":err&&err.status===403?"権限がありません":err&&err.status===404?"見つかりません":"通信できませんでした"};
@@ -2387,7 +2387,7 @@ function calRange(){
 }
 /* 「Googleとまとめて同期」: sign in, read the calendar list, then the events. Each step's result is shown on its own */
 let manualTodoSyncPending=null;
-/* v1.50.82 同期の途中で電話などでアプリが裏に回り、同期が止まった・✗で終わったとき、アプリに戻ったら自動でやり直す（トシさんの指示）。
+/* v1.50.82 同期の途中で電話などでアプリが裏に回り、同期が止まった・✗で終わったとき、アプリに戻ったら自動でやり直す（社長の指示）。
    やり直すのは、同期の途中で裏に回ったときだけ。10分に2回まで。Googleのログインが切れている・入力の途中なら、自動ではやらず上に「もう一度同期」を出す。
    アプリが閉じられて開き直したとき（iPhoneなど）は、ログインに本人の操作が要るので、上に「もう一度同期」を出す */
 const SYNC_RESUME_KEY="workhub_sync_resume_v1",SYNC_RESUME_MSG="同期が途中で止まりました。もう一度「Googleとまとめて同期」を押してください";
@@ -2411,7 +2411,7 @@ function syncResumeTry(){
 /* v1.50.95 保存した中身を、鍵を持ったまま端末の記録（DB）に入れ替える。前は鍵を外してから入れ替えていたので、
    その間に裏の処理（同期の続き）が save() すると「別の画面で記録が更新されました」と止まるすき間があった */
 function lockedAdopt(result){if(result&&result.db&&typeof result.raw==="string"){DB=upgrade(result.db);dbPersistedRaw=result.raw}return result}
-/* v1.50.150 トシさんの指示（11/26 津村さんのパソコン：同期で「Googleの画面を開けませんでした」・1クリックに30秒〜数分）：
+/* v1.50.150 社長の指示（11/26 社員のパソコン：同期で「Googleの画面を開けませんでした」・1クリックに30秒〜数分）：
    Googleのログインの窓は、押したその場で開かないとブラウザに止められることがある。同期のボタンを押したとき、ログインが要るなら、
    同期の処理（鍵を待つなど）より先に、押したその場でログインの窓を開く（同期の中のログインは、同じ取り直しを待つだけになる）。
    それでも開けなかったときは、画面の上に「Googleにログインする」ボタンを出す（押したその場で開く。できたら同期を続ける） */
@@ -2438,7 +2438,7 @@ async function gSyncAll(){
     try{if(localStorage.getItem(KEY)!==dbPersistedRaw)throw Error("別の画面で記録が更新されています。古い内容を送信しないため同期を止めました。入力を控え、再読み込みしてください。");}
     catch(err){const msg=err.message||"端末の最新記録を確認できないため同期を止めました。";manualStorageNotice(msg);ui.gsync={busy:false,rows:[{name:"端末の最新記録",ok:false,msg}]};render();return;}
     syncHid=syncHid||document.visibilityState==="hidden";syncResumeMark(true);ui.syncResume=null;
-    /* v1.50.85 同期にかかった時間を測る（トシさんの指示：同期を短くする前に、何にどれだけかかっているかを見る）。同期の中身（gSyncAllRun）は変えず、結果の行が足されるたびに時刻を控える */
+    /* v1.50.85 同期にかかった時間を測る（社長の指示：同期を短くする前に、何にどれだけかかっているかを見る）。同期の中身（gSyncAllRun）は変えず、結果の行が足されるたびに時刻を控える */
     const now=()=>(globalThis.performance&&performance.now)?performance.now():Date.now(),t0=now(),tm={steps:[],after:[]};let last=t0;
     st={now,t0,tm};tm.detail={};syncDiag=tm.detail;syncHideStart();if(D().admin)dailySyncStart();
     const p=gSyncAllRun();const rows=ui.gsync&&ui.gsync.rows;
@@ -2461,7 +2461,7 @@ async function gSyncAll(){
   manualTodoSyncPending=Promise.resolve().then(whole);
   try{return await manualTodoSyncPending;}finally{manualTodoSyncPending=null;}
 }
-/* v1.50.87 社員の記録の読み込みを裏に回す（トシさんの指示：同期のボタンが戻るまで長い。11/16 社長の端末で社員の記録 13.9秒）。
+/* v1.50.87 社員の記録の読み込みを裏に回す（社長の指示：同期のボタンが戻るまで長い。11/16 社長の端末で社員の記録 13.9秒）。
    同期の結果には「読み込んでいます…」と出し、終わったらその行と会社の動きを新しくする。裏で読んでいる間にもう一度同期しても、二重には読まない */
 let corpBg=null;
 function corpBgStart(step){
@@ -2512,7 +2512,7 @@ const SYNC_TIME_KEY="workhub_sync_timing_v1";
 const syncTimingSave=t=>{try{localStorage.setItem(SYNC_TIME_KEY,JSON.stringify(t))}catch(e){}};
 const syncTimingLoad=()=>{try{const t=JSON.parse(localStorage.getItem(SYNC_TIME_KEY)||"null");return t&&Number.isFinite(t.total)?t:null}catch(e){return null}};
 const syncSec=ms=>(Math.round((Number(ms)||0)/100)/10).toFixed(1)+"秒";
-/* v1.50.146 トシさんの指示（11/24 同期が30分止まった・回線は速いのに141.6秒）：同期の間に、アプリが画面の裏にあった時間を測る。
+/* v1.50.146 社長の指示（11/24 同期が30分止まった・回線は速いのに141.6秒）：同期の間に、アプリが画面の裏にあった時間を測る。
    スマホは裏に回ったアプリの通信を止める・遅くするので、長かった原因が「裏にあった」のか「本当に遅かった」のかを数字で分ける */
 const syncHide={on:false,ms:0,n:0,at:0,authing:false,authMs:0,authAt:0};
 const syncHideStart=()=>{syncHide.on=true;syncHide.ms=0;syncHide.n=0;syncHide.authMs=0;syncHide.authAt=0;syncHide.at=document.visibilityState==="hidden"?Date.now():0;if(syncHide.at)syncHide.n=1};
@@ -2528,11 +2528,11 @@ function syncTimingText(t){if(!t)return "";
   if(t.partial&&Number.isFinite(t.button))return "ボタンが戻るまで "+syncSec(t.button)+syncHideText(t)+"（続きの処理をしています。終わると合計が出ます）";
   if(!Number.isFinite(t.total))return "";const all=(t.steps||[]).concat(t.after||[]).filter(x=>x.ms>0).sort((a,b)=>b.ms-a.ms).slice(0,3);
   return "合計 "+syncSec(t.total)+(Number.isFinite(t.button)?"・ボタンが戻るまで "+syncSec(t.button):"")+syncHideText(t)+(all.length?"（長かったもの："+all.map(x=>x.name+" "+syncSec(x.ms)).join("・")+"）":"")}
-/* v1.50.116 トシさんの指示（専務の端末の同期が v1.50.114・115 のあとも短くならない）：原因を調べるため、同期の内訳を記録シート「情報」の「前回の同期の内訳」に書く。
+/* v1.50.116 社長の指示（専務の端末の同期が v1.50.114・115 のあとも短くならない）：原因を調べるため、同期の内訳を記録シート「情報」の「前回の同期の内訳」に書く。
    社員の記録：見る人数・前回の控えがあった人数・読み直さなかった人数（うち「情報」タブで確かめた人数）・全部読んだ人数・いちばん時間がかかった人の秒数・社長の更新日時が何分前か・端末への控えの保存（できたか・大きさ）。
    今月の受注：中の処理ごとの秒数と、売上報告のタブの数。画面の表示は変えない */
 let syncDiag=null;
-/* v1.50.129 トシさんの指示（長いときの同期の解決策 2）：1日1回の作業（領収書の写真の全員確認・シートの保護の確認・会社の数字の編集者の確認）を、その日の最初の同期にまとめない。
+/* v1.50.129 社長の指示（長いときの同期の解決策 2）：1日1回の作業（領収書の写真の全員確認・シートの保護の確認・会社の数字の編集者の確認）を、その日の最初の同期にまとめない。
    その日の2回目以降の同期で、1回に1つずつする。ただし、前にしてから2日以上たっていれば、最初の同期でもする（1日1回しか同期しない日が続いても止まらないように）。端末ごとに数える */
 const DAILY_KEY="workhub_daily_v1";
 function dailyGet(){try{const v=JSON.parse(localStorage.getItem(DAILY_KEY)||"null");return v&&typeof v==="object"?{day:String(v.day||""),n:Number(v.n)||0,last:v.last&&typeof v.last==="object"?v.last:{}}:{day:"",n:0,last:{}}}catch(e){return {day:"",n:0,last:{}}}}
@@ -2557,13 +2557,13 @@ function syncDetailText(t){const d=t&&t.detail;if(!d)return "";const out=[];
   if(d.ord){const o=d.ord,names={ptr:"場所",sales:"売上報告の読み込み",write:"書き出し",ordLoad:"受注の読み直し",view:"見るだけの読み込み"};
     out.push("今月の受注："+Object.keys(names).filter(k=>o[k]!=null).map(k=>names[k]+" "+syncSec(o[k])).join("・")+(d.salesTabs!=null?"（売上報告のタブ "+d.salesTabs+"）":""))}
   return out.join("／")}
-/* v1.50.157 トシさんの指示（11/27）：裏の同期の赤い字に「入力は可能です」を足す。案件・ToDoの入力と保存は裏の同期の最中もできる。
+/* v1.50.157 社長の指示（11/27）：裏の同期の赤い字に「入力は可能です」を足す。案件・ToDoの入力と保存は裏の同期の最中もできる。
    領収書の保存は、裏の同期（領収書の写真（会社）など）が終わるまで止めている（receiptOtherBusy）ので、そのことも書く */
-/* v1.50.156 トシさんの指示（11/27）：たたんだ1行の後ろに「（押すと詳しい内容）」と出す（開いたら消す） */
-/* v1.50.155 トシさんの指示（11/27：同期のあとに出る「かかった時間」と「内訳」が長い）：合計が出たら「かかった時間：合計 ○秒」の1行だけ出し、押すと今までの文（長かったもの・内訳）を開く。
+/* v1.50.156 社長の指示（11/27）：たたんだ1行の後ろに「（押すと詳しい内容）」と出す（開いたら消す） */
+/* v1.50.155 社長の指示（11/27：同期のあとに出る「かかった時間」と「内訳」が長い）：合計が出たら「かかった時間：合計 ○秒」の1行だけ出し、押すと今までの文（長かったもの・内訳）を開く。
    続きの処理中（合計がまだ出ない）は短いので、今までどおりそのまま出す */
 const syncTimingNote=t=>{if(!t||!(Number.isFinite(t.total)||(t.partial&&Number.isFinite(t.button))))return '';
-  /* v1.50.157 トシさんの指摘（11/27）：開くと「かかった時間：合計 ○秒」が2回並ぶ。たたんだときは、中の文から合計を除く */
+  /* v1.50.157 社長の指摘（11/27）：開くと「かかった時間：合計 ○秒」が2回並ぶ。たたんだときは、中の文から合計を除く */
   const fold=!t.partial&&Number.isFinite(t.total),all=syncTimingText(t),rest=fold?all.replace(/^合計 [^・（]+・?/,''):all;
   const body=(rest?'<p class="note sync-time" style="margin:4px 0 0">'+(fold?'':'かかった時間：')+h(rest)+'</p>':'')+(D().admin&&!t.partial&&syncDetailText(t)?'<p class="note sync-detail" style="margin:2px 0 0;overflow-wrap:anywhere">内訳：'+h(syncDetailText(t))+'</p>':'');
   if(!fold)return body;
@@ -2579,7 +2579,7 @@ function gSyncPanel(home=false){
   const companyErrors=success?r.rows.filter(x=>companyRow(x)&&x.ok!==true):[];
   const list=resultList(success?r.rows.filter(x=>!companyErrors.includes(x)):r?.rows);
   const stamp=success?new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(r.at)):'';
-  /* v1.50.123 トシさんの指示：ボタンが戻ったあとも裏の同期（社員の記録・売上報告など）が続いている間は、赤い字で「閉じないで」と出す（会議で、ボタンが戻ったら終わったと思ってアプリを閉じる人がいた）。終わったら「すべて終わりました」と出す */
+  /* v1.50.123 社長の指示：ボタンが戻ったあとも裏の同期（社員の記録・売上報告など）が続いている間は、赤い字で「閉じないで」と出す（会議で、ボタンが戻ったら終わったと思ってアプリを閉じる人がいた）。終わったら「すべて終わりました」と出す */
   const after=ui.syncAfterBusy?'<p class="sync-after" role="status">⏳ 裏で同期を続けています。終わるまでアプリを閉じないでください。入力は可能です（領収書の保存だけは、終わってからにしてください）</p>':home&&r&&!r.busy&&ui.syncAfterDoneAt&&Date.now()-ui.syncAfterDoneAt<10*60e3?'<p class="sync-after done" role="status">✓ 同期がすべて終わりました。アプリを閉じても大丈夫です</p>':'';
   return '<div class="gsync"><button type="button" class="gsyncbtn" data-act="gsync"'+(r&&r.busy||ui.syncAfterBusy?' disabled':'')+'>'+(r&&r.busy?'同期しています…':ui.syncAfterBusy?'裏で同期を続けています…':'Googleとまとめて同期')+'</button>'+after+(home?sheetGuardPanel():'')+
     (home&&r?.busy===false&&r.complete!==true&&r.rows?.length&&r.rows.every(x=>x.ok===true)?'<p class="banner" role="alert">同期の完了を確認できません。結果を確認して、もう一度同期してください。</p>':'')+
@@ -2630,11 +2630,11 @@ const gcalColor=name=>"gc"+((name in gcalColorIdx?gcalColorIdx[name]:(gcalColorI
 const gcalLabel=name=>name===GSHARED?"共有":String(name||"").split(/[\s　]/)[0].slice(0,4)||"予定";
 const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
 /* Spread each event over the days it covers (all-day "end" is the day after the last day) */
-/* v1.50.103 「自宅」「職場」などは住所ではない。Googleマップで検索すると、地図を開いた人がGoogleに登録した自宅・職場が出る（トシさんの指摘：伊藤さんの「自宅」の予定で社長の家が出た）。
+/* v1.50.103 「自宅」「職場」などは住所ではない。Googleマップで検索すると、地図を開いた人がGoogleに登録した自宅・職場が出る（社長の指摘：社員の「自宅」の予定で社長の家が出た）。
    こういう場所には地図のボタンを出さない（場所の文字はそのまま出す）。前後の空白・全角半角の違いは同じとみる */
 const NOMAP_PLACES=["自宅","家","実家","職場","勤務先","会社","home","work"];
 const noMapPlace=v=>NOMAP_PLACES.includes(String(v||"").normalize("NFKC").replace(/\s+/g,"").toLowerCase());
-/* v1.50.152 トシさんの指示（在社・退社の時間を予定に入れる運用。週表示は開始時刻しか出ず、誰がいつまで会社にいるか分からなかった）：週表示にも終了時刻を出す */
+/* v1.50.152 社長の指示（在社・退社の時間を予定に入れる運用。週表示は開始時刻しか出ず、誰がいつまで会社にいるか分からなかった）：週表示にも終了時刻を出す */
 const wkTime=v=>{const m=String(v||"").match(/^(.*?)〜(.*)$/);return m?h(m[1])+'〜'+(m[2]?'<span class="wkend">'+h(m[2])+'</span>':''):h(v)};
 function gcalByDay(j,personOf){
   const by={};
@@ -2650,7 +2650,7 @@ function gcalByDay(j,personOf){
       (by[d]=by[d]||[]).push({cal:String(e.calendar||""),calId:String(e.calendarId||""),person:String(e.person||""),boss:!!e.boss,title:String(e.title||"（件名なし）"),loc:String(e.location||""),time,sort:allDay?"":time});
     }
   }
-  /* v1.50.101 同じ人・同じ件名・同じ時間の予定は1つだけ出す（トシさんの指示：自分のカレンダーと「CPG HUB」の両方に入れた予定、同じカレンダーに2回入れた予定が2つ出ていた）。
+  /* v1.50.101 同じ人・同じ件名・同じ時間の予定は1つだけ出す（社長の指示：自分のカレンダーと「CPG HUB」の両方に入れた予定、同じカレンダーに2回入れた予定が2つ出ていた）。
      人が分からない予定は、同じカレンダーの中でだけまとめる（別の人の予定を取り違えないように）。場所は、どれかに入っていればそれを残す */
   const nk=v=>String(v||"").normalize("NFKC").replace(/\s+/g," ").trim();
   for(const d in by){const seen=new Map(),out=[];
@@ -2685,7 +2685,7 @@ function gcalStatus(g){
 }
 /* v1.49.5 本人の端末では、本人の主カレンダーは対応設定がなくても本人の予定として出す（初めて使う人が予定0件に見えないように）。
    この端末の本人の記録シートがあるときだけ。社長のマイカレンダーは今までどおり読まない。対応設定で結び付けていれば、そちらを使う */
-/* v1.50.8（v1.50.13 で作成者の扱いを広げた） 「CPG HUB」の予定の持ち主：HUBから登録した予定の説明の「担当：○○」を、社員一覧の氏名・表示名で照らす（1人に決まるときだけ。「黒木」のような名字だけも、1人に決まれば可）。
+/* v1.50.8（v1.50.13 で作成者の扱いを広げた） 「CPG HUB」の予定の持ち主：HUBから登録した予定の説明の「担当：○○」を、社員一覧の氏名・表示名で照らす（1人に決まるときだけ。名字だけの担当も、1人に決まれば可）。
    担当が1人に決まらないときは、その候補の中に作成者がいればその人。担当の行がないときは、作成者のGmailが社員一覧と一致すればその人（社長が作った予定は除く）。決まらなければ null（今までどおりカレンダーの予定として扱い、推測で人に割り当てない）。
    会社は、その案件（受付番号）がその人の記録にあればその会社、なければその人の会社が1社ならその会社、ほかは「会社未特定」 */
 function calHubOwner(e,ctx,model,cases){
@@ -2693,10 +2693,10 @@ function calHubOwner(e,ctx,model,cases){
  const people=(ctx.people||[]).filter(p=>p&&p.sheetId),raw=String(e.owner||"").replace(/[（(][^（）()]*[）)]\s*$/,"").trim();
  let hit=[];
  /* v1.50.74 社長の端末の「予定を入れる」は「担当：社長」と書く。社長のGmailで作った予定だけ、社長（社員一覧の社長のGmailの人、社長の端末では自分）の予定にする。前は「持ち主不明」になった */
- /* v1.50.83 社長がGoogleカレンダーのアプリで「CPG HUB」に直接入れた予定（担当の行なし）も、社長の予定にする（前は持ち主不明。トシさんの指摘） */
+ /* v1.50.83 社長がGoogleカレンダーのアプリで「CPG HUB」に直接入れた予定（担当の行なし）も、社長の予定にする（前は持ち主不明。社長の指摘） */
  if((raw===BOSS_LABEL||raw===BOSS_TANTOU||!raw)&&eq(e.creator,ADMIN_ACCOUNT)){
   /* v1.50.75 社長の端末に社長の記録シートがない（社員一覧にも社長がいない）ときは、人に結び付けず「社長」の予定として出す（全社・全員のときだけ）。前は持ち主不明になった */
-  /* v1.50.106 社長の端末でないときは、いつも「社長」の予定として出す（会社・人の絞り込みに関係なくみんなに見せる。トシさんの指示） */
+  /* v1.50.106 社長の端末でないときは、いつも「社長」の予定として出す（会社・人の絞り込みに関係なくみんなに見せる。社長の指示） */
   if(!D().admin)return {boss:true};
   const boss=people.find(p=>eq(p.email,ADMIN_ACCOUNT))||(ctx.selfId?people.find(p=>p.sheetId===ctx.selfId):null);if(!boss)return {boss:true};
   const cos=(model.people||[]).find(x=>x.sheetId===boss.sheetId)?.companies||[];return {person:boss.sheetId,company:cos.length===1?cos[0]:"unknown"};
@@ -2711,7 +2711,7 @@ function calHubOwner(e,ctx,model,cases){
  const sids=[...new Set(hit.map(p=>p.sheetId))];if(sids.length!==1)return null;
  const p=hit[0],own=(cases||[]).filter(c=>e.hub&&(c.srcId===e.hub||c.id===e.hub)&&c._scopeOwner===p.sheetId&&COMPANIES.includes(c.company));
  const cos=(model.people||[]).find(x=>x.sheetId===p.sheetId)?.companies||[],company=own.length===1?own[0].company:cos.length===1?cos[0]:"unknown";
- /* v1.50.134 トシさんの指示：専務・本部長（役割「全社」）の予定で、案件に結び付かず会社が決まらないものは、どの会社を選んでいても出す（前は会社を選ぶと「誰の予定か分からない予定あり」になった） */
+ /* v1.50.134 社長の指示：専務・本部長（役割「全社」）の予定で、案件に結び付かず会社が決まらないものは、どの会社を選んでいても出す（前は会社を選ぶと「誰の予定か分からない予定あり」になった） */
  return {person:p.sheetId,company,...(company==="unknown"&&p.role==="全社"?{hq:true}:{})};
 }
 /* v1.50.9 ほかの人の予定を見る端末で、「CPG HUB」の対応がまだ無ければ「複数の人が使う仕事用」として扱う（保存はしない。この端末で対応を保存すれば、それが優先）。
@@ -2795,10 +2795,10 @@ async function calendarScopeSave(){
  ui.calendarMapError=CPGCalendarScope.save(localStorage,scopeIdentity(),rows)?'':'設定を保存・読み戻し確認できませんでした。成功扱いにせず再読込して確認してください。';if(ui.calendarMapError)ui.keepDirty.add('calendarScopeForm');render();if(!ui.calendarMapError)toast('この端末の仕事用対応を保存しました');
 }
 
-/* v1.50.73 予定を入れる（トシさんの指示）：日報を自動で作るため、予定の名前の最初の言葉を決まった12語から選ぶ。
+/* v1.50.73 予定を入れる（社長の指示）：日報を自動で作るため、予定の名前の最初の言葉を決まった12語から選ぶ。
    入れる先はいつも共有カレンダー「CPG HUB」（全員が見られる）。説明に「担当：氏名」「（CPG HUBから登録）」を書くので、予定画面で誰の予定か分かる */
-const PLAN_KINDS=/* v1.50.77 「来社」を足して13語（トシさんの指示。業務管理・経理に来客を知らせる） */[["在社",0],["会議",0],["打合せ",0],["来社",0],["直行",0],["直帰",0],["作業",0],["営業",0],["資材",0],["緊急",0],["公休",1],["有給",1],["午前休",0],["午後休",0]];
-/* v1.50.81 種類ごとの記入例（内容・場所）。架空の例だけ（トシさんの指示：ボタンごとに例が変わる） */
+const PLAN_KINDS=/* v1.50.77 「来社」を足して13語（社長の指示。業務管理・経理に来客を知らせる） */[["在社",0],["会議",0],["打合せ",0],["来社",0],["直行",0],["直帰",0],["作業",0],["営業",0],["資材",0],["緊急",0],["公休",1],["有給",1],["午前休",0],["午後休",0]];
+/* v1.50.81 種類ごとの記入例（内容・場所）。架空の例だけ（社長の指示：ボタンごとに例が変わる） */
 const PLAN_EX={"在社":["例：見積書作成・請求書の整理","例：会社"],"会議":["例：営業会議","例：会社"],"打合せ":["例：○○様邸 リフォームの打合せ","例：○○マンション 101号室　○○市○○町1-2-3"],
  "来社":["例：○○銀行 来社・○○様 来社","例：会社"],"直行":["例：○○様邸 退去立会へ直行","例：○○ハイツ 201号室　○○市○○町1-2-3"],"直帰":["例：○○様邸の作業のあと直帰","例：○○ハイツ 201号室　○○市○○町1-2-3"],
  "作業":["例：○○様邸 クリーニング作業","例：○○マンション 101号室　○○市○○町1-2-3"],"営業":["例：管理会社まわり","例：○○不動産　○○市○○町1-2-3"],"資材":["例：資材の買い出し","例：○○ホームセンター ○○店　○○市○○町1-2-3"],"緊急":["例：漏水の対応","例：○○マンション 101号室　○○市○○町1-2-3"]};
@@ -2807,7 +2807,7 @@ const planAllDay=k=>(PLAN_KINDS.find(x=>x[0]===k)||[])[1]===1;
 const planRest=k=>["公休","有給","午前休","午後休"].includes(k);
 const planOwnerName=()=>D().admin?BOSS_LABEL:String((ownNameProfile()&&ownNameProfile().name)||RS().name||"").trim();
 const planSharedCal=()=>gWritable().find(c=>c.name===GSHARED)||null;
-/* v1.50.83 「作業」は案件を選べる（営業の社員が、原状回復などの工程が多い案件の作業を自分でする日。トシさんの指示）。
+/* v1.50.83 「作業」は案件を選べる（営業の社員が、原状回復などの工程が多い案件の作業を自分でする日。社長の指示）。
    選ぶと内容に物件名・部屋、場所に物件名・部屋と住所を入れ、説明に受付番号を書く。案件の日程（現調・実施など）は変えない */
 const planCases=()=>(DB.cases||[]).filter(c=>c&&c.id&&!ended(c)&&!c.cancelledAt).sort((a,b)=>String(b.id).localeCompare(String(a.id))).slice(0,80);
 const planCaseName=c=>[c.property,c.room].filter(Boolean).join(" ");
@@ -2838,7 +2838,7 @@ function planAddSec(){
     (planRest(k)?'':'<label class="f">場所（できるだけ住所つきで）<input type="text" id="pl_place" maxlength="100" autocomplete="off" list="pl_place_list" placeholder="'+h(planEx(k)[1])+'" value="'+h(f.place||"")+'"></label>'+
       (placesKey()?'<div id="pl_gsug" class="pl-gsug" role="listbox" aria-label="Googleの場所の候補" hidden></div>':'')+
       '<datalist id="pl_place_list">'+planPlaceOptions().map(o=>'<option value="'+h(o.v)+'"'+(o.l?' label="'+h(o.l)+'"':'')+'></option>').join("")+'</datalist>'+
-      '<div class="row"><button class="btn sm" type="button" data-act="planmap">地図で確かめる</button><span class="note">場所を押すと、前に入れた場所・案件の物件・会社から選べます</span></div>')+/* v1.50.76 場所（社員には場所を入れるよう指示している。トシさんの指示）。休みには出さない */
+      '<div class="row"><button class="btn sm" type="button" data-act="planmap">地図で確かめる</button><span class="note">場所を押すと、前に入れた場所・案件の物件・会社から選べます</span></div>')+/* v1.50.76 場所（社員には場所を入れるよう指示している。社長の指示）。休みには出さない */
     '<label class="f">日付<input type="date" id="pl_date" value="'+h(f.date||ui.calDay||todayS())+'"></label>'+
     (all?'<p class="note" style="margin:0">終日の予定で入ります</p>':'<div class="form plan-time" style="width:100%">'+sel("pl_sh","開始（時）",HH,sh)+sel("pl_sm","開始（分）",MM,sm)+sel("pl_eh","終了（時）",HH,eh)+sel("pl_em","終了（分）",MM,em)+'</div>')+
     '<p class="note" style="margin:0">予定の名前：<b>'+h(k?(k+(f.text?"　"+f.text:"")):"（種類を選んでください）")+'</b></p>'+
@@ -2868,7 +2868,7 @@ function vCal(){return planAddSec()+vCalBody()}
 function vCalBody(){
   const t=todayS();
   const dueToday=scopeTodos().filter(x=>!x.done&&/^\d{4}-\d{2}-\d{2}$/.test(x.due||"")&&x.due<=t);
-  /* v1.50.175 トシさん（12/4「ここにToDoでると私のように大勢みる人はみずらい」）：何人かのToDoが出るとき（全員・会社で見ている社長・GMなど）は、
+  /* v1.50.175 社長（12/4「ここにToDoでると私のように大勢みる人はみずらい」）：何人かのToDoが出るとき（全員・会社で見ている社長・GMなど）は、
      今日の欄にToDoを1件ずつ並べず、件数の1行だけにする（押すとToDoの画面）。1人分（自分だけ・1人を選んだとき）は今までどおり1件ずつ */
   const tdOwners=new Set(dueToday.map(x=>x._scopeOwner||D().sheetId||"self")),tdMany=tdOwners.size>1;
   const tdSum=()=>{const o=dueToday.filter(x=>x.due<t).length,n=dueToday.length-o;return '<button type="button" data-nav="todo" class="wkev td'+(o?" over":"")+' td-sum"><span class="ev td'+(o?" over":"")+'">ToDo</span><span class="t">'+(o?'期限切れ '+o+'件':'')+(o&&n?'・':'')+(n?'今日まで '+n+'件':'')+'（'+tdOwners.size+'人）ToDoで見る</span></button>'};
@@ -2991,7 +2991,7 @@ const FOLDKEY="workhub_fold_v1";
 const foldGet=()=>{try{const v=JSON.parse(localStorage.getItem(FOLDKEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}};
 function foldSet(k,open){try{const v=foldGet();v[k]=!!open;localStorage.setItem(FOLDKEY,JSON.stringify(v))}catch(e){}}
 /* v1.50.56 見出しの下に小さく添える言葉（sub）。売上報告の「（旧3社報告書）」に使う */
-/* v1.50.56 トシさんの指示：前の呼び名を見出しの下に添える。みんなに浸透したら "" にすれば消える */
+/* v1.50.56 社長の指示：前の呼び名を見出しの下に添える。みんなに浸透したら "" にすれば消える */
 const SALES_OLD_NAME="（旧3社報告書）";
 function foldSec(key,title,body,force,sub){
   if(!body)return "";
@@ -2999,7 +2999,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.180";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.181";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3082,7 +3082,7 @@ async function numLoad(){
   return ui.coNums;
 }
 /* 社長の端末：社員の記録を読み込んだあと、会社ごとの数字を書き出す。その会社の社員を全員読めたときだけ書く（一部だけの数字で上書きしない） */
-/* v1.50.122 トシさんの指示（社長の端末の同期で「会社の数字の書き出し」10.7秒）：中身（案件の行）が前に書いたときと同じファイルは書かない。
+/* v1.50.122 社長の指示（社長の端末の同期で「会社の数字の書き出し」10.7秒）：中身（案件の行）が前に書いたときと同じファイルは書かない。
    社員の端末の「社長の端末で ○ に読み込んだ記録」の時刻が古くなりすぎないよう、同じでも3時間に1回は書き直す */
 const NUM_DONE_KEY="workhub_num_done_v1",NUM_EVERY_MS=3*3600e3;
 async function numWriteAll(data){
@@ -3107,7 +3107,7 @@ async function numWriteAll(data){
 }
 /* v1.50.55 数字タブのまとまりを畳める。最初は畳み、開けたかどうかはこの端末に覚える（foldGet/foldSet） */
 function statFold(key,title,sub,body,id){return '<section class="sec"'+(id?' id="'+id+'"':'')+'><details class="statfold" data-fold="'+key+'"'+(foldGet()[key]?' open':'')+'><summary>'+title.replace('<h2>','<h2 class="statfold-t">')+(sub?'<span class="statfold-sub num">'+sub+'</span>':'')+'</summary>'+body+'</details></section>'}
-/* v1.50.179 トシさんの指示（12/6「ハブの動きがタイルで一目で見れるようにしてほしい。各社の受注失注、提出見積もり受注失注」）：
+/* v1.50.179 社長の指示（12/6「ハブの動きがタイルで一目で見れるようにしてほしい。各社の受注失注、提出見積もり受注失注」）：
    ホームの売上報告のタイル（今月の受注）のすぐ下に、会社ごとの「見積提出・受注・失注」を今月と前日で出す（12/6「そのハブの動きをホームにタイルで出してって言った」。数字の画面には出さない＝ダブらせない）。
    数え方は下の「見積と受注」と同じ（見積提出＝見積提出日、受注＝受注日（受注後の取り消しも受注に数える）、失注＝失注日。見積前のキャンセルは入れない）。
    人・会社の選択（上の会社・人）に従う。会社の並びは売上報告と同じ（CP・AT・CPY）、案件に会社がないものは「会社未設定」 */
@@ -3158,13 +3158,13 @@ function vStats(){
   const tbl=(head,rows)=>'<div class="tbl-wrap"><table class="items" style="min-width:0"><thead><tr><th>'+head+'</th><th>件数</th><th>未入金</th><th>最長の遅れ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   /* v1.50.10 会社全体では、未入金（回収の遅れ）を一番上に。最長の遅れも見出しに出す */
   const maxLate=un.reduce((m,c)=>Math.max(m,lateDays(c)),0);
-  /* v1.50.97 現場管理表（仕事番号）の進み具合（v1.50.98で見出しを「現場管理表の進み具合」に。トシさんの指示：仕事番号が付いた案件が、もれなく施工完了→請求→入金まで進んでいるか）。
+  /* v1.50.97 現場管理表（仕事番号）の進み具合（v1.50.98で見出しを「現場管理表の進み具合」に。社長の指示：仕事番号が付いた案件が、もれなく施工完了→請求→入金まで進んでいるか）。
      施工中は引渡（仕事番号を入れた日）からの日数だけ（赤にしない）。完工・未請求は施工完了日からの日数で、設定の「請求までの日数」を過ぎたら赤（自動ToDo「請求書を出す」と同じ目安）。
-     請求済み・入金待ちは請求日からの日数で、32日目から赤（トシさんの指示）。今月の入金済みは確認用。会社の数字（社員の端末の会社全体）には仕事番号が無いので出さない */
+     請求済み・入金待ちは請求日からの日数で、32日目から赤（社長の指示）。今月の入金済みは確認用。会社の数字（社員の端末の会社全体）には仕事番号が無いので出さない */
   const JOB_PAY_RED=32, t0=todayS(), since=d=>d?Math.max(0,diffDays(t0,d)):null;
   const jobAll=all.filter(c=>String(c.jobNo??"").trim()&&!c.cancelledAt&&c.stage!=="lost");
   const jobSt=[
-    {k:"work",label:"施工中（未完工）",f:c=>c.stage==="handed"||c.stage==="working",d:c=>since(c.handedDate),red:()=>false,from:"仕事番号を入れてから"}, /* v1.50.171 トシさんの指示（12/3「「仕事番号を入れてから」に変えて」）：数えているのは、仕事番号を入れて引渡済にした日から */
+    {k:"work",label:"施工中（未完工）",f:c=>c.stage==="handed"||c.stage==="working",d:c=>since(c.handedDate),red:()=>false,from:"仕事番号を入れてから"}, /* v1.50.171 社長の指示（12/3「「仕事番号を入れてから」に変えて」）：数えているのは、仕事番号を入れて引渡済にした日から */
     {k:"bill",label:"完工・未請求",f:c=>c.stage==="built",d:c=>since(c.builtDate),red:n=>n!=null&&n>(Number(S.billAfter)||0),from:"完工から"},
     {k:"pay",label:"請求済み・入金待ち",f:c=>c.stage==="billed"&&remainOf(c)>0,d:c=>since(c.billDate),red:n=>n!=null&&n>=JOB_PAY_RED,from:"請求から"},
     {k:"paid",label:"今月の入金済み",f:c=>c.stage==="paid"&&String(c.paidDate||"").slice(0,7)===t0.slice(0,7),d:c=>since(c.paidDate),red:()=>false,from:"入金から"}];
@@ -3185,7 +3185,7 @@ function vStats(){
       '<div class="panel"><h3>物件別</h3>'+tbl("物件",group(c=>c.property||"（物件名なし）").map(row).join(""))+'<p class="note" style="margin:0">遅れの長い順です。案件一覧の「入金待ちだけ」でも確認できます。</p></div>'
       :'<div class="empty">未入金の案件はありません</div>'),"stats-unpaid");
   return (hasExamples()?'<div class="banner"><b>集計について：</b>（架空）の例と、入力した案件をあわせた数字です。</div>':'')+
-  /* v1.50.54 グループ各社売上報告は数字タブのいちばん上（社長の端末だけ）。v1.50.63 名前を「グループ各社売上進捗報告」に（トシさんの指示） */
+  /* v1.50.54 グループ各社売上報告は数字タブのいちばん上（社長の端末だけ）。v1.50.63 名前を「グループ各社売上進捗報告」に（社長の指示） */
   (salesViewOn()?foldSec("sales","グループ各社|売上進捗報告",salesSec(),!!ui.salesBusy,SALES_OLD_NAME):'')+
   statsWhoSeg()+(coMode&&!coMode.cases?statsCompanyEmpty(coMode):
   (coMode||scopeState().usable)?(coMode?'<section class="sec">'+statsCompanyNote(coMode)+'</section>'+unpaidSec:statsNote()?'<section class="sec">'+statsNote()+'</section>':'')+
@@ -3219,7 +3219,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.180" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.181" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3632,7 +3632,7 @@ const dataOn=()=>!!(D().sheetId||D().admin||D().viewListId);
 /* Google APIs other than Calendar (Sheets / Drive). body: JSON, raw: Blob for uploads */
 /* 1回の通信の打ち切り（ミリ秒） */
 let gReqTimeout=45000;
-/* v1.50.129 トシさんの指示（長いときの同期の解決策 1）：表計算への問い合わせのペースを配る。
+/* v1.50.129 社長の指示（長いときの同期の解決策 1）：表計算への問い合わせのペースを配る。
    Googleは1人1分あたりの読み・書きの回数に上限がある（初期は各60回）。前は上限を超えてから断られ（429）、10秒・20秒・30秒と待っていた（11/22朝：1人で60秒）。
    ここでは直近1分の読み・書きをそれぞれ数え、55回に達していたら、いちばん古い分が1分を過ぎるまで待ってから出す（断られて長く待つのを避ける）。
    429が来たら、その1分はもう出せないものとして扱う（次の問い合わせは1分の区切りまで待つ） */
@@ -4046,11 +4046,11 @@ const STAFF_COLS=["氏名","Gmail","シートID","シートのリンク","状態
 const staffRow=s=>[s.registeredName||s.name,s.email,s.sheetId,sheetLink(s.sheetId),s.removed?"共有を外した":"共有中",s.addedAt,s.lastSync||"",s.permId||"",s.company||"",s.role||"社員",s.gmCo||"",s.boxId||"",s.charge||"",s.displayName||"",s.caseCode||"",gmLeadOn(s)?"統括":""];
 /* v1.50.17 受付番号の記号：人ごとのアルファベット2文字（例：QX-0006）。社長の端末が共有を合わせるときに自動で振り（設定は要らない）、社員一覧の「受付番号の記号」列に残し、
    各社員の記録シートの「受付番号の記号」タブに書く。社員の端末は同期のときに読み、それからの新しい受付番号に使う（今までの番号は変えない）。
-   会社の略称（CP・AT）は使わない。自動で振るときは、見分けにくい I・O も使わない（社長が名前から入れる記号は I・O も可。例：大平→OH）。
+   会社の略称（CP・AT）は使わない。自動で振るときは、見分けにくい I・O も使わない（社長が名前から入れる記号は I・O も可。例：山田→YM）。
    一度振った記号は、共有を外した人の分も含めて、ほかの人には使わない。
-   社長は「役割を変える」（社員の追加も）の「受付番号の記号」で、名前から決めた記号を入れられる（例：黒木が2人なら KH・KY）。空の人は自動で振る */
+   社長は「役割を変える」（社員の追加も）の「受付番号の記号」で、名前から決めた記号を入れられる（例：山田が2人なら YT・YH）。空の人は自動で振る */
 const CODE_TAB="受付番号の記号", CODE_COLS=["受付番号の記号"], CODE_ABC="ABCDEFGHJKLMNPQRSTUVWXYZ", CODE_NG=["CP","AT","CPY","CPG"];
-/* v1.50.23 記号は全員3文字にそろえる（空港コードのように。例：大平→OHI、小泉→KOI）。手で入れるのも、自動で振るのも3文字。
+/* v1.50.23 記号は全員3文字にそろえる（空港コードのように。例：山田→YMD、川口→KWG）。手で入れるのも、自動で振るのも3文字。
    会社名と紛れる CPY・CPG は使わない。
    すでに入っている2文字の記号（v1.50.17〜）は、読むときは今までどおり有効（codeNorm）で、社長が3文字を入れ直すまで、その人の新しい受付番号に使い続ける。
    入れ直すまでのあいだ、社長の社員一覧に「3文字に入れ直してください」と出す（codeLegacy）。手で入れるときは3文字だけ（codeInput） */
@@ -4202,13 +4202,13 @@ function salesParse(rows,only){
 /* v1.50.62 売上報告を開ける端末：社長と、社長が「入力できる人」に選んだ人（例：専務） */
 const salesSrc=()=>D().admin?D().salesId:D().salesEditId||"";
 const salesCan=()=>!!(D().admin||D().salesEditId);
-/* v1.50.68 売上の確定：その月の月末から N 日（今は45日。社内で35日→10日に縮める計画。トシさんの指示）。
+/* v1.50.68 売上の確定：その月の月末から N 日（今は45日。社内で35日→10日に縮める計画。社長の指示）。
    確定までは実績売上・粗利・担当者別が増えていく（直しでまれに減る）。受注は増えない。確定日まで「速報」と出す */
 const salesFixDays=()=>{const v=Number(D().salesFixDays);return v>=1&&v<=120?v:45};
 function salesFixDate(key){const [y,m]=key.split("-").map(Number),end=new Date(y,m,0);end.setDate(end.getDate()+salesFixDays());return end.getFullYear()+"-"+String(end.getMonth()+1).padStart(2,"0")+"-"+String(end.getDate()).padStart(2,"0")}
 const salesPrelim=key=>todayS()<=salesFixDate(key);
 const salesMyCos=()=>D().admin?SALES_ORDER.slice():(D().salesEditCos||[]).filter(c=>SALES_ORDER.includes(c));
-/* v1.50.148 トシさんの指示（社長の同期で売上報告が21.2秒）：社長の同期では、先にドライブの更新日時だけを見て、前に読んだときと同じなら、
+/* v1.50.148 社長の指示（社長の同期で売上報告が21.2秒）：社長の同期では、先にドライブの更新日時だけを見て、前に読んだときと同じなら、
    端末に残した前の中身を使う（表計算の読み込みをしない）。更新日時が取れないとき・違うとき・残した中身がないときは今までどおり全部読む。
    HUBが売上報告に書いたあとは更新日時が変わるので、次の同期で1回読み直す */
 const SALES_RAW_KEY="workhub_salesraw_v1";
@@ -4249,7 +4249,7 @@ function salesFrom({id,all,v,modified,name,at,pchk,rv}){
   return {at:at||Date.now(),id,modified,name,upd,tabs:all,pchk:pchkParse(pchk),pchkTab:Array.isArray(pchk),rv:rvParse(rv),rvTab:Array.isArray(rv),today:(!!modified&&jstDay(modified)===jstDay(new Date().toISOString()))||upd===t.slice(5,7)+"/"+t.slice(8),months,keys:tabs};
 }
 function salesSet(S){
-  /* v1.50.113 トシさんの指示：はじめに開く月は今月（前はいちばん新しいタブ。翌月のタブを先に作ると空の月が出た）。今月のタブがなければいちばん新しい月。
+  /* v1.50.113 社長の指示：はじめに開く月は今月（前はいちばん新しいタブ。翌月のタブを先に作ると空の月が出た）。今月のタブがなければいちばん新しい月。
      人が月を選んだあとは、その月のまま */
   const cur=todayS().slice(0,7),def=S.keys.includes(cur)?cur:S.keys.filter(k=>k<=cur).at(-1)||S.keys.at(-1)||"";
   ui.sales=S;if(!ui.salesMonth||!S.keys.includes(ui.salesMonth)||!ui.salesMonthPicked)ui.salesMonth=def;
@@ -4257,7 +4257,7 @@ function salesSet(S){
   ordPrelimKeepSave(S);
 }
 /* v1.50.113 社員に書き出す月は4か月（翌月のタブを先に作っても、前の3か月が見えるように） */
-/* v1.50.108 トシさんの指示：売上報告を全社員に見せる（見るだけ。旧3社報告と同じ範囲：3社とも、会社・担当者別・毎日の受注・確認）。
+/* v1.50.108 社長の指示：売上報告を全社員に見せる（見るだけ。旧3社報告と同じ範囲：3社とも、会社・担当者別・毎日の受注・確認）。
    売上報告のシートは社員に共有しない。社長の端末が同期で読んだあと、社員に共有済みの「会社の数字」のファイルに「売上報告（見るだけ）」タブとして、
    最近の月（SALESV_MONTHS）のタブの中身をそのまま書き出す（1行＝1タブ、中身は JSON）。社員の端末は同期のあとにそれを読み、同じ画面で見るだけで出す */
 const SALESV_TAB="売上報告（見るだけ）",SALESV_HEAD="CPG HUB 売上報告（見るだけ）",SALESV_MONTHS=4,SALESV_KEY="workhub_salesview_v1",SALESV_DONE_KEY="workhub_salesview_done_v1";
@@ -4269,7 +4269,7 @@ function salesViewRows(raw,at){
   if(Array.isArray(raw.pchk)){const j=JSON.stringify(raw.pchk.map(r=>(r||[]).map(x=>x==null?"":String(x))));if(j.length<=45000)rows.push([PCHK_TAB,j])}
   /* v1.50.159 担当の見直し（本部長・GMの端末で、見直し日と確認を押せるかを出すため）。確定前の月の分だけ */
   if(Array.isArray(raw.rv)){const keep=[raw.rv[0]||[]].concat(raw.rv.slice(1).filter(r=>pchkMonth(String((r||[])[0]||"")))),j=JSON.stringify(keep.map(r=>(r||[]).map(x=>x==null?"":String(x))));if(j.length<=45000)rows.push([RV_TAB,j])}
-  /* v1.50.161 トシさんの指示（11/30「意識付けに全員見えるようには出来ない？」「しばらくは全部見せていいよ。みようと思わなければ隠れてるし」）：
+  /* v1.50.161 社長の指示（11/30「意識付けに全員見えるようには出来ない？」「しばらくは全部見せていいよ。みようと思わなければ隠れてるし」）：
      社長の端末が読んだ全員の最終同期（名前・会社・最終同期・版）を、同じ書き出しに入れる。社員の端末はホームにたたんで出す */
   rows.push([DCHK_ROW,dchkStart(null),at]);
   const sl=syncAllRows();if(sl.length){const j=JSON.stringify(sl);if(j.length<=45000)rows.push([SYNCALL_ROW,j,ui.corp&&ui.corp.at?new Date(ui.corp.at).toISOString():at])}
@@ -4307,8 +4307,8 @@ async function salesViewWriteAll(){
 /* 社員の端末：会社の数字のファイルから読む（どれか1つ。いちばん新しいもの）。この端末にも控えて、次に開いたときにすぐ出す */
 function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;S.syncAll=raw.syncAll||null;S.dchkStart=raw.dchkStart||"";salesSet(S)}
 /* v1.50.161 社員の端末：ホームに「みんなの同期の状況」（たたんで出す。押すと開く）。社長の端末が最後に読んだ時点の値
-   v1.50.162 トシさんの指示（11/30）：画面の言葉は「社長が同期する」ではなく「管理者が更新する」 */
-/* v1.50.168 トシさんの指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
+   v1.50.162 社長の指示（11/30）：画面の言葉は「社長が同期する」ではなく「管理者が更新する」 */
+/* v1.50.168 社長の指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
    見積額・入金額・請求額の「直し」の記録を、社長とGM・本部長の画面（ホーム）に一覧で出す。元は社員の記録シートの「入金」タブ（同期で読む）。
    GM の端末は、見られる社員（自分の会社）の分だけ。直近14日。承認制は作らない（運用してから決める） */
 const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更"],FIX_DAYS=14;
@@ -4345,7 +4345,7 @@ async function salesViewLoad(){
 }
 function salesViewRestore(){if(salesCan()||ui.sales)return;try{const v=JSON.parse(localStorage.getItem(SALESV_KEY)||"null");if(v&&Array.isArray(v.all)&&v.v)salesViewUse(v)}catch(e){}}
 const salesViewOn=()=>salesCan()||!!(ui.sales&&ui.sales.view);
-/* v1.50.60 今月の受注（今日まで）をホームのタイルに出す（トシさんの指示。全員が見る。今までの3社報告書も社員全体に公開していた）。
+/* v1.50.60 今月の受注（今日まで）をホームのタイルに出す（社長の指示。全員が見る。今までの3社報告書も社員全体に公開していた）。
    数字は売上報告の「毎日の受注」（会社ごとの件数・金額、今日の分）。粗利・担当者別は出さない。
    売上報告のシートはHUBの外で作ったものなので、HUBから共有できない。そこで社長の端末が同期で売上報告を読んだあと、
    社員に共有済みの「会社の数字」のファイルに「今月の受注」タブを書き出し、社員・見る人の端末は同期のあとにそれを読む（読むだけ） */
@@ -4354,7 +4354,7 @@ function ordSummary(S){
   if(!S||!Array.isArray(S.months))return null;
   const t=todayS(),key=t.slice(0,7),day=Number(t.slice(8)),M=S.months.find(m=>m.key===key);if(!M)return null;
   const num=v=>v==null||v===""||!Number.isFinite(Number(v))?null:Number(v);
-  /* v1.50.105 トシさんの指示：2行目は「今日」ではなく「前日」（受注はその日の夜〜翌日に入るので、前日が入ったかを見る）。1日は前月なので出さない */
+  /* v1.50.105 社長の指示：2行目は「今日」ではなく「前日」（受注はその日の夜〜翌日に入るので、前日が入ったかを見る）。1日は前月なので出さない */
   const cos=SALES_ORDER.filter(co=>M.days.some(x=>x.co===co)).map(co=>{const ds=M.days.filter(x=>x.co===co&&Number(x.day)<=day),td=day>1?ds.find(x=>Number(x.day)===day-1):null;
     return {co,n:ds.reduce((s,x)=>s+(num(x.n)||0),0),amt:ds.reduce((s,x)=>s+(num(x.amt)||0),0),tn:td?num(td.n):null,tamt:td?num(td.amt):null}});
   return cos.length?{key,date:t,upd:S.upd||"",at:new Date().toISOString(),pd:true,cos}:null;
@@ -4369,7 +4369,7 @@ function ordParse(rows){
   return {key:String(f[5]||""),date:String(f[6]||""),upd:String(f[7]||""),at:String(f[8]||""),pd:true,cos:SALES_ORDER.map(co=>body.find(r=>String(r[0])===co)).filter(Boolean).map(r=>({co:String(r[0]),n:n(r[1])||0,amt:n(r[2])||0,tn:n(r[3]),tamt:n(r[4])}))};
 }
 /* 社長の端末：会社の数字のファイル（会社ごと）すべてに同じ「今月の受注」を書き、読み戻して確かめる */
-/* v1.50.66 社長が同期できないときのために、3社を入れられる人（専務）の端末も同期のたびに書き出す（トシさんの指示）。
+/* v1.50.66 社長が同期できないときのために、3社を入れられる人（専務）の端末も同期のたびに書き出す（社長の指示）。
    その人には会社の数字のファイルの「編集者」の共有が要る（「共有を合わせる」で付ける。前に「見るだけ」で付けたものは自動では変えないので、Googleで「編集者」に変える） */
 const ORD_DONE_KEY="workhub_ord_done_v1";
 async function ordWriteAll(sum,targets){
@@ -4391,7 +4391,7 @@ async function ordWriteAll(sum,targets){
   return {n,errs};
 }
 /* 自分の記録シートの「会社の数字の場所」の会社の行 → [[会社, ファイルID], …] */
-/* v1.50.114 トシさんの指示（専務の同期で「今月の受注」20.7秒）：同期のあとの処理の間は、「会社の数字の場所」を1回だけ読む（前は同じタブを3回読んでいた） */
+/* v1.50.114 社長の指示（専務の同期で「今月の受注」20.7秒）：同期のあとの処理の間は、「会社の数字の場所」を1回だけ読む（前は同じタブを3回読んでいた） */
 let numPtrMemo=null;
 async function numPtrRows(){
   const d=D();if(!d.sheetId)return [];
@@ -4439,10 +4439,10 @@ async function salesEdPtr(){
 function ordTile(){
   const t=todayS(),admin=salesCan(),v=(admin&&ui.sales&&ordSummary(ui.sales))||ordKeep();
   if(!v&&!(admin&&salesSrc()))return "";
-  /* v1.50.109 トシさんの指示：ホームを広く使うため、3社と合計の件数・金額だけの小さいタイルに（1件単価・前日・ボタンは外した）。
+  /* v1.50.109 社長の指示：ホームを広く使うため、3社と合計の件数・金額だけの小さいタイルに（1件単価・前日・ボタンは外した）。
      押すと数字タブの「グループ各社売上進捗報告」へ（社長・入力できる人・社員とも同じ形。売上報告を見られない端末では押せない） */
   const sv=salesViewOn(),tag=sv?'button type="button" data-nav="stats" data-ordsec="1" data-jump="stats-sales"':'div',end=sv?'button':'div';
-  /* v1.50.110 トシさんの指示：題名は「グループ各社売上進捗報告」、その下に今月の受注。右下に小さく「報告書へ ›」（タイル全体が1つのボタンなので、中は印だけ） */
+  /* v1.50.110 社長の指示：題名は「グループ各社売上進捗報告」、その下に今月の受注。右下に小さく「報告書へ ›」（タイル全体が1つのボタンなので、中は印だけ） */
   const ttl='<span class="k ord-ttl">グループ各社売上進捗報告</span>',goTo=sv?'<span class="ord-to" aria-hidden="true">報告書へ ›</span>':'';
   if(!v||v.key!==t.slice(0,7))return '<'+tag+' class="tile wide ordtile ordmini" id="home-orders"'+(sv?' aria-label="グループ各社売上進捗報告を開く"':'')+'>'+ttl+'<span class="s">今月の受注はまだ届いていません（'+(admin?'同期すると売上報告から出ます':'社長の端末の同期のあと、同期すると出ます')+'）</span>'+goTo+'</'+end+'>';
   const isToday=v.date===t,sumN=v.cos.reduce((s,c)=>s+c.n,0),sumA=v.cos.reduce((s,c)=>s+c.amt,0);
@@ -4450,10 +4450,10 @@ function ordTile(){
   return '<'+tag+' class="tile wide ordtile ordmini" id="home-orders"'+(sv?' aria-label="グループ各社売上進捗報告を開く"':'')+'>'+ttl+'<span class="ord-sub">今月の受注（'+md(v.date)+'まで'+(isToday?'':'・'+md(v.date)+'の時点')+'）</span>'+
     v.cos.map(c=>row(c.co,c.n,c.amt,'')).join("")+row('合計',sumN,sumA,' ord-sum')+ordPrelimRows()+ordInTileLine()+goTo+'</'+end+'>';
 }
-/* v1.50.130 トシさんの指示：ホームのタイルに、確定前の月（今月を除く。今なら10月）の売上の進み具合も出す。
+/* v1.50.130 社長の指示：ホームのタイルに、確定前の月（今月を除く。今なら10月）の売上の進み具合も出す。
    売上だけ（確定前の粗利は、あとから仕入れの額が入って低めに出るので出さない。粗利は確定してから見る）。
    ％は目標売上に対する達成率。会社の行と担当の合計が違う会社には「担当の合計と違います」を出す（v1.50.124 と同じ判定） */
-/* v1.50.133 トシさんの指示（「HUBを開いたときに同期するまで10月の売上が出ないのはなぜ」）：確定前の月の数字も、今月の受注と同じように端末に控えを残し、
+/* v1.50.133 社長の指示（「HUBを開いたときに同期するまで10月の売上が出ないのはなぜ」）：確定前の月の数字も、今月の受注と同じように端末に控えを残し、
    開いたときは控えで出す（同期で売上報告を読んだら新しい数字に置き換える）。控えは会社ごとの実績売上・目標売上と、担当の合計と違う会社だけ */
 const PRELIM_KEY="workhub_prelim_v1";
 function ordPrelimData(S){
@@ -4518,7 +4518,7 @@ async function salesCreateDemo(){
 /* v1.50.50 HUBから入力：書くのは変えたマスだけ。書く前にそのタブを読み直し、
    ①数式のマスは書かない ②読んだときから値が変わっていたら（ほかの人が変えた）書かずに止める。
    新しい日の受注は、表を分けた「YYYY-MM 受注」のタブにだけ行を足す（1つのタブにまとめた形では足さない） */
-/* v1.50.124 トシさんの指示（案A）：会社の行と担当者別の合計が違うときは、赤で知らせる（会社の行は人が入れたまま。自動では直さない。二重チェックとして残す）。
+/* v1.50.124 社長の指示（案A）：会社の行と担当者別の合計が違うときは、赤で知らせる（会社の行は人が入れたまま。自動では直さない。二重チェックとして残す）。
    合計の出し方は今の決まり：売上＝担当者別の「完了」と「施工中」の金額、粗利＝「完了」の粗利。営業外（状態「その他」）は入れない */
 function salesCoDiff(M,co){
   const c=M&&M.cos.find(x=>x.co===co),st=M?M.staff.filter(x=>x.co===co&&x.state!=="その他"):[];if(!c||!st.length)return null;
@@ -4531,7 +4531,7 @@ const SALES_COLS={co:{"目標売上":1,"目標粗利":2,"実績売上":3,"実績
 const salesColL=i=>String.fromCharCode(65+i);
 const salesSame=(cur,base)=>{const e=v=>v===undefined||v===null||v==="";if(e(cur)&&e(base))return true;if(e(cur)||e(base))return false;
   if(typeof base==="number"){const n=salesNum(cur);return n===base}return String(cur).trim()===String(base).trim()};
-/* v1.50.132 トシさんの指示（11/23「作って」）：受注の入力シート（「CPG HUB_受注の入力（名前）」の「毎日の受注」タブ）の行を、社長の端末の同期で売上報告の「受注」に入れる。
+/* v1.50.132 社長の指示（11/23「作って」）：受注の入力シート（「CPG HUB_受注の入力（名前）」の「毎日の受注」タブ）の行を、社長の端末の同期で売上報告の「受注」に入れる。
    前は入力シートを読む仕組みがなく、11/20からの行が入っていなかった。
    ・どのシートを読むかは、社員一覧の「HUBの設定」の「受注の入力シート」に1行ずつ「名前｜シートのIDかURL｜入れてよい会社（CP,CPY など。省くと3社）」で書く（IDはコードに書かない）。
    ・右の列「反映（運営企画室）」が空欄の行を見る。同じ月・会社・日が何行かあれば、いちばん下の行を使う（上の行は「見送り」にして運営メモに書く）。
@@ -4617,7 +4617,7 @@ async function ordInDecide(i,fix){
 const ordInTileLine=()=>{const n=D().admin?ordInPending().length:0;return n?'<span class="ord-wait">受注の入力シートの直し '+n+'件（確かめてください）</span>':''};
 function ordInPanel(){
   const items=ordInPending();if(!D().admin)return "";
-  /* v1.50.141 トシさんの指摘（「直す」を押したら、ボタンが消えただけ）：直し終わると枠ごと消えて、結果のお知らせも見えなかった。直すものがなくなっても、結果だけは出す */
+  /* v1.50.141 社長の指摘（「直す」を押したら、ボタンが消えただけ）：直し終わると枠ごと消えて、結果のお知らせも見えなかった。直すものがなくなっても、結果だけは出す */
   if(!items.length)return ui.ordInMsg?'<p class="ordin-done" role="status" style="margin:0;color:'+(ui.ordInMsg.ok?'var(--green)':'var(--red)')+'">'+(ui.ordInMsg.ok?'✓ ':'')+h(ui.ordInMsg.text)+'（受注の入力シートの直し）</p>':"";
   const y=n=>n==null?"空":Math.round(n).toLocaleString("ja-JP")+"円",busy=ui.ordInBusy?' disabled':'';
   return '<div class="panel ordin" role="region" aria-label="受注の入力シートの直し"><h3 style="margin:0">受注の入力シートの直し（'+items.length+'件）</h3>'+
@@ -4684,7 +4684,7 @@ async function salesSave(){
   if(c){const t=todayS(),md=t.slice(5,7)+"/"+t.slice(8);put(c.tab,c.row,SALES_COLS.co["更新日"],c["更新日"]||"",md,co+"の更新日")}
   await gAuthorize(true);const n=await salesWrite(S.id,cells,adds);if(rvRows.length)await rvWrite(S,rvRows);await salesLoad();return n;
 }
-/* v1.50.119 トシさんの指示：確認ボタン（毎日の確認）が毎月出るように、月のタブ（会社・担当・受注・確認）を社長の端末の同期で自動で作る。
+/* v1.50.119 社長の指示：確認ボタン（毎日の確認）が毎月出るように、月のタブ（会社・担当・受注・確認）を社長の端末の同期で自動で作る。
    作るのは、今月のタブがないとき（今月の分）と、月末の7日前から（翌月の分）。前の月のタブの形を写し、数字は入れない：
    会社＝会社名とGMの名前だけ写し、実績・前月は0、目標・確認日・更新日は空（目標は社長があとで入れる）。担当＝会社・区分・担当・状態を写し、物件数・金額・粗利は0（施工中の粗利は空）。
    受注＝見出しだけ。確認＝会社ごとにその月の日数分の行と、社長・本部長・GMのチェックボックス（未）。前の月が1つのタブの形（表を分けていない）なら作らない */
@@ -4724,8 +4724,8 @@ async function salesCheck(co){
   await gReq(SHEETS+"/"+encodeURIComponent(S.id)+"/values/"+encodeURIComponent("'"+x.tab+"'!C"+x.row)+"?valueInputOption=USER_ENTERED",{method:"PUT",body:{values:[[true]]}});
   await salesLoad();
 }
-/* v1.50.111 トシさんの指示：本部長・GMも HUB から「毎日の確認」を付ける（シートは直接触らせない）。本部長＝全社の人（専務）は3社とも、
-   GM＝その会社のGM（役割がGMで統括の印がない人、または全社でGMの会社がある人。CP は専務・AT は杉山・CPY は進藤）は自分の会社だけ。今日の分だけ。
+/* v1.50.111 社長の指示：本部長・GMも HUB から「毎日の確認」を付ける（シートは直接触らせない）。本部長＝全社の人（専務）は3社とも、
+   GM＝その会社のGM（役割がGMで統括の印がない人、または全社でGMの会社がある人。CP は専務、AT・CPY はそれぞれのGM）は自分の会社だけ。今日の分だけ。
    売上報告のシートを開ける端末（入力できる人）は HUB がそのマスに書く。開けない端末は、自分の記録シートの「売上の確認」タブに1行書き、
    社長の端末の同期（社員の記録を読んだあと）で HUB がシートのマスに入れる（入れる前に、押した人がその確認をしてよい人か、押した日がその日かを確かめる） */
 const SCHK_TAB="売上の確認",SCHK_COLS=["月","会社","日","役割","押した日時","名前"],SCHK_COL={hq:"D",gm:"E"},SCHK_LABEL={hq:"本部長",gm:"GM"},SCHK_KEY="workhub_saleschk_pending_v1";
@@ -4750,13 +4750,13 @@ async function salesChkPress(co,k){
   const pd=salesChkPending();pd[[key,co,td,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
   return "record";
 }
-/* v1.50.165 トシさんの指示（12/1 6:46「11月分の受注確認が押せないと困る」、6:48「受注は遅い時間にもFAXやメールで来るので、だいたい次の日以降になる」、
+/* v1.50.165 社長の指示（12/1 6:46「11月分の受注確認が押せないと困る」、6:48「受注は遅い時間にもFAXやメールで来るので、だいたい次の日以降になる」、
    6:49「入力者が欠勤や忘れていれば、何日か後になる場合もある」、6:55「D案進めて」）：今月の毎日の確認は「前日の1日分」ではなく、
    「まだ自分の欄の確認が付いていない受注の日」を一覧で出す。月をまたいでも、何日遅れて入っても出す。押すと、その受注の日の確認の行（前月なら前月のタブ）の自分の欄に印。
    前月が確定したら前月分は出さない（salesPrelim）。更新日の止めはかけない。確定前の月の確認（pchk）とは混ぜない（決まりごと一覧No.62）。
    12/1 6:55「1は出す、2はまとめて確認OK」：①HUBが受注タブに書いた日（数字を直した・自動反映で入った・「直す」）は、その日の確認の印を外して理由を確認タブのF列「再確認」に書き、もう一度出す（dchkClear）
    ②2日分以上あると「まとめて確認」（salesDayChkAll。押す前に件数と合計を確かめる） */
-/* v1.50.166 トシさん 12/1 7:23「この日付はおかしいね」、7:24「11/30からで」：一覧に出すのは開始日以降の受注の日だけ。
+/* v1.50.166 社長 12/1 7:23「この日付はおかしいね」、7:24「11/30からで」：一覧に出すのは開始日以降の受注の日だけ。
    それより前は前の印の意味（その日の行＝前日の受注を見た）で、HUBで毎日の確認を付け始める前の日も含むため。
    開始日は社員一覧の「HUBの設定」の「毎日の確認の開始日」に1か所（なければ 2026-11-30）。社長の端末が読み、見るだけの書き出しにも入れる */
 const DCHK_START_KEY="毎日の確認の開始日",DCHK_START_DEF="2026-11-30",DCHK_ROW="毎日の確認の開始日";
@@ -4788,7 +4788,7 @@ async function salesDayChk(key,co,day,k){
   const pd=salesChkPending();pd[[key,co,day,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
   return "record";
 }
-/* v1.50.165 トシさん 12/1 6:55「まとめて確認OK」：一覧に出ている、その会社・その役割の日をまとめて確認済みにする（だれができるかは1日ずつと同じ） */
+/* v1.50.165 社長 12/1 6:55「まとめて確認OK」：一覧に出ている、その会社・その役割の日をまとめて確認済みにする（だれができるかは1日ずつと同じ） */
 async function salesDayChkAll(co,k){
   const S=ui.sales;if(!S)throw Error("先に読み込んでください");
   const me=k==="boss"?null:salesChkMe();if(k==="boss"?!D().admin:!salesChkCan(me,co,k))throw Error("この確認はできません（"+SMON_LABEL[k]+"・"+co+"）");
@@ -4805,13 +4805,13 @@ async function salesDayChkAll(co,k){
   const pd=salesChkPending();for(const x of items)pd[[x.key,co,x.day,k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
   return {n:items.length,w:"record"};
 }
-/* v1.50.119 トシさんの指示：過去の月も、月に1回の確認（3社報告書で月ごとに入れていた確認日）を HUB から付ける。
+/* v1.50.119 社長の指示：過去の月も、月に1回の確認（3社報告書で月ごとに入れていた確認日）を HUB から付ける。
    終わった月を開くと「この月の確認をした（今日）」が出る。押すと、その月の会社の行の「社長確認日・本部長確認日・GM確認日」に押した日（MM/DD・文字）が入る。
    もう日付が入っていても押せる（確定までは数字が変わるので、見直したらその日に書き換える）。だれができるかは毎日の確認と同じ（社長・本部長＝全社・その会社のGM）。
    シートを開けない端末は、自分の記録シートの「売上の確認」に1行書き（日＝「月」、役割＝hq_m・gm_m）、社長の端末の同期で会社の行に入れる */
 const SMON_COL={boss:"社長確認日",hq:"本部長確認日",gm:"GM確認日"},SMON_LABEL={boss:"社長",hq:"本部長",gm:"GM"};
 const salesMonBtn=(key,co,k,busy)=>'<button class="btn sm" type="button" data-act="salesmon" data-key="'+h(key)+'" data-co="'+h(co)+'" data-k="'+k+'"'+(busy||"")+'>【月1回】'+Number(key.slice(5))+'月分を確認済みにする（'+SMON_LABEL[k]+'）</button>';
-/* v1.50.120 トシさんの指示（A）：どの月を開いても（今月・先の月も）「この月の確認」を出す。押した日がその月の確認日に入る */
+/* v1.50.120 社長の指示（A）：どの月を開いても（今月・先の月も）「この月の確認」を出す。押した日がその月の確認日に入る */
 const salesMonDone=key=>/^\d{4}-\d{2}$/.test(String(key||""));
 const salesMonMd=iso=>{const j=jstDay(iso);return j?j.slice(5,7)+"/"+j.slice(8,10):""};
 async function salesMonPress(key,co,k){
@@ -4827,7 +4827,7 @@ async function salesMonPress(key,co,k){
   const pd=salesChkPending();pd[[key,co,"月",k].join("|")]=Date.now();try{localStorage.setItem(SCHK_KEY,JSON.stringify(pd))}catch(e){}
   return "record";
 }
-/* v1.50.139 トシさんの指示：確定前の月（今なら10月。確定日まで実績売上・粗利・担当者別が毎日変わる）にも「毎日の確認」を付ける。
+/* v1.50.139 社長の指示：確定前の月（今なら10月。確定日まで実績売上・粗利・担当者別が毎日変わる）にも「毎日の確認」を付ける。
    押すのは社長・本部長・GM（毎日の確認と同じ人）。見るものは、その月の会社の数字と担当者別の、今日の時点の数字。確定日を過ぎたら出さない。
    記録は売上報告のシートの「確定前の確認」タブ（月・会社・日付・社長・本部長・GM）。1つのタブに、どの月の分もまとめる（12/1〜15のように確定前の月が2つある時期もあるため）。
    日付は「2026-11-24」の形の文字。行は押した日に足す（社長の端末か、シートを開ける端末）。シートを開けない端末（GMなど）は、自分の記録シートの「売上の確認」に
@@ -4854,10 +4854,10 @@ async function pchkWrite(S,items){
   if(rows.length)await gReq(SHEETS+"/"+encodeURIComponent(S.id)+"/values/"+encodeURIComponent(A1(PCHK_TAB)+"!A:F")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:rows}});
   return cells.length+rows.length;
 }
-/* v1.50.159 トシさんの指示（11/28：「更新しないでボタン押してるだけだね」「更新しないで押しても何の意味もない」。ATの会社の更新日は11/16のまま、確定前の確認は毎日付いていた）：
+/* v1.50.159 社長の指示（11/28：「更新しないでボタン押してるだけだね」「更新しないで押しても何の意味もない」。ATの会社の更新日は11/16のまま、確定前の確認は毎日付いていた）：
    確定前の月の担当者別の行（完了・施工中）ごとに「最後に見直した日」を残す。数字を直したときと、「見直した（変わりなし）」を押したときに残す。
    その会社の担当が全員、3日以内（今日から数えて3日前まで。RV_DAYS）に見直されていないと、確定前の確認（社長・本部長・GM）は押せない。
-   見直しを付けられるのは、その会社のGM・本部長・社長（トシさんの選択）。売上報告の数字は変えない。見直しの日は売上報告の「担当の見直し」タブに足していく（消さない・書き換えない） */
+   見直しを付けられるのは、その会社のGM・本部長・社長（社長の選択）。売上報告の数字は変えない。見直しの日は売上報告の「担当の見直し」タブに足していく（消さない・書き換えない） */
 const RV_TAB="担当の見直し",RV_COLS=["月","会社","担当","状態","見直した日","見直した人","書いた日時"],RV_DAYS=3,RV_STATES=["完了","施工中"],RV_KEY="workhub_sales_review_pending_v1";
 function rvParse(rows){
   if(!Array.isArray(rows)||JSON.stringify((rows[0]||[]).slice(0,7).map(x=>String(x??"").trim()))!==JSON.stringify(RV_COLS))return [];
@@ -4875,12 +4875,12 @@ function rvPeople(S,M,co){const rows=M.staff.filter(x=>x.co===co&&RV_STATES.incl
   return names.map(name=>{const ds=rows.filter(x=>x.name===name).map(x=>rvRowLast(S,M.key,co,name,x.state)),last=ds.includes("")?"":ds.sort()[0]||"",ago=last?rvAgo(last):null;
     return {name,last,ago,stale:!last||ago>RV_DAYS}})}
 const rvStale=(S,M,co)=>rvPeople(S,M,co).filter(x=>x.stale);
-/* v1.50.178 トシさん（12/5「見直しが1人もされてない時は押せない」「その形でお願いします」）：3日以内に見直した担当が1人もいないときだけ、確定前の確認を止める。
+/* v1.50.178 社長（12/5「見直しが1人もされてない時は押せない」「その形でお願いします」）：3日以内に見直した担当が1人もいないときだけ、確定前の確認を止める。
    1人でも見直していれば押せる（数字の動いていない担当は赤の目印だけ）。担当者別の行がない月は止めない（会社の更新日の止めは別にかかる） */
 const rvNone=(S,M,co)=>{const a=rvPeople(S,M,co);return a.length>0&&a.every(x=>x.stale)};
 const rvText=x=>x.last?md(x.last)+"（"+(x.ago===0?"今日":x.ago+"日前")+"）":"なし";
 const rvStaleText=a=>a.map(x=>x.name+"："+(x.last?md(x.last)+"から"+x.ago+"日":"見直しなし")).join("・");
-/* v1.50.163 トシさんの気づき（11/30「売上報告を更新しないとボタンを押せないようになっているはずだけど、更新せずに確認ボタンが押せる」）：
+/* v1.50.163 社長の気づき（11/30「売上報告を更新しないとボタンを押せないようになっているはずだけど、更新せずに確認ボタンが押せる」）：
    確定前の月（今なら10月）の会社の行の「更新日」（HUBで数字を直して保存した日）が3日より前、または空なら、その月の確認のボタン（確定前の毎日・月1回）は押せない（v1.50.164 で今月の分は外した）。
    「見直した（変わりなし）」だけでは外れない。確定した月の月1回の確認は止めない。v1.50.178 から担当の見直しは「1人も見直していないとき」だけ止める（rvNone） */
 const UPD_DAYS=3;
@@ -4920,7 +4920,7 @@ async function salesReview(key,co,name){
 async function salesPchkPress(key,co,k){
   const S=ui.sales,t=todayS();if(!S)throw Error("先に読み込んでください");if(!pchkMonth(key,t))throw Error(Number(key.slice(5))+"月は確定前ではありません");
   const me=k==="boss"?null:salesChkMe();if(k==="boss"?!D().admin:!salesChkCan(me,co,k))throw Error("この確認はできません（"+SMON_LABEL[k]+"・"+co+"）");
-  /* v1.50.178 トシさんの指示（12/5「担当によっては3日以上完工がなく売上がたたないことはままあります。大型案件の多い専務などは特に。1人でも売上げがたてばGMはチェックすべき」
+  /* v1.50.178 社長の指示（12/5「担当によっては3日以上完工がなく売上がたたないことはままあります。大型案件の多い専務などは特に。1人でも売上げがたてばGMはチェックすべき」
      「ここは私がうまく伝えてこれなかったところなので直すべき」「意図とちがっています」）：担当の見直しの日では止めない（見直しの日は目印として出すだけ）。
      数字を直さずに押すだけ、を防ぐ止めは、会社の更新日（salesUpdGate）と、3日以内に見直した担当が1人もいないとき（rvNone）の2つ */
   {const M=S.months.find(m=>m.key===key);if(M&&rvNone(S,M,co))throw Error(co+"：3日以内に見直した担当がいないので、確認は押せません（"+rvStaleText(rvStale(S,M,co))+"）。数字が動いた担当を見直してから押してください");}
@@ -5028,9 +5028,9 @@ function salesNamePanel(){
     (plan?(plan.cells.length?'<div class="note" style="margin:0"><b>書き換える名前（'+plan.cells.length+'マス）</b><ul style="margin:4px 0 0;padding-left:18px">'+plan.moves.map(m=>'<li>'+Number(m.key.slice(5))+'月 '+h(m.co)+'：'+h(m.from)+' → '+h(m.to)+'</li>').join("")+'</ul>'+(plan.rv.length?'見直しの日を引き継ぐ行：'+plan.rv.length+'行':'')+'</div><div class="row"><button class="btn sm pri" type="button" data-act="salesnmgo"'+(ui.salesBusy?' disabled':'')+'>この内容でシートに書く</button></div>':'<p class="note" style="margin:0">そろえる名前はありません（もうそろっているか、「そのまま」です）</p>'):'')+btnSt("salesnmgo")+
     '</div></details>';
 }
-/* v1.50.112 トシさんの指示：めったに変えないので「数字を入れる」の中のいちばん下に置く（前は売上報告の欄の上のほう） */
+/* v1.50.112 社長の指示：めったに変えないので「数字を入れる」の中のいちばん下に置く（前は売上報告の欄の上のほう） */
 /* v1.50.68 社長：売上の確定（月末から何日）を変える。社員一覧の「HUBの設定」に残し、入力できる人の記録シートにも書く */
-/* v1.50.173 トシさんの声（12/3「時間がかかる時に更新中なのか終わったのかわからない」。知らせが画面の上にしか出ず、下にいると見えない）：
+/* v1.50.173 社長の声（12/3「時間がかかる時に更新中なのか終わったのかわからない」。知らせが画面の上にしか出ず、下にいると見えない）：
    押したボタンのすぐ下に「保存中…」→「✓ 済み」／「× 理由」を出す。保存中はそのボタンを押せない。前の知らせ（画面の上）もそのまま残す */
 const btnStSet=(id,st,text)=>{ui.btnSt={id,st,text:String(text||"")}};
 const btnBusy=id=>!!(ui.btnSt&&ui.btnSt.id===id&&ui.btnSt.st==="busy");
@@ -5059,7 +5059,7 @@ function salesSec(){
   const head=(!admin&&ui.ordWriteMsg?'<p class="note" role="status" style="margin:0;color:var(--amber)">'+h(ui.ordWriteMsg)+'（社長に、会社の数字の共有を「編集者」にしてもらってください）</p>':'')+'<div class="row" style="gap:6px"><span class="chip">'+(viewer?'見るだけ':!admin?'入力できる人':demo||!d.salesId?'試作・社長だけ':(d.salesEditors||[]).length?'社長と入力できる人':'社長だけ')+'</span></div>'+(!admin&&ui.salesErr?'<p class="banner" role="status" style="margin:0">'+h(ui.salesErr)+'</p>':'');
   const wrap=b=>'<section class="sec" id="stats-sales" style="display:flex;flex-direction:column;gap:10px">'+head+(admin?ordInPanel():'')+b+msg+'</section>';
   if(!src)return wrap('<p class="note" style="margin:0">Googleスプレッドシートの売上報告を読んで、今の3社報告と同じ項目を出します。今は試作で、社長の端末にだけ出ます（社員には見えません）。</p><div class="row"><button class="btn pri" type="button" data-act="salesdemo"'+busy+'>試作用のシートを作る（架空のデータ）</button></div>');
-  /* v1.50.99 「シートを開く」は社長の端末だけ（トシさんの指示：シートに直接入力されると見出し・行・式が崩れ、全員の売上報告が正しく出なくなる。社員はHUBの「数字を入れる」から入れる） */
+  /* v1.50.99 「シートを開く」は社長の端末だけ（社長の指示：シートに直接入力されると見出し・行・式が崩れ、全員の売上報告が正しく出なくなる。社員はHUBの「数字を入れる」から入れる） */
   const link=admin?'<a class="btn sm" href="https://docs.google.com/spreadsheets/d/'+h(src)+'/edit" target="_blank" rel="noopener" style="text-decoration:none">シートを開く</a>':'';
   const ctl=viewer?'<div class="row"><button class="btn sm" type="button" data-act="salesviewload"'+busy+'>'+(ui.salesBusy?'読んでいます…':'読み直す')+'</button></div>':'<div class="row"><button class="btn sm" type="button" data-act="salesload"'+busy+'>'+(ui.salesBusy?'読んでいます…':S?'読み直す':'読み込む')+'</button>'+link+(demo?'<button class="btn sm" type="button" data-act="salesdemo"'+busy+'>試作用のシートを作り直す（架空）</button>':'')+'</div>';
   if(viewer&&(!S||S.id!==src))return wrap('<p class="note" style="margin:0">社長の端末が同期すると、売上報告がここに出ます（見るだけ）。</p>'+ctl);
@@ -5080,7 +5080,7 @@ function salesSec(){
     prof=(p,a)=>p==null?"—":yn(p)+'<span class="sales-pct">粗利率 '+pt(pc(p,a))+'</span>',
     /* 粗利が1つも入っていない（施工中など）ときは0円ではなく「—」 */
     sumP=a=>a.some(x=>x.prof!=null)?sumBy(a,"prof"):null,
-    /* v1.50.158 トシさんの指示（11/27）：施工中の行の数字（件数・金額）を青にする（.sales-wip） */
+    /* v1.50.158 社長の指示（11/27）：施工中の行の数字（件数・金額）を青にする（.sales-wip） */
     /* v1.50.49 名前は1人1回。同じ人の続きの行（施工中など）は状態だけ */
     row=(x,i,a)=>{const first=!i||a[i-1].name!==x.name;return '<tr class="'+[x.state==="完了"?'sales-done':'',x.state==="施工中"?'sales-wip':'',first?'sales-who':''].filter(Boolean).join(' ')+'"><td>'+(first?'<span class="sales-nm">'+h(x.name)+'</span>'+(()=>{const r=rvp&&rvp.find(q=>q.name===x.name);return r?'<span class="sales-rv'+(r.stale?' stale':'')+'">最終見直し '+h(rvText(r)).replace("（","<wbr>（")+'</span>':''})():'')+'<span class="sales-state">'+h(x.state)+'</span></td><td class="num">'+cnt(x.n)+'</td>'+(hasBase?'<td class="num">'+yn(x.base)+'</td>':'')+'<td class="num">'+yn(x.amt)+'</td><td class="num">'+prof(x.prof,x.amt)+'</td></tr>'};
     const part=(label,a)=>'<tr class="sales-sum'+(label==="完了物件"?' sales-done':label==="施工中"?' sales-wip':'')+'"><td><b>'+label+'</b></td><td class="num"><b>'+cnt(sumBy(a,"n"))+'</b></td>'+(hasBase?'<td></td>':'')+'<td class="num"><b>'+yn(sumBy(a,"amt"))+'</b></td><td class="num"><b>'+prof(sumP(a),sumBy(a,"amt"))+'</b></td></tr>';
@@ -5108,7 +5108,7 @@ function salesSec(){
     /* v1.50.165 まだ確認していない受注の日（今月のカードだけ。前月で確定前の分も） */
     const dl=curM?dchkList(S,c.co,chkMe,pend):[],dLab=x=>Number(x.key.slice(5))+'/'+x.day,dBtn=x=>'<button class="btn sm pri" type="button" data-act="salesdchk" data-key="'+h(x.key)+'" data-co="'+h(c.co)+'" data-dday="'+x.day+'" data-k="'+x.k+'"'+busy+'>'+dLab(x)+'の受注を確認済みにする（'+SMON_LABEL[x.k]+'）</button>';
     const dBox=curM&&(admin||salesChkAny(chkMe))?'<div class="sales-dchk"><div class="sales-lab">まだ確認していない受注</div>'+(dl.length?[...new Set(dl.map(x=>x.k))].map(k=>{const a=dl.filter(x=>x.k===k);return a.length>1?'<div class="row in-box"><button class="btn sm" type="button" data-act="salesdchkall" data-co="'+h(c.co)+'" data-k="'+k+'" data-n="'+a.length+'" data-amt="'+a.reduce((t,x)=>t+(x.amt||0),0)+'"'+busy+'>表示中の'+a.length+'日分をまとめて確認済みにする（'+SMON_LABEL[k]+'）</button></div>':''}).join("")+'<ul class="sales-dchk-list">'+dl.map(x=>'<li><span class="num"><b>'+dLab(x)+'</b>　'+h(c.co)+'　'+(x.n==null?'—':x.n+'件')+'・'+y(x.amt)+(x.re?'<span class="sales-dchk-re">'+h(x.re)+'</span>':'')+'</span>'+dBtn(x)+'</li>').join("")+'</ul>':'<p class="note" style="margin:0">ありません（入っている受注は全部確認済みです）</p>')+'</div>':'';
-    /* v1.50.177 トシさんの指示（12/4「今日入力できるのは昨日までなのでそのほうがいいね」「わたしはそれで勘違いした」）：
+    /* v1.50.177 社長の指示（12/4「今日入力できるのは昨日までなのでそのほうがいいね」「わたしはそれで勘違いした」）：
        チップは「今日の行」ではなく「受注が入っている最後の日まで」で出す（受注は次の日以降に入るので、今日の行はいつも未だった）。
        その日までの受注の日（毎日の確認の開始日より前は除く）に、その人の印が全部付いていれば「✓ 済」、なければ「未（○日分）」。確認の仕組み・ボタン・書き方は変えない */
     const ordDays=curM?[...new Set(M.days.filter(x=>x.co===c.co&&(x.n!=null||x.amt!=null)&&Number.isInteger(x.day)&&x.day<=tdN).map(x=>x.day))]:[],lastOrd=ordDays.length?Math.max(...ordDays):0;
@@ -5138,7 +5138,7 @@ function salesSec(){
     const rvBox=pOn&&rvP.length?'<details class="sales-open sub sales-rv-box"'+(rvSt.length||(ui.salesRvOpen||{})[c.co]?' open':'')+' data-rv-co="'+h(c.co)+'"><summary>担当の見直し<span class="sales-open-sub">'+(rvSt.length?'見直していない '+rvSt.length+'人':'全員 3日以内')+'</span></summary>'+
       '<p class="note" style="margin:0">担当ごとの最後に見直した日です。数字を直したとき、または「見直した（変わりなし）」を押したときに残ります。'+RV_DAYS+'日より前の人は赤で出ます（目印です）。1人でも'+RV_DAYS+'日以内に見直していれば確認は押せます。1人も見直していないときは押せません。</p>'+
       '<ul class="sales-rv-list">'+rvP.map(x=>'<li class="'+(x.stale?'stale':'')+'"><span><b>'+h(x.name)+'</b>　最終見直し '+h(rvText(x))+'</span>'+(rvMe&&x.ago!==0?'<button class="btn sm" type="button" data-act="salesrv" data-key="'+h(M.key)+'" data-co="'+h(c.co)+'" data-name="'+h(x.name)+'"'+busy+'>見直した（変わりなし）</button>':'')+'</li>').join("")+'</ul></details>':'';
-    /* v1.50.160 トシさんの気づき（11/28「進藤はボタンの意味伝わってない」）：毎日の確認（確定前）と月に1回の確認の違いを見出しと説明で分ける。
+    /* v1.50.160 社長の気づき（11/28「（GMは）ボタンの意味伝わってない」）：毎日の確認（確定前）と月に1回の確認の違いを見出しと説明で分ける。
        毎日の確認を、役割ごとに何日押していないかを出す */
     const mN=Number(M.key.slice(5)),pGap=k=>{const last=pAll.filter(x=>x[k]).map(x=>x.date).sort().at(-1)||"";if(!last)return {t:'まだ押していない',red:true};const a=rvAgo(last);return a===0?{t:'今日押した',red:false}:{t:a+'日押していない（最後 '+md(last)+'）',red:a>=2}};
     const pBox=pOn?'<div class="sales-chk sales-pchk"><div class="sales-lab">'+mN+'月分・毎日の確認（確定前・今日 '+tdN+'日）</div>'+
@@ -5156,10 +5156,10 @@ function salesSec(){
       '<div class="row" style="gap:6px">'+['boss','hq','gm'].map(k=>{const v=String(c[SMON_COL[k]]??"").trim();return '<span class="sales-chip '+(v?'on':'off')+'">'+(k==="gm"?h(c["GMの名前"]||"GM"):SMON_LABEL[k])+' '+(v?'✓ '+h(v):'未')+'</span>'}).join("")+'</div>'+
       monWho.filter(k=>pend[[M.key,c.co,"月",k].join("|")]).map(k=>'<p class="note" style="margin:0">'+SMON_LABEL[k]+'の確認：押しました（社長の端末の同期で、シートに入ります）</p>').join("")+
       (monWho.length?'<p class="note sales-chk-hint" style="margin:0">この月の会社の数字と、担当ごとの数字を見てから押してください。押した日が確認日に入ります（もう入っていても、見直したら押し直せます）。</p>':'')+
-      /* v1.50.128 トシさんの指示：欄の中にもボタンを出す（会社名の行のボタンだけだと、ここを見ていて見逃す） */
+      /* v1.50.128 社長の指示：欄の中にもボタンを出す（会社名の行のボタンだけだと、ここを見ていて見逃す） */
       (()=>{const b=monWho.filter(k=>!pend[[M.key,c.co,"月",k].join("|")]).map(k=>updX(salesMonBtn(M.key,c.co,k,busy))).join("");return b?(updB?updWhy:'')+'<div class="row in-box" style="gap:6px">'+b+'</div>':''})()+'</div>':'';
-    /* v1.50.120 トシさんの指示（C）：確認のボタンは、たたんだ欄の外（会社名の行のすぐ下）に出す。押しても欄は開け閉めしない
-       v1.50.128 トシさんの指示：「社長の確認をした」では分かりにくい → 「10月分を確認済みにする（社長）」「今日の分を確認済みにする（社長）」 */
+    /* v1.50.120 社長の指示（C）：確認のボタンは、たたんだ欄の外（会社名の行のすぐ下）に出す。押しても欄は開け閉めしない
+       v1.50.128 社長の指示：「社長の確認をした」では分かりにくい → 「10月分を確認済みにする（社長）」「今日の分を確認済みにする（社長）」 */
     const qb=[];
     dl.slice(0,3).forEach(x=>qb.push(dBtn(x)));if(dl.length>3)qb.push('<span class="note sales-dchk-more">ほか '+(dl.length-3)+' 件は「毎日の確認」の欄の中</span>');
     pTodo.forEach(k=>qb.push(pBtnX(k)));
@@ -5179,8 +5179,8 @@ function salesSec(){
     '<div class="sales-profbox"><div class="sales-lab">粗利（実績）</div><div class="num sales-big">'+y(c["実績粗利"])+'</div><div class="sales-rate num">粗利率 <b>'+pt(pc(c["実績粗利"],c["実績売上"]))+'</b><span class="note">（目標粗利率 '+pt(pc(c["目標粗利"],c["目標売上"]))+'）</span></div><div class="note num">目標 '+y(c["目標粗利"])+'・達成 '+pt(rp)+'</div>'+bar(rp,'var(--green)')+'</div></div>'+
     '<div class="sales-grid sales-kv">'+kv("前月の金額",y(c["前月売上"]))+kv("前月の粗利",c["前月粗利"]==null?"—":y(c["前月粗利"])+'（'+pt(pc(c["前月粗利"],c["前月売上"]))+'）')+kv("最終粗利予想",y(c["最終粗利予想"]))+'</div>'+/* v1.50.47 人件費・Notes未入力は画面に出さない（シートの列は読むだけ残す） */
     /* v1.50.51 並び：確認日・毎日の確認 → （v1.50.100 から）毎日の受注。開け閉めする見出しは色の帯（.sales-open） */
-    (!curM?'':'<div class="note"><span class="sales-lab">確認日</span>　社長 '+h(lastChk("boss")||c["社長確認日"]||"—")+'・本部長 '+h(lastChk("hq")||c["本部長確認日"]||"—")+'・'+h(c["GMの名前"]||"GM")+' '+h(lastChk("gm")||c["GM確認日"]||"—")+'</div>')+/* v1.50.135 トシさんの指示：毎日の確認を上、この月の確認を下に（前は逆） */chkBox+pBox+monBox+
-    /* v1.50.105 トシさんの指示：「担当者別」は「毎日の受注」のすぐ上（v1.50.100 では先頭だった） */
+    (!curM?'':'<div class="note"><span class="sales-lab">確認日</span>　社長 '+h(lastChk("boss")||c["社長確認日"]||"—")+'・本部長 '+h(lastChk("hq")||c["本部長確認日"]||"—")+'・'+h(c["GMの名前"]||"GM")+' '+h(lastChk("gm")||c["GM確認日"]||"—")+'</div>')+/* v1.50.135 社長の指示：毎日の確認を上、この月の確認を下に（前は逆） */chkBox+pBox+monBox+
+    /* v1.50.105 社長の指示：「担当者別」は「毎日の受注」のすぐ上（v1.50.100 では先頭だった） */
     (st.length?'<details class="sales-open sales-staff"><summary>担当者別<span class="sales-open-sub">'+new Set(st.map(x=>x.name)).size+'人</span></summary>'+stTable(st,pchkMonth(M.key)?rvPeople(S,M,c.co):null)+'</details>':'')+
     '<details class="sales-open sales-day" id="sales-day-'+h(c.co)+'" data-sales-day-co="'+h(c.co)+'"'+(ds.length?'':' hidden')+((ui.salesDayOpen||{})[c.co]?' open':'')+'><summary>毎日の受注<span class="sales-open-sub">受注Total '+cnt(dn)+'・'+y(da)+'・1件単価 '+(dn?y(da/dn):"—")+'</span></summary>'+dayChart(c.co,ds)+'</details>'+'</div></details>'};
   /* v1.50.45 会社の順は CP・AT・CPY（シートの行の順によらない） */
@@ -5201,7 +5201,7 @@ function salesSec(){
     '<div class="sales-in-wrap">'+eform+'</div><div class="row"><button class="btn pri" type="button" data-act="salessave"'+busy+'>シートに保存</button></div>'+btnSt("salessave")+
     '<p class="note" style="margin:0">変えたマスだけを書きます。会社の「更新日」は今日になります。シートで誰かが先に変えていたら、書かずに止めます。</p>'+(admin?'<div class="sales-fix-in">'+salesFixPanel()+'</div>':'')+'</div></details>';
   const pre=salesPrelim(M.key)?'<p class="sales-prebar" role="status"><b>速報</b>　'+Number(M.key.slice(5))+'月の売上は '+md(salesFixDate(M.key))+' に確定します（月末から'+salesFixDays()+'日）。それまで実績売上・粗利・担当者別は増えていきます（直しでまれに減ります）。受注は変わりません</p>':'<p class="note" style="margin:0">'+Number(M.key.slice(5))+'月の売上は確定しています（'+md(salesFixDate(M.key))+'）</p>';
-  /* v1.50.105 トシさんの指示：「入力できる人」はふだん触らないので、会社のカードの下（いちばん下）へ */
+  /* v1.50.105 社長の指示：「入力できる人」はふだん触らないので、会社のカードの下（いちばん下）へ */
   return wrap(tabs+pre+fresh+bad+(viewer?'':editor)+total+cos.map(card).join("")+(admin?salesEdPanel()+salesNamePanel():'')+(viewer?'<p class="note" style="margin:0">社長の端末が同期したとき（'+h(new Date(S.at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"}))+'）の売上報告です。見るだけです。数字を直すときは社長か入力できる人に伝えてください。</p>':'<p class="note" style="margin:0">「'+h(M.key)+'」の月のタブを読んでいます（'+h(new Date(S.at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"}))+'）。共有はしていません。</p>')+ctl);
 }
 /* 古い見る人用一覧に「移転先」を書く。見る人の端末は、次の同期でそれを見て新しい一覧に移る */
@@ -5421,8 +5421,8 @@ async function caseCodeWrite(s){
  if(codeNorm((back[1]||[])[0])!==s.caseCode)throw Error(s.name+"：受付番号の記号を保存確認できません。");
  return true;
 }
-/* v1.50.64 入力できる人が数字を入れられる会社（トシさんの決定：本部長＝3社、GMは自分の会社だけ）。社長はいつも3社 */
-/* v1.50.79 業務管理・経理は「担当の会社」を入れられる会社にする（社員一覧の「会社」は変えない。トシさんの指示：影響の小さいほう。伊藤さんは CP・CPY） */
+/* v1.50.64 入力できる人が数字を入れられる会社（社長の決定：本部長＝3社、GMは自分の会社だけ）。社長はいつも3社 */
+/* v1.50.79 業務管理・経理は「担当の会社」を入れられる会社にする（社員一覧の「会社」は変えない。社長の指示：影響の小さいほう。営業事務の人は CP・CPY など） */
 const salesEdCos=s=>s.role==="全社"?SALES_ORDER.slice():s.role==="GM"&&COMPANIES.includes(s.gmCo)?[s.gmCo]:CHARGE_ROLES.includes(s.role)&&chargeList(s).length?SALES_ORDER.filter(c=>chargeList(s).includes(c)):coList(s);
 /* v1.50.67 社長の端末：会社の数字のファイル（会社ごと）を覚えていなければ、データのフォルダから名前で探して覚える（作りはしない） */
 async function numbersEnsure(){
@@ -5430,7 +5430,7 @@ async function numbersEnsure(){
   for(const co of COMPANIES){if(d.numbers[co])continue;try{const f=await driveFind("name="+dq("CPG HUB_会社の数字_"+co)+" and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents");if(f.length){d.numbers[co]=f[0].id;ch=true}}catch(err){if(err.message==="signin")throw err}}
   if(ch)save();return d.numbers;
 }
-/* v1.50.67 3社を入れられる人（専務）が会社の数字を「見るだけ」なら「編集者」にする（今月の受注を書き出すため。トシさんの指示）。
+/* v1.50.67 3社を入れられる人（専務）が会社の数字を「見るだけ」なら「編集者」にする（今月の受注を書き出すため。社長の指示）。
    社長の端末の同期のたびに確かめる。HUBが作ったファイルだけ。上げるだけで、下げたり外したりはしない */
 async function ordWriterFix(){
   const d=D();if(!d.admin)return 0;const ws0=(d.staff||[]).filter(ordWriter);if(!ws0.length)return 0;
@@ -5458,7 +5458,7 @@ async function salesEdSave(ids){
 /* v1.50.72 担当の候補（社長の端末が書く。社員の端末は同期で読む） */
 const NAMES_TAB="担当の候補", NAMES_COLS=["氏名","会社","シートID","役割","照合キー"];
 /* v1.50.127 照合キー：Gmailそのものは記録シートに書かず、照合用の記号（Gmailを小文字にして記号に変えたもの）だけを書く。
-   社員の端末で、Googleカレンダーから直接「CPG HUB」に入れた予定（担当の行がない）を、作った人の予定として出すため（トシさん「カレンダーからも入れられる方がいい」）。
+   社員の端末で、Googleカレンダーから直接「CPG HUB」に入れた予定（担当の行がない）を、作った人の予定として出すため（社長「カレンダーからも入れられる方がいい」）。
    暗号ほど強いものではない（アドレスを画面やシートにそのまま出さないためのもの） */
 const mailKey=m=>{const t="cpghub:"+String(m||"").trim().toLowerCase();let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return "k"+(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};/* v1.50.127 役割を足した（社員の予定の画面で、同じ会社の人と本部長＝役割「全社」を見分けるため）。前の3列の形も読む */
@@ -5481,12 +5481,12 @@ async function namesAfterSync(){
  if(ui.clientTabMissing&&d.listId){try{const tabs=await sheetTabNames(d.listId);if(!tabs.includes(CLIENT_TAB)){await addTab(d.listId,CLIENT_TAB);await sheetWrite(d.listId,CLIENT_TAB,clientRows(clientList()),[])}ui.clientTabMissing=false}catch(err){if(err.message==="signin")throw err}}
  /* 候補が今までのまま（3社共通）で、前に書いたこともなければ、社員の記録シートには書かない（社員の端末も今までの候補を出すため） */
  const cls=clientIsDefault(clientList())&&!d.clientWritten?null:clientRows(clientList());
- /* v1.50.144 トシさんの指示：見る人（全社・GM・経理・業務管理）の記録シートの「HUBの設定」にだけ、見る人用一覧のIDを書く（本人の端末が同期で自動でつなぐ）。役割が外れた人の分は消える */
+ /* v1.50.144 社長の指示：見る人（全社・GM・経理・業務管理）の記録シートの「HUBの設定」にだけ、見る人用一覧のIDを書く（本人の端末が同期で自動でつなぐ）。役割が外れた人の分は消える */
  const viewIds=d.viewListId?(d.staff||[]).filter(s=>!s.removed&&s.sheetId&&isViewer(s)).map(s=>s.sheetId).sort():[];
  const rows=namesRows(d.staff),offs=officeRows(),sets=staffSetRows(),key0=JSON.stringify(offs.length>1||sets.length>1||cls?[rows,offs,...(sets.length>1?[sets]:[]),...(cls?[cls]:[])]:rows),key=d.viewListId||d.viewOfferWritten?JSON.stringify([key0,d.viewListId||"",viewIds]):key0;if(d.namesWritten===key)return;
  const setsFor=s=>d.viewListId&&viewIds.includes(s.sheetId)?[...sets,[HUBSET_VIEW,d.viewListId]]:sets;
  const list=(d.staff||[]).filter(s=>!s.removed&&s.sheetId&&s.sheetId!==d.sheetId);let bad=0;
- /* v1.50.140 トシさんの指示（社長の同期で「担当の候補・会社の住所」が 907.9秒）：前は1人につき「タブの一覧を読む→そのタブを読む」を4回（17人で約136回読む）。
+ /* v1.50.140 社長の指示（社長の同期で「担当の候補・会社の住所」が 907.9秒）：前は1人につき「タブの一覧を読む→そのタブを読む」を4回（17人で約136回読む）。
     1人につき、タブの一覧を1回・書くタブをまとめて1回だけ読み、違うタブだけ書く。配れた人は覚えておき、だれかが失敗しても次の同期では失敗した人だけやり直す */
  const tabsFor=s=>[[NAMES_TAB,rows],...(offs.length>1?[[OFFICE_TAB,offs]]:[]),...(sets.length>1||d.placesKeyWritten||d.viewListId||d.viewOfferWritten?[[STAFFSET_TAB,setsFor(s)]]:[]),...(cls?[[CLIENT_TAB,cls]]:[])];
  const done=new Set(d.namesDone&&d.namesDone.key===key?d.namesDone.ids||[]:[]),st={n:list.length,skip:0,wrote:0,same:0,bad:0,retry:0};
@@ -5535,9 +5535,9 @@ const CALSHARE_TAB="予定の共有先", CALSHARE_COLS=["氏名","Gmail","役割
 const CALREC_TAB="予定の共有の記録", CALREC_COLS=["Gmail","氏名","役割","結果","日時"];
 const ACL_ENOUGH=["reader","writer","owner"];
 const mailOK=x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(x||"").trim());
-/* v1.50.105 統括GM（トシさんの指示）：予定を共有する相手は「社長・専務（全社）・同じ会社のGM」。経理・業務管理には共有しない。
+/* v1.50.105 統括GM（社長の指示）：予定を共有する相手は「社長・専務（全社）・同じ会社のGM」。経理・業務管理には共有しない。
    同じ会社のGM（統括でない人）は統括GMの記録は見られないが、予定は共有する（記録を見られる範囲 canSee は変えない） */
-/* v1.50.143 トシさんの指示（11/24）：統括GMの予定も、担当の会社にその会社が入っている業務管理の人（営業事務の伊藤さん・津村さん）に見せる。経理は今までどおり入れない */
+/* v1.50.143 社長の指示（11/24）：統括GMの予定も、担当の会社にその会社が入っている業務管理の人（営業事務の人）に見せる。経理は今までどおり入れない */
 const calShareSees=(v,s)=>gmLeadOn(s)?!v.removed&&v.sheetId!==s.sheetId&&(v.role==="全社"||v.role==="GM"&&v.gmCo===s.gmCo||v.role==="業務管理"&&chargeTarget(v,s)):canSee(v,s);
 function calShareTargets(s,staff){
  if(!s||s.removed)return [];
@@ -5710,7 +5710,7 @@ async function adminLightSave(sheetId,v,log){return adminShareOperation(async()=
 function codesForm(){
   const list=D().staff.filter(s=>!s.removed);
   return '<div class="panel" id="codes-form" style="display:flex;flex-direction:column;gap:8px"><h4 style="margin:0">受付番号の記号をまとめて入れる</h4>'+
-    '<p class="note" style="margin:0">アルファベット3文字（例：大平→OHI、小泉→KOI）。空の欄は今の記号のままです。保存しても共有は変えません（社員一覧と、各人の記録シートの「受付番号の記号」だけを書きます）。</p>'+
+    '<p class="note" style="margin:0">アルファベット3文字（例：山田→YMD、川口→KWG）。空の欄は今の記号のままです。保存しても共有は変えません（社員一覧と、各人の記録シートの「受付番号の記号」だけを書きます）。</p>'+
     list.map(s=>'<label class="f" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="min-width:7em;overflow-wrap:anywhere">'+h(personLabel(s)||s.name)+'</span><input type="text" data-code-sheet="'+h(s.sheetId)+'" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:6em" value="'+h(ui.dCodesDraft&&s.sheetId in ui.dCodesDraft?ui.dCodesDraft[s.sheetId]:codeLegacy(s.caseCode)?"":s.caseCode||"")+'" placeholder="'+(codeLegacy(s.caseCode)?'今は '+h(s.caseCode):'3文字')+'"></label>').join("")+
     '<div class="row"><button class="btn pri" type="button" data-act="dcodesave"'+(ui.dbusy?' disabled':'')+'>まとめて保存する</button><button class="btn" type="button" data-act="dcodesno">やめる</button></div></div>';
 }
@@ -5824,7 +5824,7 @@ async function myEmail(){const r=await gReq(DRIVE.replace("/files","/about")+"?f
 const GACCT_KEY="workhub_gaccount_v1";
 const gAcctKeep=m=>{try{if(/^[^\s@]+@[^\s@]+$/.test(m))localStorage.setItem(GACCT_KEY,m)}catch(e){}};
 const gAcctHint=()=>{let m="";try{m=localStorage.getItem(GACCT_KEY)||""}catch(e){}return m||(D().admin?ADMIN_ACCOUNT:String(D().viewEmail||""))};
-/* v1.50.144 トシさんの指示（伊藤さんの件。社長からリンクが届かないと、見る人になってもつながらない）：
+/* v1.50.144 社長の指示（社員の件。社長からリンクが届かないと、見る人になってもつながらない）：
    社長の同期で記録シートの「HUBの設定」に見る人用一覧のIDが届いていれば、同期のときに自動でつなぐ（「つなぐ」と同じ確かめ：本人のGmailが一覧で見る人の役割か）。
    本人が「つなぐのをやめる」を押した一覧には自動でつながない。見る人でなければ何もしない（次の同期でもう一度確かめる） */
 const viewAutoOn=()=>{const d=D();return !d.admin&&!!d.sheetId&&!d.viewListId&&!!d.viewOffer&&d.viewOptOut!==d.viewOffer&&!obBefore("view")};
@@ -5869,7 +5869,7 @@ function corpTabsAll(){if(corpTabsMem)return corpTabsMem;try{const v=JSON.parse(
 const corpTabsGet=id=>{const t=corpTabsAll()[id];return Array.isArray(t)&&t.every(x=>typeof x==="string")?t:null};
 function corpTabsSet(id,tabs,keepAt){const all=corpTabsAll();if(tabs)all[id]=tabs.map(String);else delete all[id];try{localStorage.setItem(TABS_KEY,JSON.stringify(all))}catch(e){}
   if(!keepAt){const a=corpTabsAtAll();if(tabs)a[id]=Date.now();else delete a[id];try{localStorage.setItem(TABS_AT_KEY,JSON.stringify(a))}catch(e){}}}
-/* v1.50.158 トシさんの指示（11/27 夕方の同期 115.8秒・Googleへの問い合わせ103回）：あとから増えるタブがそろっていない人（「指示の報告」がまだない人がほとんど）は、
+/* v1.50.158 社長の指示（11/27 夕方の同期 115.8秒・Googleへの問い合わせ103回）：あとから増えるタブがそろっていない人（「指示の報告」がまだない人がほとんど）は、
    読み直すたびにタブの一覧を問い合わせていた。一覧を問い合わせた時刻を残し、6時間（CORP_TABS_MS）は問い合わせない。
    その間にタブが増えても読み漏らさないよう、社員の端末は同期のたびに「情報」の「タブ」の行に自分のシートのタブの一覧を書き、こちらは「情報」と一緒に読んで、増えていればそのタブだけ読み足す。
    社長の端末が「指示」タブを作ったときは、この端末の一覧に足す */
@@ -5883,7 +5883,7 @@ function corpTabsAdd(id,tab){const t=corpTabsGet(id);if(t&&!t.includes(tab))corp
    前に読んだときと記録シート・指示箱の更新日時が同じで、読み方（見る人・役割・担当・指示箱）も同じなら、前の内容をそのまま使う。
    更新日時が取れないファイル（一覧に出ない・失敗した）は今までどおり読む。前に実際に読んでから12時間たった人も読む */
 const CORP_REUSE_MS=12*3600e3;
-/* v1.50.149 トシさんの指示（11/26 朝、専務の同期 294.9秒：前に読んでから12時間を過ぎていて18人全員を読み直し、Googleの回数の上限で262.2秒待った）：
+/* v1.50.149 社長の指示（11/26 朝、専務の同期 294.9秒：前に読んでから12時間を過ぎていて18人全員を読み直し、Googleの回数の上限で262.2秒待った）：
    見る人の端末で「情報」タブを見て確かめるとき（下の v1.50.115/137）、ほかの人が書くタブ「指示」（社長の端末が書く）も同じ問い合わせで一緒に読んで比べる。
    見る人が読むタブのうち、本人の端末以外が書くのは「指示」と指示箱だけ（ほかは本人の同期で書かれ、そのたびに「情報」も変わる）なので、
    両方が同じなら、前に読んでから7日までは前の内容を使う。「指示」を控えていない古い控えは、今までどおり12時間まで */
@@ -5948,11 +5948,11 @@ async function corpLoad(){
     if(old&&mt&&old.mt===mt&&(!boxOn||bmt&&old.bmt===bmt)&&old.rk===key&&Date.now()-(old.readAt||0)<(viewer?CORP_PROBE_MS:CORP_REUSE_MS)
       &&!(viewer&&(s.sheetId===me.sheetId||wrote(s.sheetId,old.readAt)||boxOn&&wrote(s.boxId,old.readAt)))){
       x=Object.assign({},old,{s:Object.assign(s,{lastSync:old.s.lastSync||""}),reused:true,ms:Date.now()-started,tries:0});return x}
-    /* v1.50.115 トシさんの指示（専務の端末の同期で「社員の記録（裏で）」29.5秒）：見る人の端末で、社長の端末が書いた更新日時が古い（30分より前）・ないとき、
+    /* v1.50.115 社長の指示（専務の端末の同期で「社員の記録（裏で）」29.5秒）：見る人の端末で、社長の端末が書いた更新日時が古い（30分より前）・ないとき、
        前は全員の記録シートを全部読み直していた。そこで、まず「情報」タブ（その人の同期で毎回書く。最終同期・前回の同期の時間）と指示箱だけを読み、
        前に読んだときとまったく同じなら、前の内容を使う。見る人が読むタブ（案件・入金・立替・ToDo・指示・指示の報告）は、その人の端末の同期でしか書かれず、同期の最後に「情報」を書くため。
        違う・読めない・前に読んでから12時間たった・自分の記録シート・この端末が書いたシートは、今までどおり全部読む */
-    /* v1.50.137 トシさんの指示（専務の同期が4〜5分、18人全員を読み直していた）：前に読んだとき社長の更新日時が古くて使えなかった人（控えに更新日時がない）は、
+    /* v1.50.137 社長の指示（専務の同期が4〜5分、18人全員を読み直していた）：前に読んだとき社長の更新日時が古くて使えなかった人（控えに更新日時がない）は、
        今回の更新日時と比べられず、前は全部を読み直していた。そういう人も「情報」タブだけで同じか確かめる。同じなら今回の更新日時を控えに残す（次からは問い合わせなしで済む） */
     /* 「指示」タブがなかった人（"-"）も、「指示」と一緒に読んでみる。まだなければ（読めなければ）「情報」だけを読み直し、「指示」はまだないとみる */
     const ordProbe=typeof old?.ordJ==="string";
@@ -6043,7 +6043,7 @@ function reqCompose(){
   const sel=ui.reqTo instanceof Set?ui.reqTo:(ui.reqTo=new Set()),chosen=list.filter(t=>sel.has(t.x.s.sheetId));
   const summary=chosen.length?chosen.map(t=>dispName(t.x.s)).join("・"):"未選択（押して選ぶ）";
   const dr=ui.reqDraft||{};
-  /* v1.50.59 トシさんの指示：タスクリクエストを出す欄も最初は畳む（書きかけ・送信中・結果があるときは開いたまま） */
+  /* v1.50.59 社長の指示：タスクリクエストを出す欄も最初は畳む（書きかけ・送信中・結果があるときは開いたまま） */
   const force=!!(dr.title||dr.due||sel.size||ui.reqBusy||(ui.reqMsg&&ui.reqMsg.length));
   return '<section class="panel" id="req-compose"><details class="statfold corp-p" data-cp="req"'+(force||corpOpen("req")?' open':'')+'><summary><h3 class="statfold-t">タスクリクエストを出す</h3><span class="statfold-sub">押すと宛先・内容・期限を入れる欄が開きます</span></summary><div style="display:flex;flex-direction:column;gap:8px">'+
     '<details class="req-to"'+(ui.reqToOpen?' open':'')+'><summary class="req-sum"><span class="req-sum-t">宛先：'+h(summary)+'</span></summary>'+
@@ -6134,14 +6134,14 @@ function corpView(){
     const grp=key=>{const m=new Map();for(const r of unp){const k=r[key]||"—",g=m.get(k)||{n:0,sum:0,late:0};g.n++;g.sum+=Number(r["残額"])||0;g.late=Math.max(g.late,Number(r["遅れ日数"])||0);m.set(k,g)}return [...m.entries()].sort((a,b)=>b[1].late-a[1].late||b[1].sum-a[1].sum)};
     const trow=([k,g])=>'<tr><td>'+h(k)+'</td><td class="num">'+g.n+'件</td><td class="num">'+yen(g.sum)+'</td><td class="num"'+(g.late?' style="color:var(--red);font-weight:700"':'')+'>'+(g.late?g.late+'日':'—')+'</td></tr>';
     const tbl=(hd,rows)=>'<div class="tbl-wrap"><table class="items" style="min-width:0"><thead><tr><th>'+hd+'</th><th>件数</th><th>未入金</th><th>最長の遅れ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-    /* v1.50.176 トシさんの指示（12/4「会社ごとに並べてほしい」）：同期の状況を会社ごと（CP・CPY・AT の順）に分けて出す。
+    /* v1.50.176 社長の指示（12/4「会社ごとに並べてほしい」）：同期の状況を会社ごと（CP・CPY・AT の順）に分けて出す。
        2つ以上の会社に入っている人（専務など）は「複数の会社」、会社が入っていない人は「会社未設定」にまとめる。会社の中の並びは今までどおり */
     const syncLi=x=>{const ls=x.ok&&x.s.lastSync?x.s.lastSync:"", old=!ls||String(ls).slice(0,10)!==t; /* 1日3回の同期（v1.47）：今日の同期が無い人を赤 */
         return '<li'+(x.ok&&old?' style="color:var(--red)"':'')+'>'+personBadge(x.s.name)+' '+(x.ok?(ls?'最終同期 '+h(ls):'まだ同期していません')+(old?' <b style="color:var(--red)">（今日まだ同期していません）</b>':''):'<b style="color:var(--red)">読めませんでした（'+h(x.msg)+'）</b>')+(x.ok&&x.tries>1?' <span class="note">（'+x.tries+'回目で読めました）</span>':'')+'</li>'};
     const syncRows=c0.data.filter(x=>x.s&&scopeContext().canView(x.s)),syncCo=x=>{const cs=coList(x.s);return cs.length===1?cs[0]:cs.length>1?"multi":"none"};
     const syncGroups=["multi",...COMPANIES,"none"].map(k=>[k,syncRows.filter(x=>syncCo(x)===k)]).filter(([,a])=>a.length);
     body='<div class="panel"><h3>同期の状況</h3>'+syncGroups.map(([k,a])=>'<div class="sync-co"><div class="row" style="gap:6px;margin:6px 0 2px">'+(k==="multi"?'<span class="chip">複数の会社</span>':k==="none"?coChip(""):coChip(k)+'<span class="note">'+h(CO_LABEL[k])+'</span>')+'<span class="note">'+a.length+'人'+(a.some(x=>x.ok&&(!x.s.lastSync||String(x.s.lastSync).slice(0,10)!==t))?'・<b style="color:var(--red)">今日まだ '+a.filter(x=>x.ok&&(!x.s.lastSync||String(x.s.lastSync).slice(0,10)!==t)).length+'人</b>':'')+'</span></div><ul class="dl">'+a.map(syncLi).join("")+'</ul></div>').join("")+(c0.timing&&!c0.kept?'<p class="note num" style="margin:0">'+h(corpTimingText({timing:c0.timing}))+'</p>':'')+'</div>'+
-      (scopeState().usable?/* v1.50.57 トシさんの指示：ToDo をいちばん上（同期の状況の下）、そのすぐ下にリクエストする、次に動いている案件 */
+      (scopeState().usable?/* v1.50.57 社長の指示：ToDo をいちばん上（同期の状況の下）、そのすぐ下にリクエストする、次に動いている案件 */
       '<div class="panel"><h3>ToDo</h3>'+(ok.length?c.data.map(x=>x.ok?corpTodos(x,x._i):'').join(""):'<p class="note" style="margin:0">読めた社員がいません</p>')+'</div>'+
       reqCompose()+
       '<div class="panel"><h3>動いている案件 '+active.length+'件</h3>'+(byStage.length?'<p class="note num" style="margin:0">'+byStage.map(([l,n])=>h(l)+' '+n).join("・")+'</p>':'')+
@@ -6165,7 +6165,7 @@ function roleForm(p,s){
     '<label class="f">GMを務める会社<select id="'+p+'_gm"><option value="">なし</option>'+COMPANIES.map(co=>'<option'+(s.gmCo===co?' selected':'')+'>'+co+'</option>').join("")+'</select></label>'+
     '<label class="f full row"><input type="checkbox" id="'+p+'_lead"'+(gmLeadOn(s)?' checked':'')+'> 統括GM（役割がGMのとき。同じ会社のほかのGMの記録も見る。会社ごとに1人）</label>'+
     '<label class="f">表示名（任意。画面に出す名前。例：専務）<input type="text" id="'+p+'_disp" maxlength="20" value="'+h(s.displayName||"")+'" placeholder="空なら氏名"></label>'+
-    '<label class="f">受付番号の記号（アルファベット3文字。例：大平→OHI、小泉→KOI）<input type="text" id="'+p+'_code" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+h(codeSuggest(s))+'" placeholder="'+(codeLegacy(s.caseCode)?'今は '+h(s.caseCode)+'（2文字）。3文字で入れ直してください':'空なら自動')+'"></label>'+
+    '<label class="f">受付番号の記号（アルファベット3文字。例：山田→YMD、川口→KWG）<input type="text" id="'+p+'_code" maxlength="3" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+h(codeSuggest(s))+'" placeholder="'+(codeLegacy(s.caseCode)?'今は '+h(s.caseCode)+'（2文字）。3文字で入れ直してください':'空なら自動')+'"></label>'+
     '<div class="f full"><span>担当の会社（経理・業務管理のとき）</span><div class="row">'+COMPANIES.map(co=>'<label class="row"><input type="checkbox" id="'+p+'_ch_'+co+'"'+(chargeList(s).includes(co)?' checked':'')+'> '+co+'</label>').join("")+'</div></div>'+
     '<p class="note full" style="margin:0">全社：全員の記録を見る（例：専務）。GM：同じ1社だけに所属する一般社員の記録を見る（複数会社・全社・GMは対象外）。1つの会社にGMを2人以上置けます（見られる範囲は同じ）。全社の人がある会社のGMを兼ねるときは、役割を「全社」にしてGMの会社を選びます。経理・業務管理：「担当の会社」に所属する社員の記録を、見るだけで見る（その会社のGMと、所属の会社のどれかが担当の会社の人（専務など）も含みます。タスクリクエストは出せません。業務管理は、立替・領収書は見ません。経理が見る立替・領収書は、担当の会社の分だけです）。どの人も、予定は、その人の予定を見てよい人に共有してもらいます。</p></div>';
 }
@@ -6228,7 +6228,7 @@ function dSettings(){
       '<div class="row"><button class="btn pri" type="button" data-act="dlink">つなぐ</button></div>')+'</div>';
   const admin=isAdminDevice()?'<div class="panel"><h3>管理（社長用）</h3>'+(d.admin?bbPanel()+photoPanel():'')+
       (!d.admin?'<p class="note" style="margin:0">社員ごとの記録シートを、社長のドライブのフォルダ「CPG HUB データ」に作ります。</p><div class="row"><button class="btn pri" type="button" data-act="dadmin">管理をはじめる</button></div>':
-      ((n=>n?'<p class="note" role="status" style="margin:0;color:var(--amber)">受付番号の記号が2文字のままの人が '+n+'人います。「役割を変える」で3文字（例：大平→OHI）を入れて保存してください。入れ直すまでは、今の2文字で受付番号が付きます。</p>':'')(d.staff.filter(s=>!s.removed&&codeLegacy(s.caseCode)).length))+
+      ((n=>n?'<p class="note" role="status" style="margin:0;color:var(--amber)">受付番号の記号が2文字のままの人が '+n+'人います。「役割を変える」で3文字（例：山田→YMD）を入れて保存してください。入れ直すまでは、今の2文字で受付番号が付きます。</p>':'')(d.staff.filter(s=>!s.removed&&codeLegacy(s.caseCode)).length))+
       (d.staff.some(s=>!s.removed)?(ui.dCodes?codesForm():'<div class="row"><button class="btn sm" type="button" data-act="dcodes"'+(ui.dbusy?' disabled':'')+'>受付番号の記号をまとめて入れる</button></div>'):'')+
       (d.staff.length?'<ul class="dl">'+d.staff.map((s,i)=>'<li><div class="row staff-id"><b>'+h(s.name)+'</b>'+(s.displayName?'<span class="chip">表示名 '+h(s.displayName)+'</span>':'')+'<span class="note">'+h(s.email)+'</span></div><div class="row staff-acts">'+(s.removed?'<span class="note">役割解除済み（要確認の共有は別途確認）</span>':'<button class="btn sm" type="button" data-dname="'+h(s.sheetId)+'">正規氏名</button><button class="btn sm" type="button" data-drole="'+i+'">会社・役割</button><button class="btn sm danger" type="button" data-dunshare="'+i+'">共有を外す</button>')+'</div>'+
         '<div class="row note"><span class="chip">'+h(coList(s).join("・")||"会社なし")+'</span><span class="chip'+(isViewer(s)?' ro':'')+'">'+h(roleLabel(s))+'</span>'+(s.caseCode?'<span class="chip num">受付番号 '+h(s.caseCode)+'-</span>'+(codeLegacy(s.caseCode)&&!s.removed?'<span class="chip nco">2文字・3文字に入れ直してください</span>':''):'')+'</div>'+
@@ -6302,12 +6302,12 @@ function renderBody(){
   main.innerHTML=v();
   keepRestore();
   const scopeMarkup=scopeHeader();if(ui.view==="home")main.querySelector("#home-sync")?.insertAdjacentHTML("afterend",scopeMarkup);else main.insertAdjacentHTML("afterbegin",scopeMarkup);
-  /* v1.50.86 予定の画面では「＋ 予定を入れる」を上の固定欄（会社・人の切り替え）のいちばん下に置き、スクロールしても見えるようにする（トシさんの指示）。押すと入力欄を開いてそこへ動く。もう一度押すと閉じる */
-  /* v1.50.92 ⓘの説明は固定欄に入れず、固定欄のすぐ下の普通の欄に出す（開いたままだと固定欄が大きくなり、予定などが見えなくなる。トシさんの指摘） */
+  /* v1.50.86 予定の画面では「＋ 予定を入れる」を上の固定欄（会社・人の切り替え）のいちばん下に置き、スクロールしても見えるようにする（社長の指示）。押すと入力欄を開いてそこへ動く。もう一度押すと閉じる */
+  /* v1.50.92 ⓘの説明は固定欄に入れず、固定欄のすぐ下の普通の欄に出す（開いたままだと固定欄が大きくなり、予定などが見えなくなる。社長の指摘） */
   {const bar=main.querySelector(":scope>.scope-bar");if(bar){const boxes=[...bar.querySelectorAll(".infobox")];let at=bar;for(const b of boxes){b.classList.add("info-below");at.after(b);at=b}}}
   if(ui.view==="cal"){const bar=main.querySelector(":scope>.scope-bar");if(bar){
     bar.insertAdjacentHTML("beforeend",'<button type="button" class="btn pri plan-fab" data-act="planopen" aria-expanded="'+(!!ui.planOpen)+'">'+(ui.planOpen?'× 予定の入力を閉じる':'＋ 予定を入れる')+'</button>');
-    /* v1.50.91 前後・今週・月週日の切り替え（.calnav）も上の固定欄に入れる（トシさんの指示）。「＋ 予定を入れる」は月・週・日と同じ行にして、固定欄を低く保つ */
+    /* v1.50.91 前後・今週・月週日の切り替え（.calnav）も上の固定欄に入れる（社長の指示）。「＋ 予定を入れる」は月・週・日と同じ行にして、固定欄を低く保つ */
     const nav=main.querySelector(".calnav");if(nav){const fab=bar.querySelector(".plan-fab");bar.insertBefore(nav,fab);
       /* 固定欄では題を短く（11/15〜21、11/16(月)、2026/11）して、‹ 題 今週 › と月・週・日を1行に収める。元の題は読み上げ用に残す */
       const h2=nav.querySelector("h2");if(h2){const full=h2.textContent.trim(),d=parseYmd(ui.calDay),md=x=>(x.getMonth()+1)+"/"+x.getDate();let short=full;
@@ -6875,7 +6875,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="r_payee"||e.target.id==="r_item"){receiptRefreshSuggestions();return;}
   const t=e.target;
   if(t.id==="rq_title"){reqDraftSave();return}
-  /* v1.50.154 伊藤さんの報告（11/27：案件の検索の欄に日本語をローマ字で入れると「mみryうー」のようになる）：1文字ごとに画面を描き直していたので、
+  /* v1.50.154 社員の報告（11/27：案件の検索の欄に日本語をローマ字で入れると「mみryうー」のようになる）：1文字ごとに画面を描き直していたので、
      日本語の変換の途中で入力欄が作り直され、変換が切れていた。変換の途中（isComposing・compositionstart〜end）は描き直さず、確定したときに絞り込む */
   if(t.id==="q"){ui.q=t.value;if(e.isComposing||qComposing)return;qRefresh(t);return}
   if(t.id==="d_bdate"){const pd=document.getElementById("d_pdue");if(pd&&t.value){pd.value=payDueOf(t.value,DB.settings.payRule);const dl=main.querySelector('[data-dl="d_pdue"]');if(dl)dl.textContent=mdh(pd.value)+"（"+PAY_RULES[DB.settings.payRule]+"）"}}
@@ -6977,7 +6977,7 @@ setInterval(()=>{document.querySelectorAll("[data-since]").forEach(el=>el.textCo
 const APP_VER=((document.querySelector(".ver")||{}).textContent||"").match(/v(\d+\.\d+\.\d+)/)?.[1]||"",UPD_KEY="workhub_autoupd_v1";
 const verNewer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 let updNext="",updChecking=false,updLast=0;
-/* v1.50.136 トシさんの指示：新しい版のお知らせは、社員に関係のある変更があったときだけ、何が変わったかを書いて出す。
+/* v1.50.136 社長の指示：新しい版のお知らせは、社員に関係のある変更があったときだけ、何が変わったかを書いて出す。
    前は「開いたまま自動で切り替えたときだけ」出し、新しく開いたときは出なかった。毎回出すと読まずに閉じる癖がつくので、関係のない変更だけのときは出さない。
    ・この端末で前に見た版を覚えておく（閉じるを押したときに覚える）。開いたときに前より新しい版なら、その間の RELEASE_NOTES を出す。
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。

@@ -137,7 +137,7 @@ async function main(){
   const d=all[all.length-1];await d.p.evaluate(C=>{CN.db.settings.data.sheetId=C;CN.save()},C);
   assert.equal(await d.p.evaluate(()=>CN.casePrefix()),'U');
  });
- /* v1.50.23 記号は3文字（例：小泉→KOI）。2文字の記号は入れ直すまで有効 */
+ /* v1.50.23 記号は3文字（例：山田→YMD）。2文字の記号は入れ直すまで有効 */
  await check('3文字の記号：入力は3文字だけ（全角・小文字をそろえる、CPY・CPG・2文字・4文字は使えない）。前の2文字 KH と 3文字 KHI は別。同じ3文字は止める',async()=>{
   const d=all[0];
   const r=await d.p.evaluate(()=>({norm:['koi','ＫＯＩ',' Khi ','CPY','cpg','CP','ABCD','K1I','OH'].map(CN.codeInput),legacy:['KH','KHI',''].map(CN.codeLegacy),

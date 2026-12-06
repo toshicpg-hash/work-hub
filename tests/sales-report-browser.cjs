@@ -88,7 +88,7 @@ async function main(){
    assert.deepEqual(f.tabs.map(x=>x.title),['2026-09','2026-10','2026-11'].flatMap(m=>['会社','担当','受注','確認'].map(p=>m+' '+p)));
    for(const t of f.tabs){assert.deepEqual(t.grid,{frozenRowCount:1,frozenColumnCount:1},t.title+' frozen');if(t.title.endsWith('確認'))assert.ok(t.fmt.some(q=>q.setDataValidation&&q.setDataValidation.rule.condition.type==='BOOLEAN'),t.title+' checkboxes');else assert.ok(t.fmt.some(q=>q.repeatCell&&q.repeatCell.cell.userEnteredFormat.numberFormat&&q.repeatCell.cell.userEnteredFormat.numberFormat.pattern==='#,##0'),t.title+' #,##0');assert.ok(t.fmt.some(q=>q.repeatCell&&q.repeatCell.cell.userEnteredFormat.textFormat),t.title+' header');assert.ok(t.fmt.some(q=>q.updateDimensionProperties),t.title+' widths');assert.equal(t.rows[0][0],'会社',t.title+' header on row 1')}
    assert.deepEqual(f.tabs.map(t=>t.rows[0].length),[15,8,4,5,15,8,4,5,15,8,4,5]);
-   assert.ok(f.tabs.flatMap(t=>t.rows).every(r=>!r.some(v=>/株式会社|黒木|大平/.test(String(v)))),'only fictional names');
+   assert.ok(f.tabs.flatMap(t=>t.rows).every(r=>!r.some(v=>/株式会社|黒木/.test(String(v)))),'only fictional names');
    assert.deepEqual(tabOf(G.files.list00000000000000000001,'HUBの設定'),[['項目','値'],['売上報告ID',f.id]]);
    assert.match(t,/2026年9月/);assert.match(t,/2026年10月/);assert.match(t,/2026年11月/);assert.match(t,/毎日の確認（受注は \d+日まで）/,'the current month opens first');assert.doesNotMatch(t,/毎日の確認（今日/);
    await A.p.click('[data-sales-month="2026-10"]');const t1=await A.p.textContent('#stats-sales');
@@ -99,7 +99,7 @@ async function main(){
    const t2=await A.p.textContent('#stats-sales');
    for(const k of ['前月の金額','最終粗利予想','目標粗利率','この月の確認（月に1回）','見本 一郎','第1事業部','第2事業部','完了物件','施工中','合計','1件単価','営業外売上','毎日の受注受注Total','更新日'])assert.ok(t2.includes(k),k);
    assert.equal(await A.p.$$eval('#stats-sales .sales-col[data-sales-day^="CP|"]',a=>a.length),30);
-   /* v1.50.105 並びは 売上 → 確認日 → 担当者別 → 毎日の受注（トシさんの指示）。開け閉めの見出しは色の帯 */
+   /* v1.50.105 並びは 売上 → 確認日 → 担当者別 → 毎日の受注（社長の指示）。開け閉めの見出しは色の帯 */
    const cpText=await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).textContent();
    assert.ok(cpText.indexOf('売上（実績）')<cpText.indexOf('確認日')&&cpText.indexOf('確認日')<cpText.indexOf('担当者別')&&cpText.indexOf('担当者別')<cpText.indexOf('毎日の受注'),'v1.50.105 order: 売上 → 確認日 → 担当者別 → 毎日の受注');
    assert.ok(await A.p.$$eval('#stats-sales details.sales-open>summary',a=>a.length>0&&a.every(x=>getComputedStyle(x).backgroundColor!=='rgba(0, 0, 0, 0)')),'summaries are colored bands');
