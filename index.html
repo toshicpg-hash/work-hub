@@ -175,6 +175,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 #home-summary .tile.alert,#home-company.alert,#home-requests.alert,#home-sync .tile.alert{border-color:var(--red);background:var(--red-soft)}
 #home-company.alert .s,#home-requests.alert .s{color:var(--red)}
 .tile.wide{grid-column:1/-1}
+.date-clear{align-self:flex-start;margin-top:4px}
 /* v1.50.179 トシさん（12/6「ホームが知りたい情報のダッシュボードに」「スッキリしていてごちゃつかないように」「タイルの大きさは大きくなくてもスマホでみて押せればいい」）：
    今日のまとめのタイルを小さく。スマホは3列、数字は少し小さく、余白を詰める（押せる高さは保つ）。いちばん上の「今月の受注」（ordtile）は今までどおり（社長 12/6「ここはなくさない」） */
 #home-summary .tiles{gap:8px}#home-summary .tile:not(.ordtile){padding:8px 10px;border-radius:10px;min-height:60px;justify-content:flex-start}
@@ -550,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.179" title="使い方マニュアルを開く">v1.50.179・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.179" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.180" title="使い方マニュアルを開く">v1.50.180・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.180" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -574,7 +575,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <div class="full row"><h2 id="manualTodoHeading">手入力ToDoを編集</h2><span class="sp"></span><button type="button" class="btn" data-act="mtdclose">閉じる</button></div>
 <p id="manualTodoState" class="note full"></p>
 <label class="f full">内容（金額や確認事項もここに）<textarea id="manualTodoTitle" rows="4" required maxlength="2000"></textarea></label>
-<label class="f">期限・次の確認日<input id="manualTodoDue" type="date"></label>
+<div class="f"><label class="f">期限・次の確認日<input id="manualTodoDue" type="date"></label><button type="button" class="btn xs date-clear" data-date-clear="manualTodoDue">期限を消す（期限なし）</button></div>
 <label class="f">担当<input id="manualTodoAssignee" type="text" list="manualTodoStaff" maxlength="200" autocomplete="off"><datalist id="manualTodoStaff"></datalist></label>
 <p class="note full">内容を直しても完了状態は変わりません。入金の確認などは、確認できるまで未完了のままにしてください。</p>
 <p id="manualTodoStatus" class="full" role="status" aria-live="polite"></p>
@@ -611,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.179"></script>
+<script src="./share-management.js?v=1.50.180"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.179"></script>
-<script src="./calendar-view-scope.js?v=1.50.179"></script>
+<script src="./view-scope.js?v=1.50.180"></script>
+<script src="./calendar-view-scope.js?v=1.50.180"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -1830,6 +1831,9 @@ const caseDateFields=c=>Object.fromEntries(['orderDate','lossDate','lossReason',
 function caseDateEditable(c){return !!(c&&!c.ro&&['new','site','quoted','hold','won','lost'].includes(c.stage)&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.cases.find(x=>x.id===c.id)===c);}
 function caseDateHistory(c){return Array.isArray(c.dateCorrections)&&c.dateCorrections.length?'<details class="panel"><summary>受注・失注の訂正履歴（この端末）</summary>'+c.dateCorrections.map(r=>'<div class="manual-history"><b>'+h(japanStamp(r.at))+'</b><p>'+h(r.kind==='cancel-to-lost'?'受注後取消から失注へ訂正':'日付・理由を訂正')+'</p><p>変更前：'+h(caseDateText(r.before||{}))+'</p><p>変更後：'+h(caseDateText(r.after||{}))+'</p></div>').join('')+'</details>':'';}
 function caseDateText(v){return '受注日 '+(v.orderDate||'なし')+' ／ 失注日 '+(v.lossDate||'なし')+' ／ 理由 '+(v.lossReason||'なし')+' ／ 段階 '+(STAGES[v.stage]||v.stage||'なし')+' ／ 取消日時 '+(v.cancelledAt?japanStamp(v.cancelledAt):'なし')+' ／ 取消理由 '+(v.cancelReason||'なし');}
+/* v1.50.180 トシさんの指示（12/6 9:06「不具合は年内でも構わずすぐ直さないとダメだよ」、クロ経由）：社員（CPY、12/6 8:14）が iPhone で「受注日・失注日・理由を直す」の受注日を空にできなかった。
+   iPhone（iOS Safari）の日付の欄は、入っている日付を空にする操作が分かりにくい（「リセット」は最初の値に戻すだけのことがある）。そこで、消す前提の日付の欄の下に「○○を消す」ボタンを付け、押すと欄を空にする */
+const dateClearBtn=(id,label)=>'<button type="button" class="btn xs date-clear" data-date-clear="'+h(id)+'">'+h(label)+'</button>';
 let caseDateSession=null;
 function caseDateClose(){document.getElementById('caseDateEditor')?.close();caseDateSession=null;}
 function caseDateOpen(id,convert){
@@ -1842,8 +1846,8 @@ function caseDateOpen(id,convert){
  caseDateSession={id,convert:!!convert,raw:JSON.stringify(c)};
  dlg.innerHTML='<h2 style="font-size:20px">'+(convert?'失注（受注していなかった）に直す':'受注日・失注日・理由を直す')+'</h2><p>'+h(c.id)+' ／ '+h(c.property)+' '+h(c.room)+'</p>'+
  (convert?'<p>誤って受注・取消にした場合だけ使います。受注日と取消情報を現在の欄から外し、変更前の値を訂正履歴に残します。正しい受注後取消には使わないでください。</p>':'<p>日付と理由だけを直します。段階・金額・取消の状態は変わりません。</p>')+
- '<div class="form">'+(convert?'':'<label class="f">受注日（空欄で消す）<input type="date" id="cd_order" value="'+h(c.orderDate)+'"></label>')+
- '<label class="f">失注日'+(convert?'（必須）':'')+'<input type="date" id="cd_loss" value="'+h(c.lossDate)+'"></label><label class="f">失注の理由'+(convert?'（必須）':'')+'<select id="cd_reason">'+['',...LOSS,...(c.lossReason&&!LOSS.includes(c.lossReason)?[c.lossReason]:[])].map(v=>'<option value="'+h(v)+'"'+(v===(c.lossReason||'')?' selected':'')+'>'+h(v||'選んでください')+'</option>').join('')+'</select></label></div><p class="note">確認して保存したときだけ変更します。訂正履歴はこの端末とJSONバックアップに残ります。共有シートには現在の値だけが届きます。</p><p id="cd_status" role="status"></p><div class="row"><button type="button" class="btn pri" data-act="cddatesave">内容を確認して保存</button><button type="button" class="btn" data-act="cddateclose">やめる</button></div>';
+ '<div class="form">'+(convert?'':'<div class="f"><label class="f">受注日<input type="date" id="cd_order" value="'+h(c.orderDate)+'"></label>'+dateClearBtn('cd_order','受注日を消す（受注していない）')+'</div>')+
+ '<div class="f"><label class="f">失注日'+(convert?'（必須）':'')+'<input type="date" id="cd_loss" value="'+h(c.lossDate)+'"></label>'+(convert?'':dateClearBtn('cd_loss','失注日を消す'))+'</div><label class="f">失注の理由'+(convert?'（必須）':'')+'<select id="cd_reason">'+['',...LOSS,...(c.lossReason&&!LOSS.includes(c.lossReason)?[c.lossReason]:[])].map(v=>'<option value="'+h(v)+'"'+(v===(c.lossReason||'')?' selected':'')+'>'+h(v||'選んでください')+'</option>').join('')+'</select></label></div><p class="note">確認して保存したときだけ変更します。訂正履歴はこの端末とJSONバックアップに残ります。共有シートには現在の値だけが届きます。</p><p id="cd_status" role="status"></p><div class="row"><button type="button" class="btn pri" data-act="cddatesave">内容を確認して保存</button><button type="button" class="btn" data-act="cddateclose">やめる</button></div>';
  dlg.showModal();
 }
 function caseDateSave(){
@@ -1997,7 +2001,7 @@ function vTodo(){
   completedManualTodos()+cancelledManualTodos()+
   '<section class="panel"><h3>ToDoを手で追加</h3><form id="todoForm" class="form">'+
     '<label class="f full">内容<input type="text" id="td_title" required placeholder="例：管理会社へ挨拶まわり"></label>'+
-    '<label class="f">期限<input type="date" id="td_due" value="'+t+'"></label>'+
+    '<div class="f"><label class="f">期限<input type="date" id="td_due" value="'+t+'"></label>'+dateClearBtn('td_due','期限を消す（期限なし）')+'</div>'+
     '<label class="f">担当<select id="td_tantou">'+tantouOptsHtml(ownTantouValue())+'</select></label>'+
     '<div class="full"><button class="btn pri" type="submit">追加する</button></div></form></section>';
 }
@@ -2995,7 +2999,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.179";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.180";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3215,7 +3219,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.179" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.180" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -6046,7 +6050,7 @@ function reqCompose(){
       '<div class="req-list"><div class="row"><button class="btn xs" type="button" data-act="reqall">全員を選ぶ</button><button class="btn xs" type="button" data-act="reqnone">選び直す</button></div>'+
       list.map(t=>'<label class="req-opt"><input type="checkbox" data-req-to="'+h(t.x.s.sheetId)+'"'+(sel.has(t.x.s.sheetId)?' checked':'')+'>'+personBadge(t.x.s.name,false,t.x.s.sheetId)+'</label>').join("")+'</div></details>'+
     '<label class="f">内容<input type="text" id="rq_title" maxlength="200" placeholder="例：〇〇の見積を今週中に出す" value="'+h(dr.title||"")+'"></label>'+
-    '<div class="f"><span>期限</span><div class="row"><button class="btn xs" type="button" data-req-due="0">今日</button><button class="btn xs" type="button" data-req-due="1">明日</button><button class="btn xs" type="button" data-req-due="week">今週中</button><input type="date" id="rq_due" value="'+h(dr.due||"")+'" style="flex:1 1 9em;min-width:0"></div></div>'+
+    '<div class="f"><span>期限</span><div class="row"><button class="btn xs" type="button" data-req-due="0">今日</button><button class="btn xs" type="button" data-req-due="1">明日</button><button class="btn xs" type="button" data-req-due="week">今週中</button><button class="btn xs" type="button" data-date-clear="rq_due">期限なし</button><input type="date" id="rq_due" value="'+h(dr.due||"")+'" style="flex:1 1 9em;min-width:0"></div></div>'+
     '<div class="row"><button class="btn pri" type="button" data-act="reqsend"'+(ui.reqBusy?' disabled':'')+'>'+(ui.reqBusy?'送っています…':'リクエストする')+'</button></div>'+
     (ui.reqMsg&&ui.reqMsg.length?'<ul class="gres" role="status">'+ui.reqMsg.map(x=>'<li class="'+(x.ok?'ok':'ng')+'">'+(x.ok?'✓ ':'× ')+h(x.text)+'</li>').join("")+'</ul>':'')+
     '<p class="note" style="margin:0">相手が同期すると届きます。急ぎならLINEでも伝えてください。</p></div></details></section>';
@@ -6383,6 +6387,7 @@ document.addEventListener("click",e=>{
   if(el.matches("button")&&el.closest("summary"))e.preventDefault();/* v1.50.120 会社名の行のボタン：押しても欄を開け閉めしない */
   if(receiptSaving||receiptSelecting||receiptSending){toast("領収書の処理中です。入力は残しています。",4000);return;}
   if(ui.rSaveUncertain&&el.closest("#rForm")&&!el.matches('button[type="submit"]'))return;
+  if(el.dataset.dateClear){const i=document.getElementById(el.dataset.dateClear);if(i){i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));toast("日付を消しました（保存するまで記録は変わりません）")}return}
   if(el.dataset.receiptSuggestion){const id=el.dataset.receiptSuggestion==="payee"?"r_payee":"r_item",input=document.getElementById(id);if(input){input.value=el.dataset.value;receiptRefreshSuggestions();input.focus({preventScroll:true});}return;}
   if(el.dataset.calendarMapRemove!=null){const loaded=CPGCalendarScope.load(localStorage,scopeIdentity()),i=Number(el.dataset.calendarMapRemove);if(loaded.state!=='ready'||!loaded.rows[i]||!confirm('この端末の対応設定だけを外します。Google予定・保存済みキャッシュは削除しません。'))return;ui.calendarMapError=CPGCalendarScope.save(localStorage,scopeIdentity(),loaded.rows.filter((_,n)=>n!==i))?'':'設定の読み戻し確認に失敗しました。';render();return;}
   const c=ui.caseId?editCase(ui.caseId):null;
@@ -6978,6 +6983,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.180",text:"日付を消すボタンを付けました。案件の「受注日・失注日・理由を直す」に「受注日を消す（受注していない）」「失注日を消す」、ToDoの期限に「期限を消す（期限なし）」、タスクリクエストの期限に「期限なし」。iPhoneでも日付の欄を空にできます。"},
  {v:"1.50.179",admin:true,text:"ホームの売上報告（今月の受注）のすぐ下に「各社のHUBの動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
  {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当のうち1人でも3日以内に見直していれば押せるようにしました（前は全員そろわないと押せませんでした。完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。1人も見直していないときは押せません。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},
  {v:"1.50.177",text:"売上報告の「毎日の確認」の済み・未を、今日の行ではなく「受注が入っている最後の日まで」で出すようにしました（受注は次の日以降に入るので、前は全部確認していても毎日「未」と出ていました）。"},
