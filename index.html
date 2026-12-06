@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.182" title="使い方マニュアルを開く">v1.50.182・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.182" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.183" title="使い方マニュアルを開く">v1.50.183・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.183" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.182"></script>
+<script src="./share-management.js?v=1.50.183"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.182"></script>
-<script src="./calendar-view-scope.js?v=1.50.182"></script>
+<script src="./view-scope.js?v=1.50.183"></script>
+<script src="./calendar-view-scope.js?v=1.50.183"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -1804,6 +1804,45 @@ function payFixPanel(c){
     '<div class="row"><button class="btn sm pri" type="button" data-act="payfix">入金額を直す</button></div>'+
     '<p class="note" style="margin:0">前の金額・直した日・理由は「入金についてのやり取り」に残ります。入金済みの合計が請求額に届けば「入金済み（完了）」、届かなければ「入金待ち」になります。</p></details>';
 }
+/* v1.50.183 社長の指示（12/6、クロ経由。決まりごとNo.88「社員が直せない不具合は年内でもすぐ直す」）：社員（全社の人、12/6 19:50）から2つの質問。
+   ①まだ受注前だった案件を、受注・引渡まで進めてしまった。前は「受注日・失注日・理由を直す」が引渡済・施工中では出ず、出る段階でも段階は変わらないので、受注前に戻す方法がなかった。
+   ②営繕以外の案件で、引渡のときに入れた仕事番号を入れ間違えた。前は「仕事番号を直す」が営繕だけで、営繕以外は直す欄がなかった。
+   そこで：
+   ・「受注前に戻す（受注していなかった）」：受注・引渡済・施工中（営繕）で、施工完了・請求・入金がまだの案件だけ。理由は必ず。受注日・仕事番号・引渡日・段階の前の値を残してから外し、
+     段階を見積提出済（見積を出していなければ現地確認済、それもなければ受付）に戻す。
+   ・「仕事番号を直す（入れ間違い）」：営繕以外の引渡済〜入金済。理由は必ず。同じ仕事番号の案件があれば知らせる（2回押せば記録）。前の番号を残す。
+   ・どちらも、直した日時・直した人・理由・前と後を案件の「直しの記録」（caseFix）に残し、記録シートの「入金」タブに「受注前に戻す」「仕事番号を変更」の行で出す
+     （社長・本部長・GMのホームの直しの記録に出る。No.64）。仕事番号は売上元帳・資金繰表と照らす鍵なので、前の値を必ず残す（No.70・81）。
+   ・iPhone・Android とも、端末の標準の操作に頼らない（ボタンと文字の欄だけ。No.89） */
+const UNHAND_STAGES=["won","handed","working"],JOBFIX_STAGES=["handed","built","billed","paid"];
+const caseFixOne=c=>!!(c&&!c.ro&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.cases.find(x=>x.id===c.id)===c);
+const unhandable=c=>caseFixOne(c)&&!c.cancelledAt&&UNHAND_STAGES.includes(c.stage)&&!!c.orderDate&&!c.builtDate&&!c.billDate&&!(c.payments||[]).length;
+const jobFixable=c=>caseFixOne(c)&&!isEizen(c)&&!c.cancelledAt&&JOBFIX_STAGES.includes(c.stage);
+const unhandTo=c=>c.estSentDate?"quoted":c.siteDate?"site":"new";
+const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更"};
+const caseFixText=x=>x.text||(x.kind==="unhand"
+  ?(STAGES[x.before.stage]||x.before.stage)+"→"+(STAGES[x.after.stage]||x.after.stage)+"・受注日 "+(x.before.orderDate||"なし")+"・仕事番号 "+(x.before.jobNo||"なし")+"・引渡日 "+(x.before.handedDate||"なし")
+  :"仕事番号 "+(x.before.jobNo||"なし")+"→"+(x.after.jobNo||"なし"))+"・"+(x.by||"")+(x.reason?"（"+x.reason+"）":"");
+function caseFixHistory(c){const log=Array.isArray(c.caseFix)?c.caseFix:[];if(!log.length)return "";
+  return '<details class="panel casefix-hist"><summary>直しの記録（受注前に戻す・仕事番号）'+log.length+'件</summary><ol class="hist">'+log.map(x=>'<li><span class="num">'+h(md(x.day||String(x.at||"").slice(0,10)))+(String(x.at||"").length>10?' '+h(hm(new Date(x.at))):'')+'</span>　<b>'+h(caseFixKind[x.kind]||x.kind)+'</b>　'+h(caseFixText(x))+'</li>').join("")+'</ol></details>';}
+function unhandPanel(c){
+  if(!unhandable(c))return "";const to=unhandTo(c);
+  return '<details class="fixbox unhand"'+(ui.unhandOpen===c.id?' open':'')+'><summary>受注前に戻す（受注していなかった）</summary>'+
+    '<p class="note" style="margin:0">まだ受注前だったのに、受注・引渡まで進めてしまったときに使います。段階を「'+h(STAGES[to])+'」に戻し、受注日'+(c.jobNo?'・仕事番号':'')+(c.handedDate?'・引渡日':'')+'を外します。前の値・直した日時・直した人・理由は、この案件の「直しの記録」に残ります。施工完了・請求・入金を記録した案件では使えません。</p>'+
+    '<div class="ro">今：'+h(STAGES[c.stage])+'・受注日 '+h(c.orderDate||"なし")+(c.jobNo?'・仕事番号 <span class="num">'+h(c.jobNo)+'</span>':'')+(c.handedDate?'・引渡日 '+h(c.handedDate):'')+'</div>'+
+    '<label class="f full">戻す理由（必ず）<input type="text" id="d_unhandwhy" maxlength="100" placeholder="例：まだ見積の返事待ちだった"></label>'+
+    '<div class="row"><button class="btn sm danger" type="button" data-act="unhand">受注前に戻す</button></div>'+
+    '<p class="note" style="margin:0">予定（Googleカレンダー）は消しません。要らない予定は、予定の画面で消してください。</p></details>';
+}
+function jobFixPanel(c){
+  if(!jobFixable(c))return "";const dup=ui.jobFixDup&&ui.jobFixDup.id===c.id;
+  return '<details class="fixbox jobfix"'+(ui.jobFixOpen===c.id?' open':'')+'><summary>仕事番号を直す（入れ間違い）</summary><div class="form">'+
+    '<label class="f">正しい仕事番号<input type="text" id="d_jobfix" inputmode="numeric" value="'+h(dup?ui.jobFixDup.no:"")+'" placeholder="現場管理表の仕事番号"></label>'+
+    '<label class="f full">直す理由（必ず）<input type="text" id="d_jobfixwhy" maxlength="100" value="'+h(dup?ui.jobFixDup.why:"")+'" placeholder="例：番号を1つ入れ間違えた"></label></div>'+
+    (dup?'<p class="note" role="alert" style="margin:0;color:var(--amber)"><b>同じ仕事番号の案件があります：</b>'+h(ui.jobFixDup.text)+'。現場管理表の番号を確かめてください。間違いなければ、もう一度押してください。</p>':'')+
+    '<div class="row"><button class="btn sm pri" type="button" data-act="jobfix">仕事番号を直す</button></div>'+
+    '<p class="note" style="margin:0">今の仕事番号 <b class="num">'+h(c.jobNo||"なし")+'</b>。前の番号・直した日時・直した人・理由は、この案件の「直しの記録」に残ります。段階・金額はそのままです。</p></details>';
+}
 function emergencyTimeFields(value){
   const valid=typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value), parts=valid?value.split(":"):[];
   const options=(n,selected)=>'<option value="">選択してください</option>'+Array.from({length:n},(_,i)=>{const v=String(i).padStart(2,"0");return '<option value="'+v+'"'+(v===selected?' selected':'')+'>'+v+'</option>'}).join("");
@@ -1918,8 +1957,8 @@ function vDetail(){
   (c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site")?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
   (caseIdentityEditable(c)?'<div class="row"><button class="btn" type="button" data-caseidentity="'+h(c.id)+'">物件名・号室を直す</button></div>':'')+
   stepBar(c)+'</section>'+
-  caseDateWarning(c)+act+estFixPanel(c)+
-  (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+
+  caseDateWarning(c)+act+estFixPanel(c)+jobFixPanel(c)+unhandPanel(c)+
+  (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+caseFixHistory(c)+
   '<div class="panel"><h3>受付内容</h3><dl class="kv">'+
     '<dt>住所</dt><dd>'+(c.addr?h(c.addr)+' <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:4px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(c.addr)+'">地図を開く</a>':'—')+
       /* v1.50.138 社長の指示（社員の質問）：登録済みの案件の住所を、あとから入れる・直す。Googleカレンダーの予定の場所も一緒に直す */
@@ -3003,7 +3042,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.182";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.183";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3223,7 +3262,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.182" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.183" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3781,6 +3820,8 @@ function dataRows(){
     if(c.billDate)pay.push([...base,c.billDate,"請求",Number(c.billAmount)||0,c.billTo]);
     for(const x of c.payLog||[])pay.push(x.kind==="billFix"?[...base,x.at,"請求額を変更",Number(x.to)||0,billFixText(x).replace(/^請求額を変更 /,"")]:x.kind==="payFix"?[...base,x.at,"入金額を変更",Number(x.to)||0,payFixText(x).replace(/^入金額を変更 /,"")]:[...base,x.at,payLogText(x,true),"",""]);
     /* v1.50.167 見積額を直した記録も残す（記録シートから戻すときに読み戻す） */
+    /* v1.50.183 受注前に戻す・仕事番号を直した記録（記録シートから戻すときに読み戻す） */
+    for(const x of Array.isArray(c.caseFix)?c.caseFix:[])pay.push([...base,x.day||String(x.at||"").slice(0,10),caseFixKind[x.kind]||x.kind,"",caseFixText(x)]);
     for(const x of c.estLog||[])pay.push([...base,String(x.at||"").slice(0,10),"見積額を変更",Number(x.to)||0,yen(x.from)+"→"+yen(x.to)+"・"+(x.by||"")+(x.reason?"（"+x.reason+"）":"")+"・"+String(x.at||"")]);
     for(const x of c.payments||[])pay.push([...base,x.date,"入金",Number(x.amount)||0,x.by||""]);
   }
@@ -3917,6 +3958,7 @@ async function sharedRestore(){
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
       else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
+      else if(k==="受注前に戻す"||k==="仕事番号を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":"jobfix",at,day:at,text:str(p["区分"])});
       else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
       else if(k==="請求額を変更"){const m=str(p["区分"]).match(/^([\d,]+)円→([\d,]+)円(?:・([^（]*))?(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"billFix",at,from:m?n(m[1]):null,to:Number(p["金額"])||(m?n(m[2]):null),dates:m&&m[3]||"",reason:m&&m[4]||""})}
       else c.payLog.push({kind:"noPay",at});}
@@ -4318,7 +4360,7 @@ function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw
 /* v1.50.168 社長の指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
    見積額・入金額・請求額の「直し」の記録を、社長とGM・本部長の画面（ホーム）に一覧で出す。元は社員の記録シートの「入金」タブ（同期で読む）。
    GM の端末は、見られる社員（自分の会社）の分だけ。直近14日。承認制は作らない（運用してから決める） */
-const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更"],FIX_DAYS=14;
+const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更","受注前に戻す","仕事番号を変更"],FIX_DAYS=14;
 function fixRows(){
   const data=(ui.corp&&ui.corp.data)||[],from=addDays(todayS(),-FIX_DAYS),out=[];
   for(const x of data){if(!x||!x.ok||!x.s||x.s.removed||!Array.isArray(x.fix))continue;
@@ -4330,8 +4372,8 @@ function fixRows(){
 function fixPanel(){
   const me=salesChkMe();if(!(D().admin||(me&&["全社","GM"].includes(me.role))))return "";
   const rows=fixRows();
-  return '<section class="sec" id="home-fixes"><details class="panel" data-keep-open="fixes"><summary>金額の直し（見積額・入金額・請求額）<span class="sales-open-sub">直近'+FIX_DAYS+'日・'+(rows.length?rows.length+'件':'なし')+'</span></summary>'+
-    '<p class="note" style="margin:0">社員が案件の金額を直した記録です（社員の次の同期のあとに出ます）。運営企画室が毎朝確かめて社長に報告します。</p>'+
+  return '<section class="sec" id="home-fixes"><details class="panel" data-keep-open="fixes"><summary>直しの記録（金額・受注前に戻す・仕事番号）<span class="sales-open-sub">直近'+FIX_DAYS+'日・'+(rows.length?rows.length+'件':'なし')+'</span></summary>'+
+    '<p class="note" style="margin:0">社員が案件の金額（見積額・入金額・請求額）を直した記録と、受注前に戻した・仕事番号を直した記録です（社員の次の同期のあとに出ます）。運営企画室が毎朝確かめて社長に報告します。</p>'+
     (rows.length?'<ul class="fix-list">'+rows.map(r=>'<li><span class="num"><b>'+h(md(r.date))+'</b>　'+h(r.co)+'　'+h(r.who)+'</span><span>'+h(r.no)+'　'+h(r.prop)+'</span><span class="fix-what"><b>'+h(r.kind.replace("を変更",""))+'</b>　'+h(r.text)+'</span></li>').join("")+'</ul>':'<p class="note" style="margin:0">直近'+FIX_DAYS+'日の直しはありません。</p>')+'</details></section>';
 }
 function syncAllPanel(){
@@ -6787,6 +6829,23 @@ document.addEventListener("click",e=>{
     if(remainOf(c)<=0){c.stage="paid";c.paidDate=pd;save();render();toast("入金済みにしました。この案件は完了です")}
     else{save();render();toast("入金を記録しました。残り "+yen(remainOf(c))+" です")}
     return}
+  /* v1.50.183 受注前に戻す・仕事番号を直す（上の caseFix の説明） */
+  if(a==="unhand"){if(caseSaveGuard()||!unhandable(c))return;ui.unhandOpen=c.id;
+    const why=val("d_unhandwhy").trim();if(!why){toast("戻す理由を入れてください（例：まだ見積の返事待ちだった）");return}
+    const to=unhandTo(c),before={stage:c.stage,orderDate:c.orderDate||"",jobNo:String(c.jobNo??""),handedDate:c.handedDate||""},after={stage:to,orderDate:"",jobNo:"",handedDate:""};
+    if(!confirm(c.id+" ／ "+c.property+" "+c.room+"\n受注前（"+STAGES[to]+"）に戻しますか？\n受注日 "+(before.orderDate||"なし")+"・仕事番号 "+(before.jobNo||"なし")+"・引渡日 "+(before.handedDate||"なし")+" を外します。\n前の値は直しの記録に残ります。"))return;
+    const x={kind:"unhand",at:new Date().toISOString(),day:todayS(),by:fixWho(),reason:why,before,after};x.text=caseFixText(x);
+    if(!saveCaseChange(c,{...after,holdDate:"",caseFix:[...(Array.isArray(c.caseFix)?c.caseFix:[]),x]}))return;
+    ui.unhandOpen=null;ui.jobDup=null;render();toast("受注前（"+STAGES[to]+"）に戻しました。前の値は直しの記録に残っています",6000);return}
+  if(a==="jobfix"){if(caseSaveGuard()||!jobFixable(c))return;ui.jobFixOpen=c.id;
+    const j=val("d_jobfix").trim(),why=val("d_jobfixwhy").trim();
+    if(!j){toast("正しい仕事番号を入れてください");return}
+    if(!why){toast("直す理由を入れてください（例：番号を1つ入れ間違えた）");return}
+    if(jobNorm(j)===jobNorm(c.jobNo)){toast("仕事番号が変わっていません");return}
+    {const dup=jobNoDups(j,c.id);if(dup.length&&!(ui.jobFixDup&&ui.jobFixDup.id===c.id&&ui.jobFixDup.no===j)){ui.jobFixDup={id:c.id,no:j,why,text:dup.slice(0,3).map(x=>x.id+"（"+[x.property,x.room].filter(Boolean).join(" ")+"）").join("・")+(dup.length>3?" ほか"+(dup.length-3)+"件":"")};render();toast("同じ仕事番号の案件があります。確かめてください",5000);return}}
+    const x={kind:"jobfix",at:new Date().toISOString(),day:todayS(),by:fixWho(),reason:why,before:{jobNo:String(c.jobNo??"")},after:{jobNo:j}};x.text=caseFixText(x);
+    if(!saveCaseChange(c,{jobNo:j,caseFix:[...(Array.isArray(c.caseFix)?c.caseFix:[]),x]}))return;
+    ui.jobFixDup=null;ui.jobFixOpen=null;render();toast("仕事番号を "+(x.before.jobNo||"なし")+" → "+j+" に直しました",6000);return}
   if(a==="estfix"){if(!estFixable(c))return;ui.estFixOpen=c.id;
     const t=val("d_estfix").trim(),why=val("d_estfixwhy").trim(),to=Number(t);
     if(t===""||!Number.isFinite(to)||to<0){toast("新しい見積額を入れてください");return}
@@ -6996,6 +7055,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.183",text:"案件に「受注前に戻す（受注していなかった）」と、営繕以外の「仕事番号を直す（入れ間違い）」を付けました。引渡のあとに間違いに気づいても、理由を入れて直せます。前の値は直しの記録に残ります。"},
  {v:"1.50.180",text:"日付を消すボタンを付けました。案件の「受注日・失注日・理由を直す」に「受注日を消す（受注していない）」「失注日を消す」、ToDoの期限に「期限を消す（期限なし）」、タスクリクエストの期限に「期限なし」。iPhoneでも日付の欄を空にできます。"},
  {v:"1.50.179",admin:true,text:"ホームの売上報告（今月の受注）のすぐ下に「各社のHUBの動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
  {v:"1.50.178",text:"売上報告の確定前の月の「毎日の確認（確定前）」は、担当のうち1人でも3日以内に見直していれば押せるようにしました（前は全員そろわないと押せませんでした。完工がなく数字が動かない担当もいるため）。見直しが古い担当は赤の目印で出ます。1人も見直していないときは押せません。会社の数字の更新日が3日より前のときは、今までどおり押せません。"},

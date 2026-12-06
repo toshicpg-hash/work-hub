@@ -59,7 +59,7 @@ const check=async(n,fn)=>{await fn();results.push(n);console.log('PASS',n)};
     fix:[{'受付番号':'U-9201','物件':'見本ハイツ','部屋':'101','担当':'見本 太郎','日付':'2026-12-01','種類':'見積額を変更','金額':126500,'区分':'1,265,000円→126,500円・見本 太郎（桁を入れ間違えた）・2026-12-01T11:00:00.000Z'},
          {'受付番号':'U-9201','物件':'見本ハイツ','部屋':'101','担当':'見本 太郎','日付':'2026-11-10','種類':'入金額を変更','金額':1,'区分':'古い'}]},
     {ok:true,s:{name:'見本 次郎',company:'AT',sheetId:'s2'},cases:[],fix:[{'受付番号':'U-9301','物件':'見本荘','部屋':'2','担当':'見本 次郎','日付':'2026-11-30','種類':'入金額を変更','金額':100000,'区分':'11/10の入金 1,000,000円→100,000円（桁を入れ間違えた）'}]}]};BF.go('home')});
-  const box=p.locator('#home-fixes');assert.equal(await box.count(),1);assert.match(await box.locator('summary').textContent(),/金額の直し（見積額・入金額・請求額）直近14日・2件/);
+  const box=p.locator('#home-fixes');assert.equal(await box.count(),1);assert.match(await box.locator('summary').textContent(),/直しの記録（金額・受注前に戻す・仕事番号）直近14日・2件/);
   await box.locator('summary').click();const t=await box.textContent();
   assert.match(t,/12\/1\s*CP\s*見本 太郎U-9201\s*見本ハイツ 101見積額\s*1,265,000円→126,500円/);assert.match(t,/11\/30\s*AT\s*見本 次郎U-9301\s*見本荘 2入金額\s*11\/10の入金 1,000,000円→100,000円/);assert.doesNotMatch(t,/古い/);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow at 400px');
