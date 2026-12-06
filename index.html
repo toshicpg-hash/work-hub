@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.181" title="使い方マニュアルを開く">v1.50.181・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.181" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.182" title="使い方マニュアルを開く">v1.50.182・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.182" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.181"></script>
+<script src="./share-management.js?v=1.50.182"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.181"></script>
-<script src="./calendar-view-scope.js?v=1.50.181"></script>
+<script src="./view-scope.js?v=1.50.182"></script>
+<script src="./calendar-view-scope.js?v=1.50.182"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -680,7 +680,7 @@ const SCHEMA_VERSION=2;
 const CASE_DEFAULTS=()=>({company:"",addr:"",items:[],note:"",symptom:"",planDate:"",planTime:"",planEnd:"",cancelledAt:"",cancelReason:"",estAmount:null,estSentDate:"",siteDate:"",lossReason:"",lossDate:"",holdDate:"",orderDate:"",jobNo:"",billingTenant:"入居者に直接",handedDate:"",gcal:null,builtDate:"",billDate:"",billAmount:null,billTo:"",payDue:"",payments:[],paidDate:"",payLog:[]});
 const TODO_DEFAULTS=()=>({title:"",due:"",tantou:"",done:false});
 const RECEIPT_DEFAULTS=()=>({date:"",payee:"",item:"",amount:null,company:"CP",method:"立替",cardId:"",cat:"材料費",caseId:"",site:"",jobNo:"",note:"",photos:[],pext:{},status:"未提出",claimNo:"",submitDate:"",settleDate:"",closeNo:"",createdAt:"",everSub:false,returnedFrom:"",edits:[],drive:{}});
-const RSET_DEFAULTS=()=>({name:"",payDays:{CP:4,CPY:2,AT:-1},to:{CP:"桜田",CPY:"桜田",AT:"大須"},useCard:false,cards:[],lastCo:"CP",noSeq:{}});
+const RSET_DEFAULTS=()=>({name:"",payDays:{CP:4,CPY:2,AT:-1},to:{CP:"",CPY:"",AT:""},useCard:false,cards:[],lastCo:"CP",noSeq:{}});
 const DATA_DEFAULTS=()=>({sheetId:"",sheetName:"",lastSync:"",rFolder:"",rShared:false,admin:false,folder:"",listId:"",staff:[],viewListId:"",viewEmail:""});
 const SETTINGS_DEFAULTS=()=>({rcpt:RSET_DEFAULTS(),data:DATA_DEFAULTS(),schedule:2,quote:3,reply:14,jobno:1,billAfter:3,payRule:"m1end",acctWait:3,gShow:null,gWrite:""});
 const withDefaults=(o,defs)=>{for(const k in defs)if(o[k]===undefined)o[k]=defs[k];return o};
@@ -2161,7 +2161,11 @@ const mdw=s=>{const d=parseYmd(s);return (d.getMonth()+1)+"月"+d.getDate()+"日
 const GOOGLE_CLIENT_ID="766726293537-1e4kdsqmoit29rbvh559fnmha3q0s6up.apps.googleusercontent.com";
 const GSCOPE="https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events";
 const G={token:"",exp:0,scope:"",cals:null,pending:null,readEpoch:0,email:""};
-const GNAMES={"only.1.mybrand@gmail.com":"黒木","h-kuroki@cleanpapa.com":"黒木","toshi.cpg@gmail.com":"社長"};
+/* v1.50.182 社長OK（12/6、クロ経由）：前は専務・社長のGmailとカレンダーの名前をコードに書いていた（GNAMES）。公開ファイルに実在のアドレスを置かないよう、
+   社員一覧（社長の端末）・見る人用一覧（見る人の端末）のGmailと名前から付ける。社長のカレンダーは「社長」。最初に表示するのは前と同じく社長と全社の人（専務）のカレンダー */
+const calOwnerPerson=id=>{const k=String(id||"").trim().toLowerCase();if(!k.includes("@"))return null;return (D().staff||[]).concat(ui.viewList||[]).find(p=>p&&!p.removed&&p.email&&String(p.email).trim().toLowerCase()===k)||null};
+const calKnownName=id=>{if(eq(id,ADMIN_ACCOUNT))return BOSS_LABEL;const p=calOwnerPerson(id);return p?dispName(p):""};
+const calDefaultOn=id=>{if(eq(id,ADMIN_ACCOUNT))return true;const p=calOwnerPerson(id);return !!p&&p.role==="全社"};
 const gSignedIn=()=>!!G.token&&Date.now()<G.exp;
 /* Must be called directly from a tap so the Google window is not blocked */
 /* withData adds the Sheets / drive.file scopes; they are asked for only when the 記録 feature is used (like PAPA HUB's connectForSync) */
@@ -2202,7 +2206,7 @@ async function gApi(path,opt){
 const POPUP_HELP=again=>"Googleの画面を開けませんでした。Chromeの上に「ポップアップがブロックされました」と出たら「常に表示」を押してから、"+again+"（iPhoneは「設定」→「アプリ」→「Safari」で「ポップアップブロック」をオフ）";
 const gMsg=err=>{const m=err&&err.message;return m==="gis"?"Googleの読み込みができません。通信を確認してください":m==="denied"?"許可されませんでした":m==="popup"?POPUP_HELP("もう一度押してください（同期なら「Googleとまとめて同期」）"):m==="closed"?"Googleの画面が閉じられました":
   m==="signin"?"もう一度「Googleとまとめて同期」を押してください":m==="nowrite"?"「"+GSHARED+"」カレンダーの共有がまだです。社長に共有してもらい、Gmailの招待メールで承諾してから、もう一度「Googleとまとめて同期」を押してください":err&&err.name==="AbortError"?"時間切れ":err&&err.status===403?"権限がありません":err&&err.status===404?"見つかりません":"通信できませんでした"};
-const gCalName=c=>c.primary?"自分":GNAMES[c.id]||c.summaryOverride||c.summary||c.id;
+const gCalName=c=>c.primary?"自分":calKnownName(c.id)||c.summaryOverride||c.summary||c.id;
 /* v1.50.27 社長の端末：社員一覧の Gmail と同じカレンダー（社員本人のカレンダー）を、社長の Google カレンダーの中だけ社員の名前で表示する
    （カレンダー一覧の「表示名」summaryOverride を変える。持ち主の名前・予定・共有は変えない）。
    この操作のときだけ、追加の許可（カレンダーの一覧の変更）をもらう。同期で使う許可は変えない */
@@ -2283,7 +2287,7 @@ function calPersonAutoList(){
 /* 表示するカレンダーの設定で、自動の人のカレンダーのチェックを外したもの（その人には足さない） */
 const gAutoOff=()=>Array.isArray(DB.settings.gAutoOff)?DB.settings.gAutoOff:[];
 const gShowIds=()=>{const saved=Array.isArray(DB.settings.gShow)?DB.settings.gShow:null,hub=gHubId();
-  let base=saved||(G.cals||[]).filter(c=>c.primary||c.name===GSHARED||GNAMES[c.id]).map(c=>c.id);
+  let base=saved||(G.cals||[]).filter(c=>c.primary||c.name===GSHARED||calDefaultOn(c.id)).map(c=>c.id);
   if(saved&&saved.length&&hub&&gHubAuto()&&!DB.settings.gHubOff&&!saved.some(id=>gIdKey(id)===gIdKey(hub)))base=base.concat(hub);
   if((!saved||saved.length)&&gHubAuto()){const extra=gMappedIds().filter(id=>!base.some(b=>gIdKey(b)===gIdKey(id)));if(extra.length)base=base.concat(extra);}
   /* v1.50.25 自動の人のカレンダーも表示に入れる（表示の設定でチェックを外した人・全部外したときは足さない） */
@@ -2999,7 +3003,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.181";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.182";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3219,7 +3223,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.181" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.182" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3863,6 +3867,8 @@ async function sharedCheck(id){
   /* v1.50.84 社長が書いた設定（地図の候補キー）を受け取る */
   if(!D().admin&&Array.isArray(rows[STAFFSET_TAB])&&JSON.stringify((rows[STAFFSET_TAB][0]||[]).map(String))===JSON.stringify(STAFFSET_COLS)){
     const k=hubSetGet(rows[STAFFSET_TAB],PLACES_KEY);if(k!==placesKey()){D().placesKey=k;save()}
+    /* v1.50.182 精算書の送り先（社長が配った分）：端末の送り先が空の会社だけ埋める */
+    {const r=String(hubSetGet(rows[STAFFSET_TAB],RCPT_TO_KEY)||"").trim();if(r!==rcptToRaw()){D().rcptToSet=r;save()}rcptToFill()}
     /* v1.50.144 社長が書いた見る人用一覧のID（見る人の記録シートにだけ書かれる） */
     const vo=sheetIdOf(hubSetGet(rows[STAFFSET_TAB],HUBSET_VIEW));if(vo!==(D().viewOffer||"")){D().viewOffer=vo;save()}}
   /* v1.50.83 会社の住所を受け取る（社長が書いた分） */
@@ -4139,6 +4145,7 @@ async function adminSync(log){
   {const a=officeParse(hubSetGet(listV[HUBSET_TAB],OFFICE_KEY));if(JSON.stringify(a)!==JSON.stringify(officeAddrs())){d.officeAddrs=a;save()}}
   /* v1.50.84 Googleの場所の候補のキー */
   {const k=hubSetGet(listV[HUBSET_TAB],PLACES_KEY);if(k!==placesKey()){d.placesKey=k;save()}}
+  {const r=String(hubSetGet(listV[HUBSET_TAB],RCPT_TO_KEY)||"").trim();if(r!==rcptToRaw()){d.rcptToSet=r;save()}rcptToFill()}
   {const a=ordInParse(hubSetGet(listV[HUBSET_TAB],ORDIN_KEY));if(JSON.stringify(a)!==JSON.stringify(d.ordInputs||[])){d.ordInputs=a;save()}}
   {const raw=hubSetGet(listV[HUBSET_TAB],SALES_ED_KEY),ids=raw?raw.split(",").map(x=>x.trim()).filter(Boolean):null;if(ids&&JSON.stringify(ids)!==JSON.stringify(d.salesEditors||[])){d.salesEditors=ids;save()}}
   return found;
@@ -5470,8 +5477,14 @@ const officeRows=()=>[OFFICE_COLS,...officeAddrs().map(a=>[a.name,a.addr])];
 /* v1.50.84 Googleの場所の候補のキー。社長が社員一覧の「HUBの設定」の「地図の候補キー」に入れる（コードには書かない）。社長の同期で社員の記録シートの「HUBの設定」タブに書く。
    キーはGoogle Cloudで、使えるサイトを toshicpg-hash.github.io だけ・使える機能を Places API (New) だけに絞ってある前提 */
 const PLACES_KEY="地図の候補キー",STAFFSET_TAB="HUBの設定",STAFFSET_COLS=["項目","値"];
+/* v1.50.182 社長OK（12/6、クロ経由）：精算書の送り先（経理の担当）の初期値は、前はコードに名字を書いていた。社長が社員一覧の「HUBの設定」の「精算書の送り先」に
+   「CP｜○○」のように会社ごとに1行ずつ入れ、社長の同期で全員の記録シートの「HUBの設定」に配る。端末の送り先が空の会社だけ、これで埋める（入れてある値は変えない） */
+const RCPT_TO_KEY="精算書の送り先";
+const rcptToParse=raw=>{const o={};String(raw||"").split(/\n+|\s*／\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.split(/[｜|]/);const co=String(m[0]||"").trim().toUpperCase(),v=m.slice(1).join("|").trim();if(COMPANIES.includes(co)&&v&&!o[co])o[co]=v.slice(0,40)});return o};
+const rcptToRaw=()=>String(D().rcptToSet||"").trim();
+function rcptToFill(){const map=rcptToParse(rcptToRaw()),S=RS();let ch=false;for(const co of COMPANIES){if(!String(S.to[co]||"").trim()&&map[co]){S.to[co]=map[co];ch=true}}if(ch)save();return ch}
 const placesKey=()=>String(D().placesKey||"").trim();
-const staffSetRows=()=>[STAFFSET_COLS,...(placesKey()?[[PLACES_KEY,placesKey()]]:[])];
+const staffSetRows=()=>[STAFFSET_COLS,...(placesKey()?[[PLACES_KEY,placesKey()]]:[]),...(rcptToRaw()?[[RCPT_TO_KEY,rcptToRaw()]]:[])];
 const namesRows=staff=>[NAMES_COLS,...(staff||[]).filter(s=>!s.removed&&s.sheetId&&s.name).map(s=>[String(s.name).trim(),String(s.company||""),s.sheetId,String(s.role||""),String(s.email||"").trim()?mailKey(s.email):""])];
 /* 社長の同期のあと：社員一覧が前に書いたときから変わっていれば、全員の記録シートに書き直す（同じなら何もしない） */
 async function namesAfterSync(){

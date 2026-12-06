@@ -4,9 +4,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 process.env.TZ='Asia/Tokyo';
 const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 const source=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const KEY='));
-const hook=`globalThis.app={get db(){return DB},G,gAuthorize,gLoadCalendars,gShowIds,gReadOne,gReadRange,gWriteCal,gWritable,gSettings,gSafeData,gKeepLoad,gKeepSave,gcalRange,gcalByDay,gcalStatus,gSyncAll,gcalCache,gResetReads,gCleanReadPrefs,ui,go,render,isAdminDevice,setupCalendarScope(){D().sheetId='synthetic-own';D().nameProfile={sheetId:'synthetic-own',name:'合成本人',company:'CP',role:'社員'};CPGCalendarScope.save(localStorage,scopeIdentity(),[{id:'shared@example.test',work:true,mode:'person',company:'CP',person:'synthetic-own'},{id:'only.1.mybrand@gmail.com',work:true,mode:'person',company:'CP',person:'synthetic-own'}]);}};`;
+const hook=`globalThis.app={get db(){return DB},G,gAuthorize,gLoadCalendars,gShowIds,gReadOne,gReadRange,gWriteCal,gWritable,gSettings,gSafeData,gKeepLoad,gKeepSave,gcalRange,gcalByDay,gcalStatus,gSyncAll,gcalCache,gResetReads,gCleanReadPrefs,ui,go,render,isAdminDevice,setupCalendarScope(){D().sheetId='synthetic-own';D().nameProfile={sheetId:'synthetic-own',name:'合成本人',company:'CP',role:'社員'};CPGCalendarScope.save(localStorage,scopeIdentity(),[{id:'shared@example.test',work:true,mode:'person',company:'CP',person:'synthetic-own'},{id:'zensha@example.test',work:true,mode:'person',company:'CP',person:'synthetic-own'}]);}};`;
 new vm.Script(source);
-const OWNER='toshi.cpg@gmail.com', STAFF='only.1.mybrand@gmail.com', SHARED='shared@example.test', KEEP='workhub_gcal_last_v1', KEY='workhub_proto_v1';
+const OWNER='toshi.cpg@gmail.com', STAFF='zensha@example.test', SHARED='shared@example.test', KEEP='workhub_gcal_last_v1', KEY='workhub_proto_v1';
 const TODAY='2026-10-26', NOW=Date.parse(TODAY+'T03:00:00Z');
 const plain=x=>JSON.parse(JSON.stringify(x));
 const cal=(id,primary=false,name=id)=>({id,primary,summary:name,accessRole:'owner'});
@@ -16,7 +16,7 @@ const evt=(id,title=id)=>({private:false,calendarId:id,calendar:id,title,locatio
 const kept=(events,policy=2)=>({policy,at:NOW,from:'2026-09-01',to:'2026-11-30',data:{events,calendars:events.map(e=>e.calendar),sources:events.map(e=>({id:e.calendarId,name:e.calendar}))}});
 function boot({gShow=null,gWrite=SHARED,cache=null,storage:input,calendars=ownerList,fetcher}={}){
  const storage=new Map(input||[]),listeners={},els={},requests=[];
- if(!storage.has(KEY))storage.set(KEY,JSON.stringify({schemaVersion:2,seq:0,rseq:0,cases:[],todos:[],receipts:[],unknown:{preserve:true},settings:{gShow,gWrite}}));
+ if(!storage.has(KEY))storage.set(KEY,JSON.stringify({schemaVersion:2,seq:0,rseq:0,cases:[],todos:[],receipts:[],unknown:{preserve:true},settings:{gShow,gWrite,data:{staff:[{name:'例題 太郎',email:STAFF,sheetId:'sheetZ',role:'全社',company:'CP'}]}}}));
  if(cache)storage.set(KEEP,JSON.stringify(cache));
  for(const k of ['toshi_v5','toshi_hub_safe_v1'])if(!storage.has(k))storage.set(k,'PAPA_UNCHANGED');
  const el=id=>els[id]||(els[id]={innerHTML:'',textContent:'',hidden:false,value:'',dataset:{},addEventListener(){},querySelectorAll(){return[]},querySelector(){return null},setAttribute(){},insertAdjacentHTML(){}});
