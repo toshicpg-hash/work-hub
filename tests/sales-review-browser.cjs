@@ -47,7 +47,7 @@ async function main(){
   const tbl=await p.textContent(card+' .sales-st');assert.match(tbl,/見本A最終見直し なし/);assert.doesNotMatch(tbl,/営業外売上（見本）最終見直し/,'その他 row has no review');
   assert.equal(await p.locator(card+' .sales-rv.stale').count(),2);
   assert.equal(F['確定前の確認'],undefined,'nothing written yet');
-  /* トシさんの気づき（進藤GMが2つのボタンを取り違え）：見出し・説明・ボタンの言葉で分ける。何日押していないかを出す */
+  /* 社長の気づき（GMが2つのボタンを取り違え）：見出し・説明・ボタンの言葉で分ける。何日押していないかを出す */
   const pb=await p.textContent(card+' .sales-pchk');assert.match(pb,/10月分・毎日の確認（確定前・今日 24日）/);assert.match(pb,/毎日押すボタンです。/);assert.match(pb,/社長：まだ押していない/);
   assert.match(await b.textContent(),/^【毎日】10月（確定前）の今日の分を確認済みにする（社長）$/);
   const mb=await p.textContent(card+' .sales-mon');assert.match(mb,/この月の確認（月に1回）10月分/);assert.match(mb,/月に1回だけ押すボタンです。.*「毎日の確認（確定前）」とは別/);assert.match(mb,/【月1回】10月分を確認済みにする（社長）/);

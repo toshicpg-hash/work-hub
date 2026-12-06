@@ -50,10 +50,10 @@ async function main(){
  const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.clock.install({time:new Date('2026-11-23T10:00:00Z')});await p.goto(origin+'/');await p.waitForFunction(()=>!!window.OI);
  await p.evaluate(({SALES,IN_A,IN_B})=>{const d=OI.db.settings.data;d.admin=true;d.salesId=SALES;OI.G.token='t';OI.G.exp=Date.now()+3600e3;OI.G.scope=OI.DSCOPE+' '+OI.GSCOPE;
-  d.ordInputs=OI.ordInParse('伊藤｜https://docs.google.com/spreadsheets/d/'+IN_A+'/edit｜CP,CPY\n橋本｜'+IN_B+'｜AT');OI.save()},{SALES,IN_A,IN_B});
+  d.ordInputs=OI.ordInParse('見本｜https://docs.google.com/spreadsheets/d/'+IN_A+'/edit｜CP,CPY\n試験｜'+IN_B+'｜AT');OI.save()},{SALES,IN_A,IN_B});
  await check('設定の読み方（名前｜IDかURL｜会社）',async()=>{
-  const a=await p.evaluate(()=>OI.ordInParse('伊藤｜aaaaaaaaaaaaaaaaaaaaaaaa｜CP、CPY\n\nbbbbbbbbbbbbbbbbbbbbbbbb\nだめ｜短い'));
-  assert.deepEqual(a,[{name:'伊藤',id:'aaaaaaaaaaaaaaaaaaaaaaaa',cos:['CP','CPY']},{name:'',id:'bbbbbbbbbbbbbbbbbbbbbbbb',cos:['CP','CPY','AT']}]);
+  const a=await p.evaluate(()=>OI.ordInParse('見本｜aaaaaaaaaaaaaaaaaaaaaaaa｜CP、CPY\n\nbbbbbbbbbbbbbbbbbbbbbbbb\nだめ｜短い'));
+  assert.deepEqual(a,[{name:'見本',id:'aaaaaaaaaaaaaaaaaaaaaaaa',cos:['CP','CPY']},{name:'',id:'bbbbbbbbbbbbbbbbbbbbbbbb',cos:['CP','CPY','AT']}]);
  });
  await check('同期：まだ無い日は入れて「反映済み」、同じは「同じ」、直す行は「確認待ち」、形がおかしい行は「見送り」',async()=>{
   const r=await p.evaluate(async()=>{await OI.salesLoad();return OI.ordInReflect()});

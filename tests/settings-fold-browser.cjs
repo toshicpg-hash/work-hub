@@ -35,7 +35,7 @@ async function main(){
    assert.ok(!(await p.isVisible('#setForm')));
    assert.ok(await overflow(p)<=0);
   });
-  /* v1.50.55 トシさんの指示で、集計のまとまり（見積と受注・未入金・担当別・失注の理由・依頼の種類別）も畳める。最初は畳み、見出しは見える */
+  /* v1.50.55 社長の指示で、集計のまとまり（見積と受注・未入金・担当別・失注の理由・依頼の種類別）も畳める。最初は畳み、見出しは見える */
   await check('集計のまとまりは最初は畳み、見出し（「タップして開く ▼」）は見える '+width+'px',async()=>{
    assert.ok(await p.isVisible('h2:text("未入金")'));
    assert.ok(await p.isVisible('h2:text-matches("月の見積と受注")'));
