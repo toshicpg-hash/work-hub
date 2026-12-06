@@ -19,7 +19,7 @@ async function context(width,db){
   if(u.startsWith('https://www.googleapis.com/')){requests.push({url:u,method:r.request().method()});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({items:[]})})}
   return r.fulfill({status:200,body:''});
  });
- const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-10-25T03:00:00Z')});await p.goto(origin+'/');await p.waitForFunction(()=>!!window.testHub);await require('./scope-selection-helper').allPeople(p);await p.evaluate(()=>testHub.photoPut('keep-photo-key',new Blob(['original-photo-bytes'],{type:'image/jpeg'})));
+ const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept()); /* v1.50.184 「○○を済みにする」の確認の画面 */await p.clock.install({time:new Date('2026-10-25T03:00:00Z')});await p.goto(origin+'/');await p.waitForFunction(()=>!!window.testHub);await require('./scope-selection-helper').allPeople(p);await p.evaluate(()=>testHub.photoPut('keep-photo-key',new Blob(['original-photo-bytes'],{type:'image/jpeg'})));
  return {c,p,errors,requests};
 }
 const check=async(name,fn)=>{await fn();results.push(name);console.log('PASS',name)};

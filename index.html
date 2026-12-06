@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.183" title="使い方マニュアルを開く">v1.50.183・12/6更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.183" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.184" title="使い方マニュアルを開く">v1.50.184・12/7更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.184" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.183"></script>
+<script src="./share-management.js?v=1.50.184"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.183"></script>
-<script src="./calendar-view-scope.js?v=1.50.183"></script>
+<script src="./view-scope.js?v=1.50.184"></script>
+<script src="./calendar-view-scope.js?v=1.50.184"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -1819,12 +1819,23 @@ const caseFixOne=c=>!!(c&&!c.ro&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.
 const unhandable=c=>caseFixOne(c)&&!c.cancelledAt&&UNHAND_STAGES.includes(c.stage)&&!!c.orderDate&&!c.builtDate&&!c.billDate&&!(c.payments||[]).length;
 const jobFixable=c=>caseFixOne(c)&&!isEizen(c)&&!c.cancelledAt&&JOBFIX_STAGES.includes(c.stage);
 const unhandTo=c=>c.estSentDate?"quoted":c.siteDate?"site":"new";
-const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更"};
-const caseFixText=x=>x.text||(x.kind==="unhand"
+const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し"};
+/* v1.50.184 社員（GM、12/7 8:34）の要望：「立会を済みにする」を誤って押すと、実際には立会していないのに済みになり、戻せない（決まりごとNo.88）。
+   ・「○○を済みにする」を押したときに確認の画面を出す（iPhone・Androidとも端末の標準の確認の画面。No.89）
+   ・済みにしたあと、見積を出す前（段階が「現地確認済」）なら「○○の済みを取り消す（受付に戻す）」で受付に戻す。立会の箇所・写真・メモは消さない。
+     前の実施日・取り消した日時・人を直しの記録（caseFix）に残し、記録シートの「入金」タブに「済みを取り消し」の行で出す（記録シートから戻すときに読み戻す） */
+const unsitable=c=>caseFixOne(c)&&c.stage==="site"&&!c.cancelledAt&&!c.estSentDate&&!c.orderDate;
+function unsitePanel(c){
+  if(!unsitable(c))return "";const nm=TYPES[c.type].site;
+  return '<details class="fixbox unsite"'+(ui.unsiteOpen===c.id?' open':'')+'><summary>'+h(nm)+'の済みを取り消す（まちがえて押したとき）</summary>'+
+    '<p class="note" style="margin:0">実際にはまだ'+h(nm)+'をしていないのに「済み」にしてしまったときに使います。段階を「受付」に戻し、実施日（'+h(c.siteDate?mdh(c.siteDate):"なし")+'）を外します。'+(isTaikyo(c)?'入れた箇所・':'')+'写真・メモは消しません。取り消した日時・人は、この案件の「直しの記録」に残ります。見積を出したあとは使えません。</p>'+
+    '<div class="row"><button class="btn sm" type="button" data-act="unsite">'+h(nm)+'の済みを取り消す</button></div></details>';
+}
+const caseFixText=x=>x.text||(x.kind==="unsite"?(x.siteName||"実施")+"の済みを取り消し（実施日 "+(x.before.siteDate||"なし")+"）→受付":x.kind==="unhand"
   ?(STAGES[x.before.stage]||x.before.stage)+"→"+(STAGES[x.after.stage]||x.after.stage)+"・受注日 "+(x.before.orderDate||"なし")+"・仕事番号 "+(x.before.jobNo||"なし")+"・引渡日 "+(x.before.handedDate||"なし")
   :"仕事番号 "+(x.before.jobNo||"なし")+"→"+(x.after.jobNo||"なし"))+"・"+(x.by||"")+(x.reason?"（"+x.reason+"）":"");
 function caseFixHistory(c){const log=Array.isArray(c.caseFix)?c.caseFix:[];if(!log.length)return "";
-  return '<details class="panel casefix-hist"><summary>直しの記録（受注前に戻す・仕事番号）'+log.length+'件</summary><ol class="hist">'+log.map(x=>'<li><span class="num">'+h(md(x.day||String(x.at||"").slice(0,10)))+(String(x.at||"").length>10?' '+h(hm(new Date(x.at))):'')+'</span>　<b>'+h(caseFixKind[x.kind]||x.kind)+'</b>　'+h(caseFixText(x))+'</li>').join("")+'</ol></details>';}
+  return '<details class="panel casefix-hist"><summary>直しの記録 '+log.length+'件</summary><ol class="hist">'+log.map(x=>'<li><span class="num">'+h(md(x.day||String(x.at||"").slice(0,10)))+(String(x.at||"").length>10?' '+h(hm(new Date(x.at))):'')+'</span>　<b>'+h(caseFixKind[x.kind]||x.kind)+'</b>　'+h(caseFixText(x))+'</li>').join("")+'</ol></details>';}
 function unhandPanel(c){
   if(!unhandable(c))return "";const to=unhandTo(c);
   return '<details class="fixbox unhand"'+(ui.unhandOpen===c.id?' open':'')+'><summary>受注前に戻す（受注していなかった）</summary>'+
@@ -1957,7 +1968,7 @@ function vDetail(){
   (c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site")?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
   (caseIdentityEditable(c)?'<div class="row"><button class="btn" type="button" data-caseidentity="'+h(c.id)+'">物件名・号室を直す</button></div>':'')+
   stepBar(c)+'</section>'+
-  caseDateWarning(c)+act+estFixPanel(c)+jobFixPanel(c)+unhandPanel(c)+
+  caseDateWarning(c)+act+unsitePanel(c)+estFixPanel(c)+jobFixPanel(c)+unhandPanel(c)+
   (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+caseFixHistory(c)+
   '<div class="panel"><h3>受付内容</h3><dl class="kv">'+
     '<dt>住所</dt><dd>'+(c.addr?h(c.addr)+' <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:4px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(c.addr)+'">地図を開く</a>':'—')+
@@ -3042,7 +3053,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.183";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.184";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3262,7 +3273,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.183" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.184" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3958,7 +3969,7 @@ async function sharedRestore(){
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
       else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
-      else if(k==="受注前に戻す"||k==="仕事番号を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":"jobfix",at,day:at,text:str(p["区分"])});
+      else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":"jobfix",at,day:at,text:str(p["区分"])});
       else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
       else if(k==="請求額を変更"){const m=str(p["区分"]).match(/^([\d,]+)円→([\d,]+)円(?:・([^（]*))?(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"billFix",at,from:m?n(m[1]):null,to:Number(p["金額"])||(m?n(m[2]):null),dates:m&&m[3]||"",reason:m&&m[4]||""})}
       else c.payLog.push({kind:"noPay",at});}
@@ -6797,7 +6808,13 @@ document.addEventListener("click",e=>{
     if(!saveCaseChange(c,c.type==="kinkyu"?{planDate:d,planTime:time}:{planDate:d,planTime:time,planEnd:end}))return;
     render();toast(d+" "+(c.type==="kinkyu"?time:planRange(c))+"（日本時間）に"+TYPES[c.type].site+"の予定を入れました");return;
   }
-  if(a==="site"){c.siteDate=val("d_site")||todayS();c.stage="site";save();render();toast(TYPES[c.type].site+"を済みにしました");return}
+  if(a==="site"){const d=val("d_site")||todayS();if(!confirm(c.id+" ／ "+c.property+" "+c.room+"\n"+TYPES[c.type].site+"を済みにしますか？\n実施日 "+mdh(d)))return;
+    c.siteDate=d;c.stage="site";save();render();toast(TYPES[c.type].site+"を済みにしました");return}
+  if(a==="unsite"){if(caseSaveGuard()||!unsitable(c))return;ui.unsiteOpen=c.id;const nm=TYPES[c.type].site;
+    if(!confirm(c.id+" ／ "+c.property+" "+c.room+"\n"+nm+"の済みを取り消して、受付に戻しますか？\n実施日 "+(c.siteDate||"なし")+" を外します。"))return;
+    const x={kind:"unsite",at:new Date().toISOString(),day:todayS(),by:fixWho(),reason:"",siteName:nm,before:{stage:"site",siteDate:c.siteDate||""},after:{stage:"new",siteDate:""}};x.text=caseFixText(x);
+    if(!saveCaseChange(c,{stage:"new",siteDate:"",caseFix:[...(Array.isArray(c.caseFix)?c.caseFix:[]),x]}))return;
+    ui.unsiteOpen=null;render();toast(nm+"の済みを取り消して、受付に戻しました",6000);return}
   if(a==="rushwin"){c.orderDate=todayS();c.stage="won";save();render();toast("受注にしました。Accessへ引き渡してください");return}
   if(a==="quote"){
     if(!(isTaikyo(c)&&c.items.length)){const v=val("d_est");if(v===""){toast("見積額を入力してください");return}c.estAmount=Number(v)}
@@ -7055,6 +7072,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.184",text:"「立会を済みにする」（現地調査なども同じ）を押したときに、確認の画面が出るようにしました。まちがえて済みにしたときは、見積を出す前なら「立会の済みを取り消す」で受付に戻せます。"},
  {v:"1.50.183",text:"案件に「受注前に戻す（受注していなかった）」と、営繕以外の「仕事番号を直す（入れ間違い）」を付けました。引渡のあとに間違いに気づいても、理由を入れて直せます。前の値は直しの記録に残ります。"},
  {v:"1.50.180",text:"日付を消すボタンを付けました。案件の「受注日・失注日・理由を直す」に「受注日を消す（受注していない）」「失注日を消す」、ToDoの期限に「期限を消す（期限なし）」、タスクリクエストの期限に「期限なし」。iPhoneでも日付の欄を空にできます。"},
  {v:"1.50.179",admin:true,text:"ホームの売上報告（今月の受注）のすぐ下に「各社のHUBの動き」を足しました。会社ごとに、今月と前日の見積提出・受注・失注の件数と見積額、受注率が出ます。ホームの「今日のまとめ」はタイルを小さくし、スマホでは3列にしました。"},
