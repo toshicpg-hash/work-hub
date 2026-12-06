@@ -69,7 +69,7 @@ const overflow=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth
   assert.equal(x.caseFix.length,1);const f=x.caseFix[0];
   assert.deepEqual([f.kind,f.by,f.reason,f.day,f.before,f.after],['unhand','見本 太郎','まだ見積の返事待ちだった','2026-12-06',{stage:'handed',orderDate:'2026-11-19',jobNo:'90001',handedDate:'2026-11-20'},{stage:'quoted',orderDate:'',jobNo:'',handedDate:''}]);
   assert.match(f.text,/^引渡済・施工中→見積提出済・受注日 2026-11-19・仕事番号 90001・引渡日 2026-11-20・見本 太郎（まだ見積の返事待ちだった）$/);
-  const t=await p.textContent('main');assert.match(t,/次にやること：結論を付ける/);assert.match(t,/直しの記録（受注前に戻す・仕事番号）1件/);
+  const t=await p.textContent('main');assert.match(t,/次にやること：結論を付ける/);assert.match(t,/直しの記録 1件/);
   await p.$eval('details.casefix-hist',x=>x.open=true);assert.match(await p.textContent('details.casefix-hist'),/12\/6 20:00\s*受注前に戻す\s*引渡済・施工中→見積提出済/);
   assert.equal(await p.locator('details.unhand').count(),0,'not shown again after reverting');
   assert.ok(await overflow(p)<=0,'no horizontal overflow at 400px');
@@ -121,7 +121,7 @@ const overflow=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth
   await e.p.evaluate(async()=>{await UH.sharedRestore()});
   const x=await cs(e.p,'U-9403');assert.equal(x.jobNo,'90004');assert.deepEqual(x.caseFix.map(f=>[f.kind,f.day,f.text]),[['jobfix','2026-12-06','仕事番号 90003→90004・見本 太郎（番号を1つ入れ間違えた）']]);
   const y=await cs(e.p,'U-9401');assert.equal(y.stage,'quoted');assert.equal(y.caseFix[0].kind,'unhand');
-  await open(e.p,'U-9401');assert.match(await e.p.textContent('main'),/直しの記録（受注前に戻す・仕事番号）1件/);
+  await open(e.p,'U-9401');assert.match(await e.p.textContent('main'),/直しの記録 1件/);
   assert.deepEqual(e.errors,[]);await e.c.close();
  });
  assert.deepEqual(d.errors,[]);await d.c.close();
