@@ -1831,7 +1831,7 @@ const caseDateFields=c=>Object.fromEntries(['orderDate','lossDate','lossReason',
 function caseDateEditable(c){return !!(c&&!c.ro&&['new','site','quoted','hold','won','lost'].includes(c.stage)&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.cases.find(x=>x.id===c.id)===c);}
 function caseDateHistory(c){return Array.isArray(c.dateCorrections)&&c.dateCorrections.length?'<details class="panel"><summary>受注・失注の訂正履歴（この端末）</summary>'+c.dateCorrections.map(r=>'<div class="manual-history"><b>'+h(japanStamp(r.at))+'</b><p>'+h(r.kind==='cancel-to-lost'?'受注後取消から失注へ訂正':'日付・理由を訂正')+'</p><p>変更前：'+h(caseDateText(r.before||{}))+'</p><p>変更後：'+h(caseDateText(r.after||{}))+'</p></div>').join('')+'</details>':'';}
 function caseDateText(v){return '受注日 '+(v.orderDate||'なし')+' ／ 失注日 '+(v.lossDate||'なし')+' ／ 理由 '+(v.lossReason||'なし')+' ／ 段階 '+(STAGES[v.stage]||v.stage||'なし')+' ／ 取消日時 '+(v.cancelledAt?japanStamp(v.cancelledAt):'なし')+' ／ 取消理由 '+(v.cancelReason||'なし');}
-/* v1.50.180 トシさんの指示（12/6 9:06「不具合は年内でも構わずすぐ直さないとダメだよ」、クロ経由）：大平さん（12/6 8:14）が iPhone で「受注日・失注日・理由を直す」の受注日を空にできなかった。
+/* v1.50.180 トシさんの指示（12/6 9:06「不具合は年内でも構わずすぐ直さないとダメだよ」、クロ経由）：社員（CPY、12/6 8:14）が iPhone で「受注日・失注日・理由を直す」の受注日を空にできなかった。
    iPhone（iOS Safari）の日付の欄は、入っている日付を空にする操作が分かりにくい（「リセット」は最初の値に戻すだけのことがある）。そこで、消す前提の日付の欄の下に「○○を消す」ボタンを付け、押すと欄を空にする */
 const dateClearBtn=(id,label)=>'<button type="button" class="btn xs date-clear" data-date-clear="'+h(id)+'">'+h(label)+'</button>';
 let caseDateSession=null;
