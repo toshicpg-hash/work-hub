@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.186" title="使い方マニュアルを開く">v1.50.186・12/8更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.186" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.187" title="使い方マニュアルを開く">v1.50.187・12/8更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.187" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.186"></script>
+<script src="./share-management.js?v=1.50.187"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.186"></script>
-<script src="./calendar-view-scope.js?v=1.50.186"></script>
+<script src="./view-scope.js?v=1.50.187"></script>
+<script src="./calendar-view-scope.js?v=1.50.187"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -684,7 +684,7 @@ const diffDays=(a,b)=>Math.round((parseYmd(a)-parseYmd(b))/864e5);
 
 /* Stored-data defaults: when a field is added, give it a default here. withDefaults only fills keys that are missing */
 const SCHEMA_VERSION=2;
-const CASE_DEFAULTS=()=>({company:"",addr:"",items:[],note:"",symptom:"",planDate:"",planTime:"",planEnd:"",cancelledAt:"",cancelReason:"",estAmount:null,estSentDate:"",siteDate:"",lossReason:"",lossDate:"",holdDate:"",orderDate:"",jobNo:"",billingTenant:"入居者に直接",handedDate:"",gcal:null,builtDate:"",billDate:"",billAmount:null,billTo:"",payDue:"",payments:[],paidDate:"",payLog:[]});
+const CASE_DEFAULTS=()=>({parentId:"",addIds:[],company:"",addr:"",items:[],note:"",symptom:"",planDate:"",planTime:"",planEnd:"",cancelledAt:"",cancelReason:"",estAmount:null,estSentDate:"",siteDate:"",lossReason:"",lossDate:"",holdDate:"",orderDate:"",jobNo:"",billingTenant:"入居者に直接",handedDate:"",gcal:null,builtDate:"",billDate:"",billAmount:null,billTo:"",payDue:"",payments:[],paidDate:"",payLog:[]});
 const TODO_DEFAULTS=()=>({title:"",due:"",tantou:"",done:false});
 const RECEIPT_DEFAULTS=()=>({date:"",payee:"",item:"",amount:null,company:"CP",method:"立替",cardId:"",cat:"材料費",caseId:"",site:"",jobNo:"",note:"",photos:[],pext:{},status:"未提出",claimNo:"",submitDate:"",settleDate:"",closeNo:"",createdAt:"",everSub:false,returnedFrom:"",edits:[],drive:{}});
 const RSET_DEFAULTS=()=>({name:"",payDays:{CP:4,CPY:2,AT:-1},to:{CP:"",CPY:"",AT:""},useCard:false,cards:[],lastCo:"CP",noSeq:{}});
@@ -829,7 +829,7 @@ function roCase(r,x){
   const stage=STAGES[v("段階キー")]?v("段階キー"):Object.keys(STAGES).find(k=>STAGES[k]===v("段階"))||"new", paid=Number(v("入金済額"))||0;
   return Object.assign(CASE_DEFAULTS(),{ro:true,company:COMPANIES.includes(v("会社"))?v("会社"):"",owner:x.s.name,srcId:v("受付番号"),id:v("受付番号")+"・"+x.s.sheetId,type:typeKeyOf(v("種類")),stage,clientKind:"",client:v("依頼元"),property:v("物件"),room:v("部屋"),tantou:tantouLabel(v("担当"),x.s.sheetId),
     receivedAt:v("受付日時")||(d("受付日")?new Date(d("受付日")+"T00:00:00").toISOString():""),planDate:d("予定日"),planTime:v("予定時刻（日本時間）"),planEnd:(e=>HHMM.test(e)&&HHMM.test(v("予定時刻（日本時間）"))&&e>v("予定時刻（日本時間）")?e:"")(v("予定終了時刻（日本時間）")),cancelledAt:v("受注後取消日時"),cancelReason:v("受注後取消理由"),siteDate:d("実施日"),estAmount:num("見積額"),estSentDate:d("見積提出日"),holdDate:d("保留日"),lossDate:d("失注日"),lossReason:v("失注理由"),
-    orderDate:d("受注日"),jobNo:v("仕事番号"),handedDate:d("引渡日"),builtDate:d("施工完了日"),billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):""});
+    orderDate:d("受注日"),jobNo:v("仕事番号"),handedDate:d("引渡日"),builtDate:d("施工完了日"),billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",...addWorkParse(v("つながり"))});
 }
 function roBuild(data){
   const ok=corpByCo(data,corpCoNow()).filter(x=>x.ok);
@@ -1794,6 +1794,26 @@ function billFixPanel(c){
 const ESTFIX_STAGES=["quoted","hold","won","handed","working","built","billed","paid","lost"];
 const estFixable=c=>!!(c&&!c.ro&&!c.cancelledAt&&ESTFIX_STAGES.includes(c.stage)&&!(isTaikyo(c)&&c.items.length)&&DB.cases.filter(x=>x.id===c.id).length===1);
 const fixWho=()=>String((DB.settings.rcpt&&DB.settings.rcpt.name)||"").trim()||"この端末";
+/* v1.50.187 専務の回答（12/8、決まりごとNo.101）：1つの現場で現場管理表（仕事番号）が2つ以上になるとき（ミニテックのスーパー君の清算で中部本部と業務部に分かれる、
+   ミニミニ城西のANDPADで施工中の追加の発注書が出る など）は、HUBでは追加分を別の案件にし、物件名の後に「/追加工事」を付ける。1案件に番号を2つ持たせる形は作らない。
+   受注したあとの案件の画面に「追加工事の案件を作る」。会社・種類・依頼元・物件・部屋・住所・担当を引き継ぎ、新しい受付番号で受付から始める（見積額・仕事番号・日付は空）。
+   元の案件と新しい案件の両方に、お互いの受付番号を残す（記録シートの「案件」タブの「つながり」の列にも書き、取り込み直しでも戻る）。数字は別の案件として数える */
+const ADDWORK_SUFFIX="/追加工事";
+const addWorkText=c=>[c.parentId?"元の案件："+c.parentId:"",(c.addIds||[]).length?"追加工事："+c.addIds.join("・"):""].filter(Boolean).join("／");
+function addWorkParse(t){const out={parentId:"",addIds:[]};for(const part of String(t||"").split("／")){const m=part.match(/^(元の案件|追加工事)：(.+)$/);if(!m)continue;
+  if(m[1]==="元の案件")out.parentId=m[2].trim();else out.addIds=m[2].split("・").map(x=>x.trim()).filter(Boolean)}return out}
+const addWorkable=c=>!!(c&&!c.ro&&c.orderDate&&!c.cancelledAt&&DB.cases.filter(x=>x.id===c.id).length===1);
+function addWorkPanel(c){
+  if(!c||c.ro)return "";const kids=Array.isArray(c.addIds)?c.addIds:[];
+  const link=id=>DB.cases.some(x=>x.id===id)?'<button type="button" class="btn sm num" data-open="'+h(id)+'">'+h(id)+'</button>':'<span class="num">'+h(id)+'</span>';
+  const ties=(c.parentId?'<p class="note addwork-tie" data-addwork-parent="'+h(c.parentId)+'">この案件は '+link(c.parentId)+' の追加工事です。</p>':'')+
+    (kids.length?'<p class="note addwork-tie" data-addwork-kids="'+h(kids.join(","))+'">追加工事の案件：'+kids.map(link).join("・")+'</p>':'');
+  if(!addWorkable(c))return ties;
+  return ties+'<details class="fixbox addwork"'+(ui.addWorkOpen===c.id?' open':'')+'><summary>追加工事の案件を作る（仕事番号が別になるとき）</summary><div class="form">'+
+    '<label class="f">追加工事の種類<select id="d_addworktype">'+Object.entries(TYPES).map(([k,v])=>'<option value="'+k+'"'+(k===c.type?' selected':'')+'>'+v.label+'</option>').join("")+'</select></label></div>'+
+    '<div class="row"><button class="btn sm pri" type="button" data-act="addwork">追加工事の案件を作る</button></div>'+
+    '<p class="note" style="margin:0">現場管理表の仕事番号が別になる追加工事は、別の案件にします。会社・依頼元・物件・部屋・住所・担当を引き継ぎ、物件名の後に「'+ADDWORK_SUFFIX+'」を付けた新しい案件（新しい受付番号）を作ります。見積額・仕事番号・日付は空から入れてください。この案件と新しい案件の両方に、お互いの受付番号が残ります。</p></details>';
+}
 /* v1.50.185 小数の金額の知らせ（上の intYen の説明）。直し方は金額の種類で違う */
 function fracWarn(c){const f=fracAmts(c);if(!f.length)return "";
   const how=f.map(([k])=>k).filter((k,i,a)=>a.indexOf(k)===i).map(k=>k==="見積額"?"見積額は下の「見積額を直す」":k==="請求額"?"請求額は「請求額を直す」":k==="入金額"?"入金額は「入金額を直す」":"箇所の金額は立会の箇所の欄").join("、");
@@ -1981,7 +2001,7 @@ function vDetail(){
   (c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site")?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
   (caseIdentityEditable(c)?'<div class="row"><button class="btn" type="button" data-caseidentity="'+h(c.id)+'">物件名・号室を直す</button></div>':'')+
   stepBar(c)+'</section>'+
-  caseDateWarning(c)+fracWarn(c)+act+unsitePanel(c)+estFixPanel(c)+jobFixPanel(c)+unhandPanel(c)+
+  caseDateWarning(c)+fracWarn(c)+act+unsitePanel(c)+estFixPanel(c)+addWorkPanel(c)+jobFixPanel(c)+unhandPanel(c)+
   (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+caseFixHistory(c)+
   '<div class="panel"><h3>受付内容</h3><dl class="kv">'+
     '<dt>住所</dt><dd>'+(c.addr?h(c.addr)+' <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:4px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(c.addr)+'">地図を開く</a>':'—')+
@@ -3066,7 +3086,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.186";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.187";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3317,7 +3337,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.186" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.187" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3853,7 +3873,7 @@ const sheetIdOf=x=>{const m=String(x||"").match(/\/spreadsheets\/d\/([A-Za-z0-9_
 const fake=x=>String(x||"").includes("（架空）");
 
 /* What a person sends: the main points only — no memo, symptom or detailed address */
-const CASE_COLS=["受付番号","種類","段階","物件","部屋","依頼元","担当","受付日","予定日","実施日","見積額","受注日","仕事番号","施工完了日","請求日","請求額","入金予定日","入金済額","残額","遅れ日数","最終の動き","見積提出日","保留日","失注日","引渡日","入金日","段階キー","受付日時","会社","予定時刻（日本時間）","受注後取消日時","受注後取消理由","失注理由","予定終了時刻（日本時間）"];
+const CASE_COLS=["受付番号","種類","段階","物件","部屋","依頼元","担当","受付日","予定日","実施日","見積額","受注日","仕事番号","施工完了日","請求日","請求額","入金予定日","入金済額","残額","遅れ日数","最終の動き","見積提出日","保留日","失注日","引渡日","入金日","段階キー","受付日時","会社","予定時刻（日本時間）","受注後取消日時","受注後取消理由","失注理由","予定終了時刻（日本時間）","つながり"];
 const PAY_COLS=["受付番号","物件","部屋","担当","日付","種類","金額","区分"];
 const TODO_COLS=["内容","期限","担当","受付番号","物件","部屋","種類","状態"];
 const todoState=(due,day=todayS())=>{if(!due)return "期限なし";const n=diffDays(due,day);return n<0?"期限切れ":n===0?"今日":"今後"};
@@ -3869,7 +3889,7 @@ function corpLastMove(r){
 function dataRows(){
   const real=DB.cases.filter(c=>!fake(c.client)&&!fake(c.property));
   const cases=[CASE_COLS,...real.map(c=>[c.id,TYPES[c.type].label,STAGES[c.stage],c.property,c.room,c.client,c.tantou,c.receivedAt?ymd(new Date(c.receivedAt)):"",c.planDate,c.siteDate,estOf(c)??"",c.orderDate,c.jobNo,c.builtDate,c.billDate,c.billAmount??"",c.payDue,c.billDate?paidSum(c):"",c.billDate?Math.max(0,remainOf(c)):"",lateDays(c)||"",lastMove(c),
-    c.estSentDate,c.holdDate,c.lossDate,c.handedDate,(c.payments||[]).map(x=>x.date).filter(Boolean).sort().pop()||"",c.stage,c.receivedAt||"",c.company||"",c.planTime||"",c.cancelledAt||"",c.cancelReason||"",c.lossReason??"",c.planEnd||""])];
+    c.estSentDate,c.holdDate,c.lossDate,c.handedDate,(c.payments||[]).map(x=>x.date).filter(Boolean).sort().pop()||"",c.stage,c.receivedAt||"",c.company||"",c.planTime||"",c.cancelledAt||"",c.cancelReason||"",c.lossReason??"",c.planEnd||"",addWorkText(c)])];
   const pay=[PAY_COLS];
   for(const c of real){
     const base=[c.id,c.property,c.room,c.tantou];
@@ -6928,6 +6948,14 @@ document.addEventListener("click",e=>{
     const x={kind:"jobfix",at:new Date().toISOString(),day:todayS(),by:fixWho(),reason:why,before:{jobNo:String(c.jobNo??"")},after:{jobNo:j}};x.text=caseFixText(x);
     if(!saveCaseChange(c,{jobNo:j,caseFix:[...(Array.isArray(c.caseFix)?c.caseFix:[]),x]}))return;
     ui.jobFixDup=null;ui.jobFixOpen=null;render();toast("仕事番号を "+(x.before.jobNo||"なし")+" → "+j+" に直しました",6000);return}
+  if(a==="addwork"){if(caseSaveGuard()||!addWorkable(c))return;ui.addWorkOpen=c.id;
+    const type=TYPES[val("d_addworktype")]?val("d_addworktype"):c.type,base=String(c.property||"").replace(/\/追加工事$/,""),prop=base+ADDWORK_SUFFIX;
+    if(!confirm(c.id+" ／ "+[c.property,c.room].filter(Boolean).join(" ")+"\nこの案件の追加工事を、別の案件として作りますか？\n新しい案件：「"+[prop,c.room].filter(Boolean).join(" ")+"」（"+TYPES[type].label+"・受付から）\n見積額・仕事番号・日付は空です。"))return;
+    DB.seq=(DB.seq||0)+1;const id=casePrefix()+"-"+String(DB.seq).padStart(4,"0");
+    DB.cases.unshift(Object.assign(CASE_DEFAULTS(),{id,company:c.company||"",type,stage:"new",clientKind:c.clientKind||"",client:c.client||"",property:prop,room:c.room||"",addr:c.addr||"",tantou:c.tantou||"",
+      receivedAt:new Date().toISOString(),note:"",items:[],payments:[],payLog:[],parentId:c.id}));
+    c.addIds=[...(Array.isArray(c.addIds)?c.addIds:[]).filter(x=>x!==id),id];
+    ui.addWorkOpen=null;save();go("detail",{caseId:id});toast(id+"（"+c.id+"の追加工事）を作りました。見積額と予定を入れてください",6000);return}
   if(a==="estfix"){if(!estFixable(c))return;ui.estFixOpen=c.id;
     const t=val("d_estfix").trim(),why=val("d_estfixwhy").trim(),to=Number(t);
     if(t===""||!Number.isFinite(to)||to<0){toast("新しい見積額を入れてください");return}
@@ -7140,6 +7168,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.187",text:"受注した案件に「追加工事の案件を作る」を足しました。現場管理表の仕事番号が別になる追加工事は、物件名の後に「/追加工事」を付けた別の案件として作ります。会社・依頼元・物件・担当などは引き継ぎ、元の案件とのつながりも残ります。"},
  {v:"1.50.186",text:"ホームの「各社のHUBの動き」を、全社員がグループ全体（3社）で見られるようにしました。社長の端末が全員の記録を読んだときの数字が出ます（いつの時点かも出ます）。"},
  {v:"1.50.185",text:"金額（見積額・請求額・入金額・立会の箇所・領収書）は、円の整数だけを入れられるようにしました。「141.504」のように小数点をつけると、保存の前に知らせます。すでに小数点つきで入っている案件は、案件の画面とホームの「各社のHUBの動き」に知らせが出ます。「見積額を直す」などで直してください。"},
  {v:"1.50.184",text:"「立会を済みにする」（現地調査なども同じ）を押したときに、確認の画面が出るようにしました。まちがえて済みにしたときは、見積を出す前なら「立会の済みを取り消す」で受付に戻せます。"},
