@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.185" title="使い方マニュアルを開く">v1.50.185・12/7更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.185" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.186" title="使い方マニュアルを開く">v1.50.186・12/8更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.186" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.185"></script>
+<script src="./share-management.js?v=1.50.186"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.185"></script>
-<script src="./calendar-view-scope.js?v=1.50.185"></script>
+<script src="./view-scope.js?v=1.50.186"></script>
+<script src="./calendar-view-scope.js?v=1.50.186"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -871,6 +871,8 @@ async function corpRun(){
     /* v1.50.26 社長の済みの印で、社員一覧にまだ保存できていないものがあれば保存する */
     if(D().admin&&bossDoneList().some(x=>!x.synced)){const t=Date.now();try{await bossDoneWrite()}catch(err){if(err.message==="signin")throw err}syncDiagSet("corpBoss",Date.now()-t)}
     /* v1.50.10 社長の端末：会社ごとの数字を書き出す（失敗しても読み込みは成功のまま。結果は数字の画面に出す） */
+    /* v1.50.186 グループ全体のHUBの動きを新しくする（失敗は次の売上報告の同期で書き直すので、ここでは止めない） */
+    if(D().admin&&D().numbers&&ui.salesRaw){try{await salesViewWriteAll()}catch(err){if(err.message==="signin")throw err}}
     if(D().admin&&D().numbers){const t=Date.now();try{ui.numWrite=await numWriteAll(data);syncDiagSet("corpNum",Date.now()-t)}catch(err){syncDiagSet("corpNum",Date.now()-t);ui.numWrite=[{ok:false,text:"会社の数字を書き出せませんでした（"+(err.message==="http"?dMsg(err):err.message)+"）"}]}}
     return data}
   catch(err){
@@ -3064,7 +3066,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.185";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.186";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3176,23 +3178,53 @@ function statFold(key,title,sub,body,id){return '<section class="sec"'+(id?' id=
    ホームの売上報告のタイル（今月の受注）のすぐ下に、会社ごとの「見積提出・受注・失注」を今月と前日で出す（12/6「そのハブの動きをホームにタイルで出してって言った」。数字の画面には出さない＝ダブらせない）。
    数え方は下の「見積と受注」と同じ（見積提出＝見積提出日、受注＝受注日（受注後の取り消しも受注に数える）、失注＝失注日。見積前のキャンセルは入れない）。
    人・会社の選択（上の会社・人）に従う。会社の並びは売上報告と同じ（CP・AT・CPY）、案件に会社がないものは「会社未設定」 */
-function coFlowSec(){
-  const st=scopeState();if(!st.usable)return "";
-  const all=scopeCases(),t=todayS(),mon=t.slice(0,7),yd=addDays(t,-1),ok=statsHasDate;
-  const kinds=[["sent","見積提出",c=>c.estSentDate,c=>true],["won","受注",c=>c.orderDate,c=>c.stage!=="lost"||!!c.cancelledAt],["lost","失注",c=>c.lossDate,c=>c.stage==="lost"&&!c.cancelledAt&&!isPreCancel(c)]];
-  const coOf=c=>COMPANIES.includes(c.company)?c.company:"会社未設定";
-  const pick=(list,k,f)=>{const [,,d,cond]=kinds.find(x=>x[0]===k);return list.filter(c=>cond(c)&&ok(d(c))&&f(d(c)))};
-  const sum=l=>l.reduce((a,c)=>a+(Number(estOf(c))||0),0),frac=all.filter(c=>fracYen(estOf(c))&&kinds.some(([k,,d,cond])=>cond(c)&&ok(d(c))&&d(c).slice(0,7)===mon));
-  const sel=st.selection.company,cos=SALES_ORDER.filter(co=>sel==="all"||sel===co).concat(sel==="all"||sel==="none"?["会社未設定"]:[]);
-  const cards=cos.map(co=>{const mine=all.filter(c=>coOf(c)===co);
-    const m=Object.fromEntries(kinds.map(([k])=>[k,pick(mine,k,d=>d.slice(0,7)===mon)])),y=Object.fromEntries(kinds.map(([k])=>[k,pick(mine,k,d=>d===yd)]));
-    if(co==="会社未設定"&&!kinds.some(([k])=>m[k].length||y[k].length))return "";
-    const dec=m.won.length+m.lost.length,rate=dec?Math.round(m.won.length/dec*100):null;
+const COFLOW_KINDS=[["sent","見積提出",c=>c.estSentDate,c=>true],["won","受注",c=>c.orderDate,c=>c.stage!=="lost"||!!c.cancelledAt],["lost","失注",c=>c.lossDate,c=>c.stage==="lost"&&!c.cancelledAt&&!isPreCancel(c)]];
+/* 案件の一覧から、会社ごとの今月と前日の件数・見積額を数える（画面と、社員への書き出しの両方で使う） */
+function coFlowCalc(all,t,cos){
+  const mon=t.slice(0,7),yd=addDays(t,-1),ok=statsHasDate,coOf=c=>COMPANIES.includes(c.company)?c.company:"会社未設定";
+  const pick=(list,k,f)=>{const [,,d,cond]=COFLOW_KINDS.find(x=>x[0]===k);return list.filter(c=>cond(c)&&ok(d(c))&&f(d(c)))};
+  const nA=l=>({n:l.length,a:l.reduce((a,c)=>a+(Number(estOf(c))||0),0)});
+  return {t,cos:cos.map(co=>{const mine=all.filter(c=>coOf(c)===co);
+    const m=Object.fromEntries(COFLOW_KINDS.map(([k])=>[k,nA(pick(mine,k,d=>d.slice(0,7)===mon))])),y=Object.fromEntries(COFLOW_KINDS.map(([k])=>[k,nA(pick(mine,k,d=>d===yd))]));
+    return {co,m,y}}).filter(x=>x.co!=="会社未設定"||COFLOW_KINDS.some(([k])=>x.m[k].n||x.y[k].n))};
+}
+function coFlowHtml(data,top,extra){
+  const t=data.t,mon=t.slice(0,7),yd=addDays(t,-1);
+  const cards=data.cos.map(({co,m,y})=>{const dec=m.won.n+m.lost.n,rate=dec?Math.round(m.won.n/dec*100):null;
     return '<div class="coflow" data-coflow="'+h(co)+'"><div class="coflow-h">'+coChip(co)+'<span class="note num">受注率 '+(rate==null?'—':rate+'%')+'</span></div>'+
-      kinds.map(([k,l])=>'<div class="coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].length+'<small>件</small></span><span class="coflow-amt num">'+yen(sum(m[k]))+'</span><span class="coflow-y num">前日 '+y[k].length+'件'+(y[k].length?'<br>'+yen(sum(y[k])):'')+'</span></div>').join("")+'</div>'}).join("");
-  return '<div id="home-coflow" class="coflow-box"><div class="coflow-top"><span class="coflow-ttl">各社のHUBの動き</span><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日 '+md(yd)+'</span></div>'+cards+
-    '<p class="note coflow-note">社員がHUBに入れた案件の数です（上の今月の受注は現場管理表の数）。金額は見積額、受注率＝受注÷（受注＋失注）。</p>'+
-    (frac.length?'<p class="banner coflow-frac" role="status" data-frac="'+frac.length+'"><b>見積額に小数点がある案件が'+frac.length+'件あります</b>（'+h(frac.slice(0,5).map(c=>c.id).join("・"))+(frac.length>5?' ほか'+(frac.length-5)+'件':'')+'）。円の単位の入れ間違いかもしれません。上の金額にもそのまま入っています。担当の人が案件の「見積額を直す」で直せます。</p>':'')+'</div>';
+      COFLOW_KINDS.map(([k,l])=>'<div class="coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].n+'<small>件</small></span><span class="coflow-amt num">'+yen(m[k].a)+'</span><span class="coflow-y num">前日 '+y[k].n+'件'+(y[k].n?'<br>'+yen(y[k].a):'')+'</span></div>').join("")+'</div>'}).join("");
+  return '<div id="home-coflow" class="coflow-box"><div class="coflow-top"><span class="coflow-ttl">各社のHUBの動き</span><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日 '+md(yd)+'</span></div>'+(top||'')+cards+
+    '<p class="note coflow-note">社員がHUBに入れた案件の数です（上の今月の受注は現場管理表の数）。金額は見積額、受注率＝受注÷（受注＋失注）。</p>'+(extra||'')+'</div>';
+}
+/* v1.50.186 社長の指示（12/8「こことハブの動き両方はグループ全体が見えるようにしてほしい」「うちはガラス張りで今までやってきた」「自分たちの仕事の進捗に対する動機づけにもなる」）：
+   社長の端末が、読み込んだ全員の案件でグループ全体（3社）の動きを数え、売上報告（見るだけ）の書き出しに「HUBの動き」の行として足す（会社ごとの件数と見積額だけ。案件・担当・受付番号は書かない）。
+   社長以外の端末は、その数字を「社長の端末が読んだ時点」として出す（会社・人の選択には従わない＝いつもグループ全体）。書き出しがまだ届いていない端末は、前と同じく自分の見える範囲で数える */
+const COFLOW_ROW="HUBの動き";
+function coFlowExport(){
+  if(!D().admin||!ui.corp||!Array.isArray(ui.corp.data))return null;
+  const t=todayS(),data=coFlowCalc(scopeSourceCases(),t,SALES_ORDER.concat(["会社未設定"]));
+  const miss=ui.corp.data.filter(x=>x&&x.s&&!x.s.removed&&!x.ok).length,at=new Date(Number(ui.corp.at));
+  return {...data,corpAt:isNaN(at)?"":at.toISOString(),miss};
+}
+function coFlowParse(r){
+  try{const x=JSON.parse(String(r||""));if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.t||""))||!Array.isArray(x.cos))return null;
+    const nA=o=>({n:Math.max(0,Math.trunc(Number(o&&o.n)||0)),a:Number(o&&o.a)||0}),side=o=>Object.fromEntries(COFLOW_KINDS.map(([k])=>[k,nA(o&&o[k])]));
+    const cos=x.cos.filter(c=>c&&(COMPANIES.includes(c.co)||c.co==="会社未設定")).map(c=>({co:c.co,m:side(c.m),y:side(c.y)}));
+    return cos.length?{t:x.t,cos,corpAt:String(x.corpAt||""),miss:Math.max(0,Math.trunc(Number(x.miss)||0))}:null}catch(e){return null}
+}
+function coFlowSec(){
+  /* 社長以外：社長の端末が書き出したグループ全体の数字 */
+  if(!D().admin&&salesCan())coFlowViewRestore();
+  const g=D().admin?null:ui.sales&&ui.sales.view?ui.sales.coflow:salesCan()?ui.coflowView||null:null;
+  if(g){const at=g.corpAt?new Date(g.corpAt):null,stale=g.t!==todayS();
+    const top='<p class="note coflow-src num" data-coflow-src="group">グループ全体（3社）・社長の端末が社員の記録を読んだ時点'+(at&&!isNaN(at)?'（'+md(ymd(at))+' '+hm(at)+'）':'')+(g.miss?'・読めなかった'+g.miss+'人の分は入っていません':'')+(stale?'・'+md(g.t)+'の数字です':'')+'</p>';
+    return coFlowHtml(g,top,'')}
+  const st=scopeState();if(!st.usable)return "";
+  const all=scopeCases(),t=todayS(),mon=t.slice(0,7);
+  const frac=all.filter(c=>fracYen(estOf(c))&&COFLOW_KINDS.some(([k,,d,cond])=>cond(c)&&statsHasDate(d(c))&&d(c).slice(0,7)===mon));
+  const sel=st.selection.company,cos=SALES_ORDER.filter(co=>sel==="all"||sel===co).concat(sel==="all"||sel==="none"?["会社未設定"]:[]);
+  return coFlowHtml(coFlowCalc(all,t,cos),'',
+    (frac.length?'<p class="banner coflow-frac" role="status" data-frac="'+frac.length+'"><b>見積額に小数点がある案件が'+frac.length+'件あります</b>（'+h(frac.slice(0,5).map(c=>c.id).join("・"))+(frac.length>5?' ほか'+(frac.length-5)+'件':'')+'）。円の単位の入れ間違いかもしれません。上の金額にもそのまま入っています。担当の人が案件の「見積額を直す」で直せます。</p>':''));
 }
 function vStats(){
   const mk=statsMonth(),periodLabel=ui.statsPeriod==='all'?'全期間':Number(mk.slice(0,4))+'年'+Number(mk.slice(5))+'月';
@@ -3285,7 +3317,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.185" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.186" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4346,6 +4378,9 @@ function salesViewRows(raw,at){
      社長の端末が読んだ全員の最終同期（名前・会社・最終同期・版）を、同じ書き出しに入れる。社員の端末はホームにたたんで出す */
   rows.push([DCHK_ROW,dchkStart(null),at]);
   const sl=syncAllRows();if(sl.length){const j=JSON.stringify(sl);if(j.length<=45000)rows.push([SYNCALL_ROW,j,ui.corp&&ui.corp.at?new Date(ui.corp.at).toISOString():at])}
+  /* v1.50.186 グループ全体のHUBの動き（下の coFlowExport の説明） */
+  /* 数えられなくても、売上報告の書き出しは止めない */
+  try{const cf=coFlowExport();if(cf){const j=JSON.stringify(cf);if(j.length<=45000)rows.push([COFLOW_ROW,j,cf.corpAt])}}catch(e){}
   return rows;
 }
 const SYNCALL_ROW="同期の状況";
@@ -4360,11 +4395,14 @@ function salesViewParse(rows){
   let pchk=null;{const r=rows.find(r=>r&&String(r[0])===PCHK_TAB);if(r)try{const x=JSON.parse(String(r[1]||"[]"));if(Array.isArray(x)&&x.every(a=>Array.isArray(a)))pchk=x}catch(e){}}
   let syncAll=null;{const r=rows.find(r=>r&&String(r[0])===SYNCALL_ROW);if(r)try{const x=JSON.parse(String(r[1]||"[]"));if(Array.isArray(x)&&x.every(a=>Array.isArray(a)))syncAll={at:String(r[2]||""),rows:x.map(a=>a.map(c=>String(c??"")))}}catch(e){}}
   let rv=null;{const r=rows.find(r=>r&&String(r[0])===RV_TAB);if(r)try{const x=JSON.parse(String(r[1]||"[]"));if(Array.isArray(x)&&x.every(a=>Array.isArray(a)))rv=x}catch(e){}}
-  const ds=String(get(DCHK_ROW)||"").trim();
-  return {at,all,v,modified:get("シートの最終更新"),name:get("シートの名前"),pchk,rv,syncAll,dchkStart:dchkStartOk(ds)?ds:""};
+  const ds=String(get(DCHK_ROW)||"").trim(),coflow=coFlowParse(get(COFLOW_ROW));
+  return {at,all,v,modified:get("シートの最終更新"),name:get("シートの名前"),pchk,rv,syncAll,dchkStart:dchkStartOk(ds)?ds:"",coflow};
 }
 /* 社長の端末：会社の数字のファイルそれぞれに書き、読み戻して確かめる（中身が前と同じファイルは書かない） */
-async function salesViewWriteAll(){
+/* v1.50.186 社員の記録を読み終えたあとにも書き出す（グループ全体のHUBの動きを新しくするため）。売上報告の同期と重なっても、1つずつ書く */
+let salesViewChain=Promise.resolve();
+function salesViewWriteAll(){const p=salesViewChain.catch(()=>{}).then(salesViewWriteOnce);salesViewChain=p;return p}
+async function salesViewWriteOnce(){
   const d=D(),raw=ui.salesRaw;if(!d.admin||!raw||!d.numbers)return {n:0,errs:[]};
   const at=new Date().toISOString(),rows=salesViewRows(raw,at),same=JSON.stringify(rows.slice(2)),errs=[],seen=new Set();let n=0,done={};
   try{done=JSON.parse(localStorage.getItem(SALESV_DONE_KEY)||"{}")||{}}catch(e){}
@@ -4378,7 +4416,7 @@ async function salesViewWriteAll(){
   return {n,errs};
 }
 /* 社員の端末：会社の数字のファイルから読む（どれか1つ。いちばん新しいもの）。この端末にも控えて、次に開いたときにすぐ出す */
-function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;S.syncAll=raw.syncAll||null;S.dchkStart=raw.dchkStart||"";salesSet(S)}
+function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw.at)||Date.now()});S.view=true;S.exportAt=raw.at;S.syncAll=raw.syncAll||null;S.dchkStart=raw.dchkStart||"";S.coflow=raw.coflow||null;salesSet(S)}
 /* v1.50.161 社員の端末：ホームに「みんなの同期の状況」（たたんで出す。押すと開く）。社長の端末が最後に読んだ時点の値
    v1.50.162 社長の指示（11/30）：画面の言葉は「社長が同期する」ではなく「管理者が更新する」 */
 /* v1.50.168 社長の指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
@@ -4408,8 +4446,19 @@ function syncAllPanel(){
     '<p class="note" style="margin:0">管理者が最後に更新した時点の、全員の最終同期です。その後に同期した人は、次に管理者が更新するまで反映されません。</p>'+
     '<ul class="dl syncall">'+rows.map(r=>'<li'+(r.today?'':' class="late"')+'><b>'+h(r.name)+'</b>'+(r.co?'<span class="note">（'+h(r.co.split(",").join("・"))+'）</span>':'')+' 最終同期 '+h(r.ls?r.ls:'—')+(r.today?'':'（今日まだ）')+(r.ver?'<span class="note">　'+h(r.ver.replace(/・.*$/,""))+'</span>':'')+'</li>').join("")+'</ul></details></section>';
 }
+const COFLOW_KEY="workhub_coflow_view_v1";
+/* v1.50.186 受注を入れられる社員（売上報告を自分で読む端末）も、グループ全体のHUBの動きだけは見るだけの書き出しから読む */
+async function coFlowViewLoad(){
+  if(D().admin||!salesCan()||!D().sheetId||!gSignedIn())return null;
+  const ids=[...new Set((await numPtrTargets()).map(x=>x[1]))];let best=null;
+  for(const id of ids){try{const v=salesViewParse((await sheetRead(id,[SALESV_TAB]))[SALESV_TAB]||[]);if(v&&v.coflow&&(!best||v.at>best.at))best=v}catch(err){if(err.message==="signin")throw err}}
+  if(best){ui.coflowView=best.coflow;try{localStorage.setItem(COFLOW_KEY,JSON.stringify(best.coflow))}catch(e){}}
+  return best;
+}
+function coFlowViewRestore(){if(D().admin||!salesCan()||ui.coflowView)return;try{const v=coFlowParse(localStorage.getItem(COFLOW_KEY)||"");if(v)ui.coflowView=v}catch(e){}}
 async function salesViewLoad(){
-  if(salesCan()||!D().sheetId||!gSignedIn())return null;
+  if(salesCan()){await coFlowViewLoad();return null}
+  if(!D().sheetId||!gSignedIn())return null;
   const ids=[...new Set((await numPtrTargets()).map(x=>x[1]))];if(!ids.length)return null;
   let best=null;
   for(const id of ids){try{const v=salesViewParse((await sheetRead(id,[SALESV_TAB]))[SALESV_TAB]||[]);if(v&&(!best||v.at>best.at))best=v}catch(err){if(err.message==="signin")throw err}}
@@ -7091,6 +7140,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.186",text:"ホームの「各社のHUBの動き」を、全社員がグループ全体（3社）で見られるようにしました。社長の端末が全員の記録を読んだときの数字が出ます（いつの時点かも出ます）。"},
  {v:"1.50.185",text:"金額（見積額・請求額・入金額・立会の箇所・領収書）は、円の整数だけを入れられるようにしました。「141.504」のように小数点をつけると、保存の前に知らせます。すでに小数点つきで入っている案件は、案件の画面とホームの「各社のHUBの動き」に知らせが出ます。「見積額を直す」などで直してください。"},
  {v:"1.50.184",text:"「立会を済みにする」（現地調査なども同じ）を押したときに、確認の画面が出るようにしました。まちがえて済みにしたときは、見積を出す前なら「立会の済みを取り消す」で受付に戻せます。"},
  {v:"1.50.183",text:"案件に「受注前に戻す（受注していなかった）」と、営繕以外の「仕事番号を直す（入れ間違い）」を付けました。引渡のあとに間違いに気づいても、理由を入れて直せます。前の値は直しの記録に残ります。"},
