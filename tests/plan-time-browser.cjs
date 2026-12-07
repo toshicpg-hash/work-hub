@@ -80,7 +80,7 @@ async function main(){
   await setPlan(p,{date:'2026-11-07',sh:'09',sm:'30',eh:'10',em:'15'});
   const todo=await p.evaluate(()=>PT.genTodos().find(t=>t.caseId==='U-0201'));assert.equal(todo.due,'2026-11-07');
   const rows=await p.evaluate(()=>PT.dataRows().cases);
-  assert.deepEqual(rows[0].slice(0,OLD_COLS.length),OLD_COLS);assert.equal(rows[0][OLD_COLS.length],'予定終了時刻（日本時間）');assert.equal(rows[0].length,OLD_COLS.length+1);
+  assert.deepEqual(rows[0].slice(0,OLD_COLS.length),OLD_COLS);assert.equal(rows[0][OLD_COLS.length],'予定終了時刻（日本時間）');assert.equal(rows[0][OLD_COLS.length+1],'つながり');assert.equal(rows[0].length,OLD_COLS.length+2);
   const r=rows.find(x=>x[0]==='U-0201');assert.equal(r[OLD_COLS.indexOf('予定時刻（日本時間）')],'09:30');assert.equal(r[OLD_COLS.length],'10:15');
   /* 共有の記録（社長・GMの画面と取り込み）でも終了時刻を読む。古い記録（列なし）は終了なし */
   const back=await p.evaluate(({head,row})=>{const o=Object.fromEntries(head.map((k,i)=>[k,row[i]]));const x={s:{name:'見本 一郎'}};const a=PT.roCase(o,x);delete o['予定終了時刻（日本時間）'];const b=PT.roCase(o,x);o['予定終了時刻（日本時間）']='08:00';const c=PT.roCase(o,x);o['予定時刻（日本時間）']='';o['予定終了時刻（日本時間）']='10:00';const d=PT.roCase(o,x);return [a.planTime,a.planEnd,b.planEnd,c.planEnd,d.planEnd]},{head:rows[0],row:r});
