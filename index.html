@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.184" title="使い方マニュアルを開く">v1.50.184・12/7更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.184" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.185" title="使い方マニュアルを開く">v1.50.185・12/7更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.185" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.184"></script>
+<script src="./share-management.js?v=1.50.185"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.184"></script>
-<script src="./calendar-view-scope.js?v=1.50.184"></script>
+<script src="./view-scope.js?v=1.50.185"></script>
+<script src="./calendar-view-scope.js?v=1.50.185"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -673,6 +673,13 @@ const addDays=(s,n)=>{const d=parseYmd(s);if(!d)return "";d.setDate(d.getDate()+
 const todayS=()=>ymd(new Date());
 const md=s=>{const d=parseYmd(s);return d?(d.getMonth()+1)+"/"+d.getDate():"—"};
 const yen=n=>(n==null||n===""||isNaN(n))?"—":Number(n).toLocaleString("ja-JP")+"円";
+/* v1.50.185 社長（12/7「アートテックの小数点以下の数字は何だ？」）：金額の入力欄が小数（141.504 など）を受け付けていて、
+   千円単位や桁区切りのつもりの「.」がそのまま見積額になり、HUBの動きの合計に端数が出た。金額は円の整数だけを受け付ける。
+   すでに入っている小数の金額は消さずに残し、案件とホームで「直してください」と知らせる（直しは各自の「見積額を直す」など） */
+const YEN_INT_MSG="円の整数で入れてください（小数点は使いません。例：141504）";
+const intYen=v=>{const t=String(v??"").trim();return /^\d{1,12}$/.test(t)?Number(t):null};
+const fracYen=v=>v!==""&&v!=null&&Number.isFinite(Number(v))&&!Number.isInteger(Number(v));
+const fracAmts=c=>[["見積額",c.estAmount],["請求額",c.billAmount],...(c.payments||[]).map(p=>["入金額",p.amount]),...(Array.isArray(c.items)?c.items:[]).map(i=>["箇所の金額",i.amount])].filter(([,v])=>fracYen(v));
 const diffDays=(a,b)=>Math.round((parseYmd(a)-parseYmd(b))/864e5);
 
 /* Stored-data defaults: when a field is added, give it a default here. withDefaults only fills keys that are missing */
@@ -1785,6 +1792,10 @@ function billFixPanel(c){
 const ESTFIX_STAGES=["quoted","hold","won","handed","working","built","billed","paid","lost"];
 const estFixable=c=>!!(c&&!c.ro&&!c.cancelledAt&&ESTFIX_STAGES.includes(c.stage)&&!(isTaikyo(c)&&c.items.length)&&DB.cases.filter(x=>x.id===c.id).length===1);
 const fixWho=()=>String((DB.settings.rcpt&&DB.settings.rcpt.name)||"").trim()||"この端末";
+/* v1.50.185 小数の金額の知らせ（上の intYen の説明）。直し方は金額の種類で違う */
+function fracWarn(c){const f=fracAmts(c);if(!f.length)return "";
+  const how=f.map(([k])=>k).filter((k,i,a)=>a.indexOf(k)===i).map(k=>k==="見積額"?"見積額は下の「見積額を直す」":k==="請求額"?"請求額は「請求額を直す」":k==="入金額"?"入金額は「入金額を直す」":"箇所の金額は立会の箇所の欄").join("、");
+  return '<div class="banner frac-warn" role="status" data-frac="'+f.length+'"><b>金額に小数点があります</b>（'+f.map(([k,v])=>h(k)+' '+h(String(v))).join("・")+'）。円の単位の入れ間違いかもしれません。'+how+'で、円の整数（例：141504）に直してください。</div>'}
 function estFixPanel(c){
   if(!estFixable(c))return "";const log=c.estLog||[];
   return '<details class="fixbox estfix"'+(ui.estFixOpen===c.id?' open':'')+'><summary>見積額を直す（入れ間違いなど）</summary><div class="form">'+
@@ -1968,7 +1979,7 @@ function vDetail(){
   (c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site")?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
   (caseIdentityEditable(c)?'<div class="row"><button class="btn" type="button" data-caseidentity="'+h(c.id)+'">物件名・号室を直す</button></div>':'')+
   stepBar(c)+'</section>'+
-  caseDateWarning(c)+act+unsitePanel(c)+estFixPanel(c)+jobFixPanel(c)+unhandPanel(c)+
+  caseDateWarning(c)+fracWarn(c)+act+unsitePanel(c)+estFixPanel(c)+jobFixPanel(c)+unhandPanel(c)+
   (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+caseFixHistory(c)+
   '<div class="panel"><h3>受付内容</h3><dl class="kv">'+
     '<dt>住所</dt><dd>'+(c.addr?h(c.addr)+' <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:4px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(c.addr)+'">地図を開く</a>':'—')+
@@ -3053,7 +3064,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.184";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.185";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3171,7 +3182,7 @@ function coFlowSec(){
   const kinds=[["sent","見積提出",c=>c.estSentDate,c=>true],["won","受注",c=>c.orderDate,c=>c.stage!=="lost"||!!c.cancelledAt],["lost","失注",c=>c.lossDate,c=>c.stage==="lost"&&!c.cancelledAt&&!isPreCancel(c)]];
   const coOf=c=>COMPANIES.includes(c.company)?c.company:"会社未設定";
   const pick=(list,k,f)=>{const [,,d,cond]=kinds.find(x=>x[0]===k);return list.filter(c=>cond(c)&&ok(d(c))&&f(d(c)))};
-  const sum=l=>l.reduce((a,c)=>a+(Number(estOf(c))||0),0);
+  const sum=l=>l.reduce((a,c)=>a+(Number(estOf(c))||0),0),frac=all.filter(c=>fracYen(estOf(c))&&kinds.some(([k,,d,cond])=>cond(c)&&ok(d(c))&&d(c).slice(0,7)===mon));
   const sel=st.selection.company,cos=SALES_ORDER.filter(co=>sel==="all"||sel===co).concat(sel==="all"||sel==="none"?["会社未設定"]:[]);
   const cards=cos.map(co=>{const mine=all.filter(c=>coOf(c)===co);
     const m=Object.fromEntries(kinds.map(([k])=>[k,pick(mine,k,d=>d.slice(0,7)===mon)])),y=Object.fromEntries(kinds.map(([k])=>[k,pick(mine,k,d=>d===yd)]));
@@ -3180,7 +3191,8 @@ function coFlowSec(){
     return '<div class="coflow" data-coflow="'+h(co)+'"><div class="coflow-h">'+coChip(co)+'<span class="note num">受注率 '+(rate==null?'—':rate+'%')+'</span></div>'+
       kinds.map(([k,l])=>'<div class="coflow-t" data-k="'+k+'"><span class="k">'+l+'</span><span class="v num">'+m[k].length+'<small>件</small></span><span class="coflow-amt num">'+yen(sum(m[k]))+'</span><span class="coflow-y num">前日 '+y[k].length+'件'+(y[k].length?'<br>'+yen(sum(y[k])):'')+'</span></div>').join("")+'</div>'}).join("");
   return '<div id="home-coflow" class="coflow-box"><div class="coflow-top"><span class="coflow-ttl">各社のHUBの動き</span><span class="note num">'+Number(mon.slice(5))+'月（'+Number(t.slice(8))+'日まで）・前日 '+md(yd)+'</span></div>'+cards+
-    '<p class="note coflow-note">社員がHUBに入れた案件の数です（上の今月の受注は現場管理表の数）。金額は見積額、受注率＝受注÷（受注＋失注）。</p></div>';
+    '<p class="note coflow-note">社員がHUBに入れた案件の数です（上の今月の受注は現場管理表の数）。金額は見積額、受注率＝受注÷（受注＋失注）。</p>'+
+    (frac.length?'<p class="banner coflow-frac" role="status" data-frac="'+frac.length+'"><b>見積額に小数点がある案件が'+frac.length+'件あります</b>（'+h(frac.slice(0,5).map(c=>c.id).join("・"))+(frac.length>5?' ほか'+(frac.length-5)+'件':'')+'）。円の単位の入れ間違いかもしれません。上の金額にもそのまま入っています。担当の人が案件の「見積額を直す」で直せます。</p>':'')+'</div>';
 }
 function vStats(){
   const mk=statsMonth(),periodLabel=ui.statsPeriod==='all'?'全期間':Number(mk.slice(0,4))+'年'+Number(mk.slice(5))+'月';
@@ -3273,7 +3285,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.184" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.185" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3662,6 +3674,7 @@ async function receiptSelectFiles(files){
 async function rSaveForm(){
   if(receiptSaving||receiptSelecting||!receiptSession)return;
   if(receiptOtherBusy()){receiptStatus("同期などの処理中です。終了してから保存してください。入力は残しています。");return;}
+  if(val("r_amount")!==""&&intYen(val("r_amount"))==null){receiptStatus("金額は"+YEN_INT_MSG+"。入力は残しています。");return;}
   if(val("r_case")&&ui.rCasePick?.value!==val("r_case")){receiptStatus("案件の選択を確認できません。選び直してください。入力は残しています。");return;}
   const method=val("r_method"),fields={date:val("r_date"),payee:val("r_payee").trim(),item:val("r_item").trim(),amount:Number(val("r_amount")),company:val("r_co"),method,cardId:method==="法人カード"?val("r_card"):"",cat:val("r_cat"),caseId:val("r_case"),caseRef:ui.rCasePick?.value===val("r_case")?ui.rCasePick.ref:null,site:val("r_site").trim(),room:val("r_room").trim(),jobNo:val("r_job").trim(),note:val("r_note").trim()};
   receiptSaving=true;receiptControls(true);receiptStatus("添付と保存前の控えを保存し、読み戻して確認しています…");
@@ -6817,7 +6830,8 @@ document.addEventListener("click",e=>{
     ui.unsiteOpen=null;render();toast(nm+"の済みを取り消して、受付に戻しました",6000);return}
   if(a==="rushwin"){c.orderDate=todayS();c.stage="won";save();render();toast("受注にしました。Accessへ引き渡してください");return}
   if(a==="quote"){
-    if(!(isTaikyo(c)&&c.items.length)){const v=val("d_est");if(v===""){toast("見積額を入力してください");return}c.estAmount=Number(v)}
+    if(!(isTaikyo(c)&&c.items.length)){const v=val("d_est");if(v===""){toast("見積額を入力してください");return}if(intYen(v)==null){toast("見積額は"+YEN_INT_MSG,6000);return}c.estAmount=intYen(v)}
+    else if(c.items.some(i=>fracYen(i.amount))){toast("箇所の金額は"+YEN_INT_MSG,6000);return}
     if(isTaikyo(c)&&c.items.some(i=>i.burden==="要確認")){toast("負担区分が「要確認」の箇所があります。先に決めてください");return}
     c.estSentDate=val("d_sent")||todayS();c.stage="quoted";save();render();toast("見積を提出済みにしました");return}
   if(a==="win"){c.orderDate=val("d_order")||todayS();c.stage=isEizen(c)?"working":"won";c.holdDate="";save();render();toast(isEizen(c)?"受注しました。施工完了を記録できます":"受注にしました。Accessへ引き渡してください");return}
@@ -6838,10 +6852,12 @@ document.addEventListener("click",e=>{
   if(a==="bill"){const amt=Number(val("d_bamt")),bd=val("d_bdate"),due=val("d_pdue");
     if(!bd||!due){toast("請求日と入金予定日を入れてください");return}
     if(!(amt>0)){toast("請求額を入れてください");return}
+    if(intYen(val("d_bamt"))==null){toast("請求額は"+YEN_INT_MSG,6000);return}
     Object.assign(c,{billDate:bd,billAmount:amt,billTo:val("d_bto").trim()||c.client,payDue:due,stage:"billed"});save();render();toast("請求済みにしました。入金予定は"+mdh(due)+"です");return}
   if(a==="pay"){const amt=Number(val("d_payamt")),pd=val("d_paydate");
     if(!pd){toast("入金日を入れてください");return}
     if(!(amt>0)){toast("入金額を入れてください");return}
+    if(intYen(val("d_payamt"))==null){toast("入金額は"+YEN_INT_MSG,6000);return}
     c.payments.push({date:pd,amount:amt,by:val("d_payby")||"担当確認",at:todayS()});
     if(remainOf(c)<=0){c.stage="paid";c.paidDate=pd;save();render();toast("入金済みにしました。この案件は完了です")}
     else{save();render();toast("入金を記録しました。残り "+yen(remainOf(c))+" です")}
@@ -6866,6 +6882,7 @@ document.addEventListener("click",e=>{
   if(a==="estfix"){if(!estFixable(c))return;ui.estFixOpen=c.id;
     const t=val("d_estfix").trim(),why=val("d_estfixwhy").trim(),to=Number(t);
     if(t===""||!Number.isFinite(to)||to<0){toast("新しい見積額を入れてください");return}
+    if(intYen(t)==null){toast("見積額は"+YEN_INT_MSG,6000);return}
     if(!why){toast("直す理由を入れてください（例：桁を入れ間違えた）");return}
     const from=c.estAmount==null||c.estAmount===""?null:Number(c.estAmount);if(from===to){toast("見積額が変わっていません");return}
     (c.estLog=c.estLog||[]).push({at:new Date().toISOString(),from,to,by:fixWho(),reason:why});c.estAmount=to;
@@ -6873,6 +6890,7 @@ document.addEventListener("click",e=>{
   if(a==="payfix"){const ps=c.payments||[],i=Number(val("d_payfixi")),p=ps[i];ui.payFixOpen=c.id;if(c.ro||!p)return;
     const to=Number(val("d_payfixamt")),why=val("d_payfixwhy").trim();
     if(!(to>0)){toast("正しい入金額を入れてください");return}
+    if(intYen(val("d_payfixamt"))==null){toast("入金額は"+YEN_INT_MSG,6000);return}
     if(!why){toast("直す理由を入れてください（例：桁を入れ間違えた）");return}
     const from=Number(p.amount)||0;if(from===to){toast("入金額が変わっていません");return}
     (c.payLog=c.payLog||[]).push({kind:"payFix",at:todayS(),date:p.date,from,to,reason:why});p.amount=to;
@@ -6881,6 +6899,7 @@ document.addEventListener("click",e=>{
   if(a==="billfix"){if(!["billed","paid"].includes(c.stage)||!c.billDate)return;
     const amt=Number(val("d_fixamt")),why=val("d_fixwhy").trim(),bd=val("d_fixbdate"),due=val("d_fixpdue");ui.billFixOpen=c.id;
     if(!(amt>0)){toast("新しい請求額を入れてください");return}
+    if(intYen(val("d_fixamt"))==null){toast("請求額は"+YEN_INT_MSG,6000);return}
     if(!why){toast("直す理由を入れてください（例：追加工事）");return}
     if(!bd||!due){toast("請求日と入金予定日を入れてください");return}
     const from=Number(c.billAmount)||0,dates=[bd!==c.billDate?"請求日 "+md(c.billDate)+"→"+md(bd):"",due!==c.payDue?"入金予定日 "+md(c.payDue)+"→"+md(due):""].filter(Boolean).join("・");
@@ -7072,6 +7091,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.185",text:"金額（見積額・請求額・入金額・立会の箇所・領収書）は、円の整数だけを入れられるようにしました。「141.504」のように小数点をつけると、保存の前に知らせます。すでに小数点つきで入っている案件は、案件の画面とホームの「各社のHUBの動き」に知らせが出ます。「見積額を直す」などで直してください。"},
  {v:"1.50.184",text:"「立会を済みにする」（現地調査なども同じ）を押したときに、確認の画面が出るようにしました。まちがえて済みにしたときは、見積を出す前なら「立会の済みを取り消す」で受付に戻せます。"},
  {v:"1.50.183",text:"案件に「受注前に戻す（受注していなかった）」と、営繕以外の「仕事番号を直す（入れ間違い）」を付けました。引渡のあとに間違いに気づいても、理由を入れて直せます。前の値は直しの記録に残ります。"},
  {v:"1.50.180",text:"日付を消すボタンを付けました。案件の「受注日・失注日・理由を直す」に「受注日を消す（受注していない）」「失注日を消す」、ToDoの期限に「期限を消す（期限なし）」、タスクリクエストの期限に「期限なし」。iPhoneでも日付の欄を空にできます。"},
