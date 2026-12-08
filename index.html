@@ -4612,11 +4612,11 @@ function ordPrelimRows(){
   /* v1.50.188 社長（12/8「ここの10月の売上げは施工完了のほうだよね。確定している分」「それか両方見える形か」「達成率は両方で出しとくといいかもね」「確定している方が大切なので太字だね」）：
      会社の実績売上は担当の「完了」＋「施工中」。うち完了（確定している分）も達成率つきで、太字で出す。
      v1.50.189 社長（12/8「ホーム画面に置くには長すぎるかな。でもこれ大事なとこなんだよな」→見本を見て「案1で作って」）：
-     1社1行の表（完了＋施工中・うち完了の2列、それぞれ達成率）。社長「今は1000円単位切り捨て」：金額は千円単位（切り捨て）。円単位は「報告書へ ›」の先。担当の行がない月・前の版の控えは、うち完了を「—」 */
-  return Ms.map(M=>{const pc=(a,g)=>g?Math.round(a/g*100)+"%":"—",num=x=>Number(x)||0,man=v=>Math.floor(num(v)/1e3).toLocaleString("ja-JP");
+     万円の単位で、1社1行の表（完了＋施工中・うち完了の2列、それぞれ達成率）。円単位は「報告書へ ›」の先。担当の行がない月・前の版の控えは、うち完了を「—」 */
+  return Ms.map(M=>{const pc=(a,g)=>g?Math.round(a/g*100)+"%":"—",num=x=>Number(x)||0,man=v=>Math.round(num(v)/1e4).toLocaleString("ja-JP")+"万";
     const all=M.cos.length>0&&M.cos.every(c=>c.k!=null),sa=M.cos.reduce((t,c)=>t+num(c.a),0),sg=M.cos.reduce((t,c)=>t+num(c.g),0),sk=all?M.cos.reduce((t,c)=>t+num(c.k),0):null,diff=Array.isArray(M.diff)?M.diff:[];
     const row=(co,a,g,k,w,cls)=>'<span class="pt-r'+cls+'"'+(k==null?'':' data-k="'+num(k)+'" data-w="'+num(w)+'"')+'><b>'+h(co)+'</b><span class="num pt-a">'+man(a)+'<small>'+pc(a,g)+'</small></span><span class="num pt-k">'+(k==null?'—':man(k)+'<small>'+pc(k,g)+'</small>')+'</span></span>';
-    return '<span class="ord-sub ord-pre">'+Number(M.key.slice(5))+'月の売上（確定前・'+md(salesFixDate(M.key))+'確定）・千円・％は達成率</span>'+
+    return '<span class="ord-sub ord-pre">'+Number(M.key.slice(5))+'月の売上（確定前・'+md(salesFixDate(M.key))+'確定）・％は達成率</span>'+
       '<span class="pt-r pt-h" aria-hidden="true"><b></b><span>完了＋施工中</span><span>うち完了</span></span>'+
       M.cos.map(c=>row(c.co,c.a,c.g,c.k,c.w,'')).join("")+row('合計',sa,sg,sk,all?M.cos.reduce((t,c)=>t+num(c.w),0):null,' pt-sum')+
       (diff.length?'<span class="sales-diff-tag ord-diff">'+h(diff.join("・"))+'：会社の行と担当の合計が違います</span>':'');
@@ -7175,7 +7175,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.189",text:"ホームの確定前の月の売上を、千円単位（切り捨て）で1社1行の表にしました（完了＋施工中・うち完了の2列、それぞれ達成率）。うち完了は太字です。円単位の数字は「報告書へ」の先で見られます。"},
+ {v:"1.50.189",text:"ホームの確定前の月の売上を、万円の単位で1社1行の表にしました（完了＋施工中・うち完了の2列、それぞれ達成率）。うち完了は太字です。円単位の数字は「報告書へ」の先で見られます。"},
  {v:"1.50.188",text:"ホームの「グループ各社売上進捗報告」の確定前の月の売上に、うち完了（確定している分）と施工中を分けて出すようにしました。達成率は、完了＋施工中と、完了だけの両方で出ます。"},
  {v:"1.50.187",text:"受注した案件に「追加工事の案件を作る」を足しました。現場管理表の仕事番号が別になる追加工事は、物件名の後に「/追加工事」を付けた別の案件として作ります。会社・依頼元・物件・担当などは引き継ぎ、元の案件とのつながりも残ります。"},
  {v:"1.50.186",text:"ホームの「各社のHUBの動き」を、全社員がグループ全体（3社）で見られるようにしました。社長の端末が全員の記録を読んだときの数字が出ます（いつの時点かも出ます）。"},

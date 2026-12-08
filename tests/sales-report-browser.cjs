@@ -442,10 +442,10 @@ async function main(){
    assert.doesNotMatch(tile,/今日 /);assert.doesNotMatch(tile,/粗利/);
    /* v1.50.130 確定前の月（今月を除く）の売上と達成率も出す。粗利は出さない */
    {const f10=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t10=tabOf(f10,'2026-10 会社'),hi=t10.findIndex(r=>r[0]==='会社'),ks=t10[hi].indexOf('実績売上'),kg=t10[hi].indexOf('目標売上');
+    assert.match(tile,/10月の売上（確定前・12\/15確定）・％は達成率/);
     assert.doesNotMatch(tile,/11月の売上/,'not this month');
-    assert.match(tile,/10月の売上（確定前・12\/15確定）・千円・％は達成率/);
-    /* v1.50.188・189 千円単位（切り捨て）・1社1行の表：完了＋施工中（会社の行の実績売上）とうち完了（担当の「完了」の合計）、それぞれ達成率。担当の「その他」は入れない。うち完了は太字 */
-    {const st=tabOf(f10,'2026-10 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.floor(v/1e3).toLocaleString('ja-JP');let A0=0,K=0,W=0,G=0;
+    /* v1.50.188・189 万円・1社1行の表：完了＋施工中（会社の行の実績売上）とうち完了（担当の「完了」の合計）、それぞれ達成率。担当の「その他」は入れない。うち完了は太字 */
+    {const st=tabOf(f10,'2026-10 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';let A0=0,K=0,W=0,G=0;
      for(const co of ['CP','AT','CPY']){const rows=st.filter(r=>r[0]===co),k=rows.filter(r=>r[ss]==='完了').reduce((t,r)=>t+n(r[sa]),0),w=rows.filter(r=>r[ss]==='施工中').reduce((t,r)=>t+n(r[sa]),0),r=t10.find(x=>x[0]===co),a=n(r[ks]),g=n(r[kg]);A0+=a;K+=k;W+=w;G+=g;
       assert.ok(tile.includes(co+man(a)+Math.round(a/g*100)+'%'+man(k)+Math.round(k/g*100)+'%'),'10月 '+co+' '+tile)}
      assert.ok(tile.includes('合計'+man(A0)+Math.round(A0/G*100)+'%'+man(K)+Math.round(K/G*100)+'%'),'合計 '+tile);
