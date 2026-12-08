@@ -443,13 +443,15 @@ async function main(){
    /* v1.50.130 確定前の月（今月を除く）の売上と達成率も出す。粗利は出さない */
    {const f10=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t10=tabOf(f10,'2026-10 会社'),hi=t10.findIndex(r=>r[0]==='会社'),ks=t10[hi].indexOf('実績売上'),kg=t10[hi].indexOf('目標売上');
     assert.match(tile,/10月の売上（確定前・12\/15確定）・％は達成率/);
-    for(const co of ['CP','AT','CPY']){const r=t10.find(x=>x[0]===co),a=Number(String(r[ks]).replace(/,/g,'')),g=Number(String(r[kg]).replace(/,/g,''));assert.ok(tile.includes(co+Math.round(a/g*100)+'%'+a.toLocaleString('ja-JP')+'円'),'10月 '+co+' '+tile)}
     assert.doesNotMatch(tile,/11月の売上/,'not this month');
-    /* v1.50.188 うち完了（確定している分）と施工中を、達成率つきで。担当の「その他」は入れない */
-    {const st=tabOf(f10,'2026-10 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0;let K=0,W=0,G=0;
-     for(const co of ['CP','AT','CPY']){const rows=st.filter(r=>r[0]===co),k=rows.filter(r=>r[ss]==='完了').reduce((t,r)=>t+n(r[sa]),0),w=rows.filter(r=>r[ss]==='施工中').reduce((t,r)=>t+n(r[sa]),0),r=t10.find(x=>x[0]===co),g=n(r[kg]);K+=k;W+=w;G+=g;
-      assert.ok(tile.includes(co+Math.round(n(r[ks])/g*100)+'%'+n(r[ks]).toLocaleString('ja-JP')+'円うち完了 '+k.toLocaleString('ja-JP')+'円（'+Math.round(k/g*100)+'%）・施工中 '+w.toLocaleString('ja-JP')+'円'),'10月の内訳 '+co+' '+tile)}
-     assert.ok(tile.includes('うち完了 '+K.toLocaleString('ja-JP')+'円（'+Math.round(K/G*100)+'%）・施工中 '+W.toLocaleString('ja-JP')+'円'),'合計の内訳 '+tile)}}
+    /* v1.50.188・189 万円・1社1行の表：完了＋施工中（会社の行の実績売上）とうち完了（担当の「完了」の合計）、それぞれ達成率。担当の「その他」は入れない。うち完了は太字 */
+    {const st=tabOf(f10,'2026-10 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';let A0=0,K=0,W=0,G=0;
+     for(const co of ['CP','AT','CPY']){const rows=st.filter(r=>r[0]===co),k=rows.filter(r=>r[ss]==='完了').reduce((t,r)=>t+n(r[sa]),0),w=rows.filter(r=>r[ss]==='施工中').reduce((t,r)=>t+n(r[sa]),0),r=t10.find(x=>x[0]===co),a=n(r[ks]),g=n(r[kg]);A0+=a;K+=k;W+=w;G+=g;
+      assert.ok(tile.includes(co+man(a)+Math.round(a/g*100)+'%'+man(k)+Math.round(k/g*100)+'%'),'10月 '+co+' '+tile)}
+     assert.ok(tile.includes('合計'+man(A0)+Math.round(A0/G*100)+'%'+man(K)+Math.round(K/G*100)+'%'),'合計 '+tile);
+     assert.match(tile,/完了＋施工中うち完了/,'column heads');
+     assert.equal(await A.p.$eval('#home-orders .pt-k',e=>getComputedStyle(e).fontWeight),'800','done column is bold');
+     assert.ok(await A.p.$$eval('#home-orders .pt-r',a=>a.every(e=>e.scrollWidth<=e.clientWidth+1)),'rows fit')}}
    /* v1.50.133 開いた直後（まだ同期していない・売上報告を読んでいない）も、端末の控えで確定前の月を出す */
    {const keep=await A.p.evaluate(()=>{const S=BB.ui.sales;BB.ui.sales=null;BB.render();const t=document.querySelector('#home-orders').textContent;BB.ui.sales=S;BB.render();return t});
     assert.equal(keep,tile,'same tile from the device copy before the report is read');
