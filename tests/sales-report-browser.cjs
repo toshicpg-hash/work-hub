@@ -449,13 +449,17 @@ async function main(){
     /* v1.50.188・189 万円・1社1行の表：完了＋施工中（会社の行の実績売上）とうち完了（担当の「完了」の合計）、それぞれ達成率。担当の「その他」は入れない。うち完了は太字 */
     {const st=tabOf(f10,'2026-09 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';let A0=0,K=0,W=0,G=0;
      for(const co of ['CP','AT','CPY']){const rows=st.filter(r=>r[0]===co),k=rows.filter(r=>r[ss]==='完了').reduce((t,r)=>t+n(r[sa]),0),w=rows.filter(r=>r[ss]==='施工中').reduce((t,r)=>t+n(r[sa]),0),r=t10.find(x=>x[0]===co),a=n(r[ks]),g=n(r[kg]);A0+=a;K+=k;W+=w;G+=g;
-      assert.ok(tile.includes(co+man(a)+Math.round(a/g*100)+'%'+man(k)+Math.round(k/g*100)+'%'),'9月 '+co+' '+tile);
+      assert.ok(tile.includes(co+man(k)+Math.round(k/g*100)+'%'+man(a)+Math.round(a/g*100)+'%'),'9月 '+co+' '+tile);/* v1.50.191 左が完了・右が完了＋施工中（棒と同じ順） */
       /* v1.50.190 棒：濃い＝完了、薄い＝施工中、縦の線＝目標。右端は目標の120% */
       const bar=await A.p.$eval('#home-orders .pt-r:has(> b:text-is("'+co+'")) .pt-bar',e=>({k:parseFloat(e.querySelector('.pt-bk').style.width),w:parseFloat(e.querySelector('.pt-bw').style.width),goal:parseFloat(e.querySelector('.pt-goal').style.left)})).catch(()=>null);
       const sc=v=>Math.max(0,Math.min(v/g,1.2))/1.2*100;assert.ok(bar,'bar '+co);assert.ok(Math.abs(bar.k-sc(k))<0.11,'done part '+co);assert.ok(Math.abs(bar.w-(sc(k+w)-sc(k)))<0.11,'work part '+co);assert.ok(Math.abs(bar.goal-83.3)<0.11,'goal line')}
      assert.equal(await A.p.$$eval('#home-orders .pt-sum .pt-bar',a=>a.length),0,'no bar on the total row');
-     assert.ok(tile.includes('合計'+man(A0)+Math.round(A0/G*100)+'%'+man(K)+Math.round(K/G*100)+'%'),'合計 '+tile);
-     assert.match(tile,/完了＋施工中うち完了/,'column heads');
+     assert.ok(tile.includes('合計'+man(K)+Math.round(K/G*100)+'%'+man(A0)+Math.round(A0/G*100)+'%'),'合計 '+tile);
+     assert.match(tile,/％は達成率完了完了＋施工中完了施工中 目標CP/,'column heads (done first, like the bar) and the legend');
+     /* v1.50.191 施工中は斜線（模様）で、完了の塗りと見分ける。見方の印も同じ */
+     assert.match(await A.p.$eval('#home-orders .pt-bw',e=>getComputedStyle(e).backgroundImage),/repeating-linear-gradient/,'work part is striped');
+     assert.equal(await A.p.$eval('#home-orders .pt-bk',e=>getComputedStyle(e).backgroundImage),'none','done part is solid');
+     assert.ok(await A.p.$eval('#home-orders .pt-r:not(.pt-h):not(.pt-sum)',e=>{const k=e.querySelector('.pt-k').getBoundingClientRect(),a=e.querySelector('.pt-a').getBoundingClientRect();return k.right<a.left}),'done column is left of done+work');
      assert.ok(await A.p.$$eval('#home-orders .pt-bar',a=>a.every(e=>e.getBoundingClientRect().width>100)),'bars use the row width');
      assert.equal(await A.p.$eval('#home-orders .pt-k',e=>getComputedStyle(e).fontWeight),'800','done column is bold');
      assert.ok(await A.p.$$eval('#home-orders .pt-r',a=>a.every(e=>e.scrollWidth<=e.clientWidth+1)),'rows fit')}}
