@@ -441,15 +441,22 @@ async function main(){
    const [tn,ta]=['CP','AT','CPY'].map(want).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);assert.ok(tile.includes('合計'+tn+'件'+ta.toLocaleString('ja-JP')+'円'),tile);
    assert.doesNotMatch(tile,/今日 /);assert.doesNotMatch(tile,/粗利/);
    /* v1.50.130 確定前の月（今月を除く）の売上と達成率も出す。粗利は出さない */
-   {const f10=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t10=tabOf(f10,'2026-10 会社'),hi=t10.findIndex(r=>r[0]==='会社'),ks=t10[hi].indexOf('実績売上'),kg=t10[hi].indexOf('目標売上');
-    assert.match(tile,/10月の売上（確定前・12\/15確定）・％は達成率/);
+   {const f10=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t10=tabOf(f10,'2026-09 会社'),hi=t10.findIndex(r=>r[0]==='会社'),ks=t10[hi].indexOf('実績売上'),kg=t10[hi].indexOf('目標売上');
+    /* v1.50.190 ホームは確定前の月のうち次に確定する月だけ（11/9なら9月。10月は報告書の先）。見出しに確定までの残りの日数 */
+    assert.match(tile,/9月の売上（11\/14確定・あと5日）・％は達成率/);
+    assert.doesNotMatch(tile,/10月の売上/,'only the month that is fixed next');
     assert.doesNotMatch(tile,/11月の売上/,'not this month');
     /* v1.50.188・189 万円・1社1行の表：完了＋施工中（会社の行の実績売上）とうち完了（担当の「完了」の合計）、それぞれ達成率。担当の「その他」は入れない。うち完了は太字 */
-    {const st=tabOf(f10,'2026-10 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';let A0=0,K=0,W=0,G=0;
+    {const st=tabOf(f10,'2026-09 担当'),sh=st.findIndex(r=>r[0]==='会社'),ss=st[sh].indexOf('状態'),sa=st[sh].indexOf('金額'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';let A0=0,K=0,W=0,G=0;
      for(const co of ['CP','AT','CPY']){const rows=st.filter(r=>r[0]===co),k=rows.filter(r=>r[ss]==='完了').reduce((t,r)=>t+n(r[sa]),0),w=rows.filter(r=>r[ss]==='施工中').reduce((t,r)=>t+n(r[sa]),0),r=t10.find(x=>x[0]===co),a=n(r[ks]),g=n(r[kg]);A0+=a;K+=k;W+=w;G+=g;
-      assert.ok(tile.includes(co+man(a)+Math.round(a/g*100)+'%'+man(k)+Math.round(k/g*100)+'%'),'10月 '+co+' '+tile)}
+      assert.ok(tile.includes(co+man(a)+Math.round(a/g*100)+'%'+man(k)+Math.round(k/g*100)+'%'),'9月 '+co+' '+tile);
+      /* v1.50.190 棒：濃い＝完了、薄い＝施工中、縦の線＝目標。右端は目標の120% */
+      const bar=await A.p.$eval('#home-orders .pt-r:has(> b:text-is("'+co+'")) .pt-bar',e=>({k:parseFloat(e.querySelector('.pt-bk').style.width),w:parseFloat(e.querySelector('.pt-bw').style.width),goal:parseFloat(e.querySelector('.pt-goal').style.left)})).catch(()=>null);
+      const sc=v=>Math.max(0,Math.min(v/g,1.2))/1.2*100;assert.ok(bar,'bar '+co);assert.ok(Math.abs(bar.k-sc(k))<0.11,'done part '+co);assert.ok(Math.abs(bar.w-(sc(k+w)-sc(k)))<0.11,'work part '+co);assert.ok(Math.abs(bar.goal-83.3)<0.11,'goal line')}
+     assert.equal(await A.p.$$eval('#home-orders .pt-sum .pt-bar',a=>a.length),0,'no bar on the total row');
      assert.ok(tile.includes('合計'+man(A0)+Math.round(A0/G*100)+'%'+man(K)+Math.round(K/G*100)+'%'),'合計 '+tile);
      assert.match(tile,/完了＋施工中うち完了/,'column heads');
+     assert.ok(await A.p.$$eval('#home-orders .pt-bar',a=>a.every(e=>e.getBoundingClientRect().width>100)),'bars use the row width');
      assert.equal(await A.p.$eval('#home-orders .pt-k',e=>getComputedStyle(e).fontWeight),'800','done column is bold');
      assert.ok(await A.p.$$eval('#home-orders .pt-r',a=>a.every(e=>e.scrollWidth<=e.clientWidth+1)),'rows fit')}}
    /* v1.50.133 開いた直後（まだ同期していない・売上報告を読んでいない）も、端末の控えで確定前の月を出す */
@@ -476,7 +483,7 @@ async function main(){
    await S.p.evaluate(()=>{const d=BB.db.settings.data;d.ob={legacy:true};d.sheetId='rec00000000000000000001';BB.save();BB.go('home')});
    assert.equal(await S.p.$$eval('#home-orders',a=>a.length),0,'nothing before it arrives');
    await S.p.evaluate(()=>BB.gAuthorize(true));await S.p.evaluate(()=>BB.ordLoad());await S.p.evaluate(()=>BB.render());
-   assert.equal(await S.p.textContent('#home-orders'),tile.replace(/報告書へ ›$/,'').replace(/\d+月の売上（確定前.*$/,''),'same tile on the staff device (no link until the report arrives; the not-yet-final months come with the report)');
+   assert.equal(await S.p.textContent('#home-orders'),tile.replace(/報告書へ ›$/,'').replace(/\d+月の売上（.*$/,''),'same tile on the staff device (no link until the report arrives; the not-yet-final months come with the report)');
    assert.equal(await S.p.$$eval('#home-orders .ord-go',a=>a.length),0);assert.equal(await S.p.$eval('#home-orders',e=>e.tagName),'DIV');
    if(width===400)await S.p.locator('#home-orders').screenshot({path:path.join(require('node:os').tmpdir(),'ord-tile-staff-400.png')});
    /* v1.50.108 売上報告を全社員に（見るだけ）：社長の同期で会社の数字のファイルに「売上報告（見るだけ）」を書き出し、社員の端末はそれを読んで数字タブに出す。
