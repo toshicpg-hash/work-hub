@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..');
-const hook='window.ST={get db(){return DB},ui,go,render,roBuild,save,CASE_DEFAULTS};';
+const hook='window.ADMIN_ACCOUNT=ADMIN_ACCOUNT;window.ST={get db(){return DB},ui,go,render,roBuild,save,CASE_DEFAULTS};';
 const TODAY='2026-10-29';
 const staff=[
  {name:'見本 一郎',email:'test-a@example.com',sheetId:'sheetA00000000000000000001',company:'',role:'社員',lastSync:TODAY+' 08:00'},
@@ -34,7 +34,7 @@ async function page(width,{admin=true,load=true}={}){
   /* この端末で入力した案件（会社 CP、今月見積提出） */
   ST.db.cases=[Object.assign(ST.CASE_DEFAULTS(),{id:'U-0001',company:'CP',type:'reno',stage:'quoted',client:'試験管理',clientKind:'管理会社',property:'自分の荘',room:'1',tantou:'トシ',receivedAt:'2026-10-01T01:00:00.000Z',estAmount:10000,estSentDate:'2026-10-25'})];
   if(admin&&load){const dd=JSON.parse(JSON.stringify(data));dd.forEach(x=>x.s=d.staff.find(s=>s.sheetId===x.s.sheetId));ST.ui.corp={data:dd,at:Date.now()};ST.roBuild(dd)}
-  if(admin)CPGViewScope.save(localStorage,{account:'toshi.cpg@gmail.com',record:d.sheetId||'',viewer:d.listId||''},{company:'all',person:'all'});ST.go('stats')},{admin,load,staff,data});
+  if(admin)CPGViewScope.save(localStorage,{account:ADMIN_ACCOUNT,record:d.sheetId||'',viewer:d.listId||''},{company:'all',person:'all'});ST.go('stats')},{admin,load,staff,data});
  return {c,p,errors};
 }
 const sum=p=>p.$$eval('.sum .k',a=>Object.fromEntries(a.map(k=>[k.textContent,k.nextElementSibling.textContent])));

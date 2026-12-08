@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 const source=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const KEY='));
 const hook=`globalThis.app={get db(){return DB},G,gAuthorize,gLoadCalendars,gShowIds,gReadOne,gReadRange,gWriteCal,gWritable,gSettings,gSafeData,gKeepLoad,gKeepSave,gcalRange,gcalByDay,gcalStatus,gSyncAll,gcalCache,gResetReads,gCleanReadPrefs,ui,go,render,isAdminDevice,setupCalendarScope(){D().sheetId='synthetic-own';D().nameProfile={sheetId:'synthetic-own',name:'合成本人',company:'CP',role:'社員'};CPGCalendarScope.save(localStorage,scopeIdentity(),[{id:'shared@example.test',work:true,mode:'person',company:'CP',person:'synthetic-own'},{id:'zensha@example.test',work:true,mode:'person',company:'CP',person:'synthetic-own'}]);}};`;
 new vm.Script(source);
-const OWNER='toshi.cpg@gmail.com', STAFF='zensha@example.test', SHARED='shared@example.test', KEEP='workhub_gcal_last_v1', KEY='workhub_proto_v1';
+const OWNER=html.match(/const ADMIN_ACCOUNT="([^"]+)"/)[1], STAFF='zensha@example.test', SHARED='shared@example.test', KEEP='workhub_gcal_last_v1', KEY='workhub_proto_v1';
 const TODAY='2026-10-26', NOW=Date.parse(TODAY+'T03:00:00Z');
 const plain=x=>JSON.parse(JSON.stringify(x));
 const cal=(id,primary=false,name=id)=>({id,primary,summary:name,accessRole:'owner'});
