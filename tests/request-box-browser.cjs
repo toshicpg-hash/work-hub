@@ -5,7 +5,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..');
 const hook='window.RB={get db(){return DB},ui,go,render,roBuild,adminAdd,adminRoleSave,adminRemove,corpRun,boxState,corpKeepSave,permList,adminLightSave,adminCodesSave,gReq,SHEETS,noWait(){corpWait=async()=>{}}};';
-const ADMIN='toshi.cpg@gmail.com',SA='test-staff-a@example.com',SB='test-staff-b@example.com',GM='test-gm-cpy@example.com',ZEN='test-zensha@example.com';
+/* 社長のアカウントは本体（index.html）の値をそのまま使う（公開のテストにアドレスを書かない） */
+const ADMIN=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/const ADMIN_ACCOUNT="([^"]+)"/)[1],SA='test-staff-a@example.com',SB='test-staff-b@example.com',GM='test-gm-cpy@example.com',ZEN='test-zensha@example.com';
 const TODAY='2026-10-30';
 /* ---- in-memory Google ---- */
 const G={files:{},n:0,perm:0,calls:[]};
