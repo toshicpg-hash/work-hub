@@ -467,6 +467,29 @@ async function main(){
    {const keep=await A.p.evaluate(()=>{const S=BB.ui.sales;BB.ui.sales=null;BB.render();const t=document.querySelector('#home-orders').textContent;BB.ui.sales=S;BB.render();return t});
     assert.equal(keep,tile,'same tile from the device copy before the report is read');
     assert.ok(await A.p.evaluate(()=>JSON.parse(localStorage.getItem('workhub_prelim_v1')).months.some(m=>m.key==='2026-10')),'copy kept')}
+   /* v1.50.192 元帳のタブ（クロが毎晩書く）がある月は、完了・施工中とも元帳から。施工中は「今の全部」。元帳の日付を小さく出す。社員への書き出しにも入る */
+   {const f9=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t9=tabOf(f9,'2026-09 会社'),hi=t9.findIndex(r=>r[0]==='会社'),kg=t9[hi].indexOf('目標売上'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';
+    const L=[['会社','担当','元帳の担当名','状態','件数','金額','粗利','元帳の更新日','書いた日時'],
+     ['CP','架空 一郎','架空一郎','完了','3','1,234,000','400000','2026-11-08','2026-11-08T12:00:00Z'],['CP','業管','業務 管理','完了','2','566,000','100000','2026-11-08',''],['CP','架空 一郎','架空一郎','施工中','5','8,000,000','','2026-11-08',''],
+     ['AT','担当未設定','だれか','完了','1','300,000','','2026-11-08',''],['AT','架空 二郎','架空二郎','施工中','2','2,500,000','','2026-11-08',''],
+     ['CPY','架空 三郎','架空三郎','完了','4','4,000,000','','2026-11-08',''],['CPY','架空 三郎','架空三郎','施工中','1','600,000','','2026-11-08',''],['XX','だれ','だれ','完了','1','999','','','']];
+    f9.tabs.push({title:'2026-09 元帳',sheetId:9901,rows:L});f9.modified='2026-11-09T01:00:00Z';/* 同期はシートの更新日時が変わったときだけ読み直す */
+    await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));await A.p.evaluate(()=>BB.go('home'));
+    const lt=await A.p.textContent('#home-orders'),g=co=>n(t9.find(r=>r[0]===co)[kg]),pc=(a,b)=>Math.round(a/b*100)+'%';
+    for(const [co,k,w] of [['CP',1800000,8000000],['AT',300000,2500000],['CPY',4000000,600000]])assert.ok(lt.includes(co+man(k)+pc(k,g(co))+man(k+w)+pc(k+w,g(co))),'ledger '+co+' '+lt);
+    assert.match(lt,/完了完了＋今の施工中完了施工中（今の全部） 目標/,'labels say the work part is everything in progress now');
+    assert.match(lt,/元帳 11\/8時点・完了は施工完了から。施工中は月に分けない今の全部/,'ledger date');
+    assert.doesNotMatch(lt,/会社の行と担当の合計が違います/,'no manual-table check when the ledger is used');
+    assert.ok(await overflow(A.p)<=0);assert.deepEqual(A.errors,[]);
+    if(process.env.SHOT_DIR&&width===400){for(const w of [360,400]){await A.p.setViewportSize({width:w,height:1600});await A.p.locator('#home-orders').screenshot({path:process.env.SHOT_DIR+'/v192-'+w+'.png'});assert.ok(await overflow(A.p)<=0)}
+     await A.p.emulateMedia({colorScheme:'dark'});await A.p.setViewportSize({width:360,height:1600});await A.p.locator('#home-orders').screenshot({path:process.env.SHOT_DIR+'/v192-dark-360.png'});await A.p.emulateMedia({colorScheme:'light'});await A.p.setViewportSize({width:400,height:900})}
+    const ex=tabOf(G.files.numcp000000000000000001,'売上報告（見るだけ）')||[];assert.ok(ex.some(r=>r[0]==='タブ'&&r[1]==='2026-09 元帳'),'ledger tab goes to the staff export');
+    /* 見出しの読めない元帳のタブは使わない（手入力の表のまま）で、読めなかったところに出す */
+    const lx=f9.tabs.find(x=>x.title==='2026-09 元帳');lx.rows=[['なにか'],['CP','x']];f9.modified='2026-11-09T01:05:00Z';
+    await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));await A.p.evaluate(()=>BB.go('home'));
+    assert.equal(await A.p.textContent('#home-orders'),tile,'back to the manual table');
+    assert.ok(await A.p.evaluate(()=>BB.ui.sales.months.find(m=>m.key==='2026-09').bad.some(b=>/2026-09 元帳/.test(b))),'unreadable ledger tab is reported');
+    f9.tabs.splice(f9.tabs.indexOf(lx),1);f9.modified='2026-11-09T01:10:00Z';await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));await A.p.evaluate(()=>BB.go('home'))}
    /* v1.50.109 小さいタイル：1件単価・前日・ボタンは出さない */
    assert.doesNotMatch(tile,/1件単価|前日|タップして|毎日の受注を見る/);assert.ok(await A.p.$eval('#home-orders .ord-to',e=>{const r=e.getBoundingClientRect(),t=e.closest('#home-orders').getBoundingClientRect();return t.right-r.right<40&&t.bottom-r.bottom<40}),'bottom right');assert.equal(await A.p.$$eval('#home-orders button',a=>a.length),0,'no inner buttons');
    assert.equal(await A.p.$eval('#home-summary .tiles',t=>t.firstElementChild.id),'home-orders','first tile');
