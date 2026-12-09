@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.192" title="使い方マニュアルを開く">v1.50.192・12/9更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.192" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.193" title="使い方マニュアルを開く">v1.50.193・12/9更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.193" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.192"></script>
+<script src="./share-management.js?v=1.50.193"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.192"></script>
-<script src="./calendar-view-scope.js?v=1.50.192"></script>
+<script src="./view-scope.js?v=1.50.193"></script>
+<script src="./calendar-view-scope.js?v=1.50.193"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -3086,7 +3086,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.192";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.193";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3337,7 +3337,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.192" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.193" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -4309,12 +4309,12 @@ const LED_TAB=/^(\d{4}-\d{2}) 元帳$/,LED_COLS=["会社","担当","元帳の担
 function ledParse(rows){
   if(!Array.isArray(rows))return null;const hi=rows.findIndex(r=>Array.isArray(r)&&["会社","担当","状態","金額"].every(k=>r.map(x=>String(x??"").trim()).includes(k)));if(hi<0)return null;
   const hd=rows[hi].map(x=>String(x??"").trim()),ix=k=>hd.indexOf(k),n=v=>{const t=String(v??"").replace(/[,，\s円]/g,"");return /^-?\d+(\.\d+)?$/.test(t)?Number(t):0};
-  const out=[];let date="";
+  const out=[],dates={};let date="";
   for(const r of rows.slice(hi+1)){if(!Array.isArray(r))continue;const co=String(r[ix("会社")]??"").trim(),st=String(r[ix("状態")]??"").trim();
     if(!SALES_ORDER.includes(co)||!["完了","施工中"].includes(st))continue;
     out.push({co,who:String(r[ix("担当")]??"").trim(),src:ix("元帳の担当名")<0?"":String(r[ix("元帳の担当名")]??"").trim(),state:st,n:ix("件数")<0?0:n(r[ix("件数")]),amt:n(r[ix("金額")]),gp:ix("粗利")<0?0:n(r[ix("粗利")])});
-    const d=ix("元帳の更新日")<0?"":String(r[ix("元帳の更新日")]??"").trim().slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>date)date=d}
-  return {rows:out,date};
+    const d=ix("元帳の更新日")<0?"":String(r[ix("元帳の更新日")]??"").trim().slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){if(d>date)date=d;if(!dates[co]||d>dates[co])dates[co]=d}}
+  return {rows:out,date,dates};
 }
 /* only：そのタブで探す表（"co"・"st"・"day"）。省くと3つとも探す */
 function salesParse(rows,only){
@@ -4616,7 +4616,7 @@ const PRELIM_KEY="workhub_prelim_v1";
 function ordPrelimData(S){
   const cur=todayS().slice(0,7),ord=c=>{const i=SALES_ORDER.indexOf(c.co);return i<0?99:i},num=x=>Number(x)||0;
   return S.months.filter(M=>M&&M.key<cur&&salesPrelim(M.key)&&Array.isArray(M.cos)&&M.cos.length).sort((a,b)=>a.key.localeCompare(b.key)).map(M=>({key:M.key,
-    ...(M.led?{src:"元帳",ledDate:M.led.date||""}:{}),
+    ...(M.led?{src:"元帳",ledDate:M.led.date||"",ledDates:M.led.dates||{}}:{}),
     cos:M.cos.slice().sort((a,b)=>ord(a)-ord(b)).map(c=>{
       /* v1.50.192 元帳のタブがある月は、完了・施工中とも元帳から（完了＋施工中＝その2つの和。会社の行の実績売上は使わない） */
       if(M.led){const lr=M.led.rows.filter(x=>x.co===c.co),ls=k=>lr.filter(x=>x.state===k).reduce((t,x)=>t+num(x.amt),0),k=ls("完了"),w=ls("施工中");return {co:c.co,a:k+w,g:num(c["目標売上"]),k,w}}
@@ -4647,7 +4647,9 @@ function ordPrelimRows(){
       '<span class="pt-r pt-h" aria-hidden="true"><b></b><span>完了</span><span>'+(M.src==="元帳"?'完了＋今の施工中':'完了＋施工中')+'</span></span>'+'<span class="pt-leg" aria-hidden="true"><span><i class="lg-k"></i>完了</span><span><i class="lg-w"></i>'+(M.src==="元帳"?'施工中（今の全部）':'施工中')+'</span><span><i class="lg-goal"></i> 目標</span></span>'+
       M.cos.map(c=>row(c.co,c.a,c.g,c.k,c.w,'')).join("")+row('合計',sa,sg,sk,all?M.cos.reduce((t,c)=>t+num(c.w),0):null,' pt-sum')+
       (diff.length?'<span class="sales-diff-tag ord-diff">'+h(diff.join("・"))+'：会社の行と担当の合計が違います</span>':'')+
-      (M.src==="元帳"?'<span class="pt-note">元帳 '+(M.ledDate?md(M.ledDate)+'時点':'（日付なし）')+'・完了は施工完了から。施工中は月に分けない今の全部</span>':'');
+      (M.src==="元帳"?'<span class="pt-note">元帳 '+(M.ledDate?md(M.ledDate)+'時点':'（日付なし）')+
+        /* v1.50.193 会社ごとに元帳の日付が違うとき（例：ATだけ前の日の元帳）は、古い会社の日付も出す。いちばん新しい日付だけだと全社が新しいように読めるため */
+        (()=>{const ds=M.ledDates||{},old=SALES_ORDER.filter(co=>ds[co]&&M.ledDate&&ds[co]<M.ledDate);return old.length?'（'+old.map(co=>h(co)+'は'+md(ds[co])).join('・')+'）':''})()+'・完了は施工完了から。施工中は月に分けない今の全部</span>':'');
   }).join("");
 }
 
@@ -7203,6 +7205,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.193",text:"ホームの確定前の売上で、会社によって元帳の日付が違うとき（例：ATだけ前の日の元帳）は、その会社の日付も出すようにしました。"},
  {v:"1.50.192",text:"ホームの確定前の売上（完了・施工中）を、元帳の数字から出すようにしました。完了は施工完了から、施工中は今施工中の全部（月に分けない）です。表の下に元帳の日付が出ます。"},
  {v:"1.50.191",text:"ホームの確定前の売上の数字の並びを棒と同じ順にしました（左が完了・右が完了＋施工中）。棒の施工中を斜線にして完了と見分けやすくし、表の上に見方（完了・施工中・目標）を出しました。"},
  {v:"1.50.190",text:"ホームの確定前の売上は、次に確定する月だけにしました（今なら10月。11月は「報告書へ」の先で見られます）。見出しに確定までの残りの日数を出し、各社の行の下に、完了（濃い色）・施工中（薄い色）と目標の線の棒を足しました。"},
