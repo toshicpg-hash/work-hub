@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.194" title="使い方マニュアルを開く">v1.50.194・12/10更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.194" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.195" title="使い方マニュアルを開く">v1.50.195・12/10更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.195" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.194"></script>
+<script src="./share-management.js?v=1.50.195"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.194"></script>
-<script src="./calendar-view-scope.js?v=1.50.194"></script>
+<script src="./view-scope.js?v=1.50.195"></script>
+<script src="./calendar-view-scope.js?v=1.50.195"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -3087,7 +3087,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.194";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.195";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3338,7 +3338,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.194" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.195" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -6503,6 +6503,10 @@ function renderBody(){
         h2.setAttribute("aria-label",full);h2.textContent=short;h2.title=full}}}}
   /* v1.50.58 自動で新しい版にしたら、画面のいちばん上に出す（下に出すと見えないことがあるため）。「閉じる」を押すまで消えない */
   if(ui.loginNeed&&!gSignedIn())main.insertAdjacentHTML("afterbegin",'<div class="banner syncres" role="alert"><span>⚠ Googleにログインできていません（'+(ui.loginNeed.why==="popup"?"ログインの画面がブラウザに止められました":ui.loginNeed.why==="closed"?"ログインの画面が閉じられました":"ログインできませんでした")+'）。下のボタンを押して、出てきたGoogleの画面で許可してください。</span><button class="btn sm pri" type="button" data-act="glogin">Googleにログインする</button></div>');
+  /* v1.50.195 社長（12/10「その人に気づきを与える意味合いじゃなきゃ改造する意味ない」）：新しい版が出ているのに、この端末がまだ開き直せていないとき
+     （入力の途中・同期の途中などで自動の開き直しを待っている、開き直しても古い版が返ってきた など）は、画面のいちばん上に目立つお知らせを出す。
+     押すと、その場で開き直す（入力の途中・保存や同期の途中なら、終わってから押すように知らせる）。最新の版の端末には出ない */
+  if(updNext&&verNewer(updNext,APP_VER))main.insertAdjacentHTML("afterbegin",'<div class="banner syncres updneed" role="alert"><span>⚠ 新しい版（v'+h(updNext)+'）があります。今は古い版（v'+h(APP_VER)+'）です。開き直してください'+(ui.updWait?'<br><small>'+h(ui.updWait)+'</small>':'')+'</span><button class="btn sm pri" type="button" data-act="updnow">今すぐ開き直す</button></div>');
   if(ui.syncResume)main.insertAdjacentHTML("afterbegin",'<div class="banner syncres" role="status"><span>⚠ '+h(ui.syncResume.text)+'</span><button class="btn sm pri" type="button" data-act="gsync">Googleとまとめて同期</button></div>');
   if(ui.updNotes)main.insertAdjacentHTML("afterbegin",'<div class="banner updok" role="status"><span>✓ 新しい版（v'+h(ui.updNotes.v)+'）になりました<ul class="updnotes">'+ui.updNotes.items.map(n=>'<li>'+h(n.text)+'</li>').join("")+'</ul><a href="./manual.html?v='+encodeURIComponent(ui.updNotes.v)+'#history">くわしくは使い方の改訂履歴へ</a></span><button class="btn xs" type="button" data-act="upddone">閉じる</button></div>');
   scopePickDecorate();
@@ -6840,6 +6844,7 @@ document.addEventListener("click",e=>{
       err=>{ui.oMsg={k:Number(k),ok:false,text:err.message==="orderstate"?"このリクエストはもう「"+err.st+"」になっています。「社員の記録を読み込む」で最新にしてください":"取り消せませんでした："+dMsg(err)}}).then(render);return}
   if(a==="corp"){ui.corp=Object.assign({},ui.corp,{busy:true,err:""});render();
     corpRun().catch(err=>{ui.corp=Object.assign({},ui.corp,{busy:false,err:"読み込めませんでした："+corpErr(err)})}).then(render);return}
+  if(a==="updnow"){updNow();return}
   if(a==="gsync"){if(!(ui.gsync&&ui.gsync.busy)){if(!shareRunning&&!(D().sheetId&&obBefore("sync")))gLoginInClick();gSyncAll()}return}
   if(a==="glogin"){gLoginInClick(true);return}
   if(a==="scopealert"){const t=todayS(),overdue=scopeAvailableTodos().some(x=>x.due&&x.due<t),urgent=scopeSourceCases().some(c=>c.type==='kinkyu'&&['new','site'].includes(c.stage)),undated=scopeSourceCases().some(c=>c.stage==='lost'&&!c.cancelledAt&&!c.lossDate);
@@ -7206,6 +7211,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.195",text:"新しい版が出ているのに、この端末がまだ古い版のままのときは、画面のいちばん上に「新しい版があります。開き直してください」と出るようにしました。「今すぐ開き直す」を押すと新しい版になります（入力の途中なら、終わってから押してください）。"},
  {v:"1.50.194",text:"社長の予定で、件名のどこかに「会議」があれば（例：「月例会議」）、「社長・会議」の札で目立つようにしました（前は「会議」で始まるものだけ）。"},
  {v:"1.50.193",text:"ホームの確定前の売上で、会社によって元帳の日付が違うとき（例：ATだけ前の日の元帳）は、その会社の日付も出すようにしました。"},
  {v:"1.50.192",text:"ホームの確定前の売上（完了・施工中）を、元帳の数字から出すようにしました。完了は施工完了から、施工中は今施工中の全部（月に分けない）です。表の下に元帳の日付が出ます。"},
@@ -7274,10 +7280,19 @@ function updTry(){
   updGo(location.pathname+"?u="+encodeURIComponent(updNext)+location.hash);return true;
 }
 let updGo=url=>location.replace(url);
+/* v1.50.195 お知らせの「今すぐ開き直す」：本人が押したときは、5分に1回の決まりを待たずに開き直す。
+   保存・同期・領収書の送信の途中や、受付・入力の画面で書きかけのときは開き直さず、終わってから押すように知らせる（入力が消えないように） */
+function updNow(){
+  if(!updNext)return;
+  const hard=receiptSaving||receiptSelecting||receiptSending||shareRunning||(ui.gsync&&ui.gsync.busy)||Object.keys(ui).some(k=>/Busy$/.test(k)&&ui[k])||["new","rform"].includes(ui.view)||(ui.keepDirty&&ui.keepDirty.size)||!!document.querySelector("dialog[open]");
+  if(hard){ui.updWait="保存・同期・入力の途中です。終わってから、もう一度押してください";render();return}
+  try{sessionStorage.setItem(UPD_KEY,JSON.stringify({v:updNext,at:Date.now(),from:APP_VER,hand:true}))}catch(e){}
+  updGo(location.pathname+"?u="+encodeURIComponent(updNext)+"&r="+Date.now()+location.hash);
+}
 async function updCheck(force){
   if(updChecking||!APP_VER||document.visibilityState==="hidden")return;const now=Date.now();if(!force&&now-updLast<60e3)return;updChecking=true;updLast=now;
   try{const r=await fetch("./index.html?vc="+now,{cache:"no-store",credentials:"omit"});if(!r.ok)return;
-    const m=(await r.text()).match(/class="ver"[^>]*>v(\d+\.\d+\.\d+)/);if(m&&verNewer(m[1],APP_VER)){updNext=m[1];updTry()}}
+    const m=(await r.text()).match(/class="ver"[^>]*>v(\d+\.\d+\.\d+)/);if(m&&verNewer(m[1],APP_VER)){const first=updNext!==m[1];updNext=m[1];if(!updTry()&&first)render()}}
   catch(e){}finally{updChecking=false}
 }
 /* 更新して開き直したとき：URLの印を消し、「新しい版にしました」と出す */
