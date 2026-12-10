@@ -44,6 +44,7 @@ async function main(){
    assert.ok(state.checks>=1,'checked once after start');
    assert.equal(await p.evaluate(()=>AU.next),'');assert.deepEqual(state.docs,['/']);
    assert.match(await verText(p),new RegExp('v'+CUR.replace(/\./g,'\\.')));
+   assert.equal(await p.locator('main .updneed').count(),0,'v1.50.195 no notice on the latest version');
   });
   await check('新しい版があっても、入力の途中なら開き直さず、終わってから自動で更新する '+width+'px',async()=>{
    state.latest='9.0.1';state.page='9.0.1';
@@ -51,6 +52,11 @@ async function main(){
    await p.evaluate(()=>{const i=document.createElement('input');i.id='au_typing';document.body.appendChild(i);i.focus()});
    await p.evaluate(()=>AU.check(true));
    assert.equal(await p.evaluate(()=>AU.next),'9.0.1');assert.deepEqual(state.docs,['/'],'no reload while typing');
+   /* v1.50.195 開き直しを待っている間は、いちばん上に目立つお知らせ（新しい版と今の版） */
+   {const t=await p.textContent('main .updneed');assert.match(t,/新しい版（v9\.0\.1）があります。今は古い版（v/);assert.match(t,/今すぐ開き直す/);
+    assert.equal(await p.getAttribute('main .updneed','role'),'alert');assert.ok(await overflow(p)<=0);
+    if(width===400&&process.env.SHOT_DIR)await p.screenshot({path:process.env.SHOT_DIR+'/v195-400.png'});
+    if(width===320&&process.env.SHOT_DIR)await p.screenshot({path:process.env.SHOT_DIR+'/v195-320.png'})}
    await p.clock.runFor(16000);assert.deepEqual(state.docs,['/'],'still typing');
    await p.evaluate(()=>document.getElementById('au_typing').blur());
    const nav=p.waitForURL(u=>true,{waitUntil:'load'}).catch(()=>{});
@@ -77,15 +83,23 @@ async function main(){
    await p.evaluate(()=>AU.check(true));await p.clock.runFor(16000);await p.clock.runFor(16000);
    assert.equal(state.docs.length,3,'no loop');
    assert.equal(await p.locator('main .updok').count(),0,'no notice when the version did not change');
+   /* v1.50.195 開き直しても古い版が返ってきた端末には「新しい版があります」を出し、本人が押せば5分を待たずに開き直す */
+   await p.evaluate(()=>AU.render());assert.match(await p.textContent('main .updneed'),/新しい版（v9\.0\.2）があります。今は古い版（v9\.0\.1）です/);
+   state.page='9.0.2';const nav2=p.waitForURL(u=>true,{waitUntil:'load'}).catch(()=>{});
+   await p.click('main .updneed [data-act=updnow]');await nav2;await p.waitForFunction(()=>!!window.AU);
+   assert.equal(state.docs.length,4);assert.match(state.docs[3],/^\/\?u=9\.0\.2&r=\d+$/);assert.match(await verText(p),/v9\.0\.2/);
+   assert.equal(await p.locator('main .updneed').count(),0,'gone on the latest version');
   });
   await check('同期の途中・確認の画面が開いているときも開き直さない '+width+'px',async()=>{
    state.latest='9.0.3';state.page='9.0.3';
    await p.evaluate(()=>{AU.ui.gsync={busy:true,rows:[]}});
-   await p.evaluate(()=>AU.check(true));await p.clock.runFor(16000);assert.equal(state.docs.length,3,'sync busy');
+   await p.evaluate(()=>AU.check(true));await p.clock.runFor(16000);assert.equal(state.docs.length,4,'sync busy');
+   /* v1.50.195 同期の途中に押しても開き直さず、終わってから押すように知らせる */
+   await p.click('main .updneed [data-act=updnow]');assert.equal(state.docs.length,4,'not while syncing');assert.match(await p.textContent('main .updneed'),/保存・同期・入力の途中です。終わってから、もう一度押してください/);
    await p.evaluate(()=>{AU.ui.gsync=null;const d=document.createElement('dialog');d.id='au_dlg';document.body.appendChild(d);d.show()});
-   await p.clock.runFor(16000);assert.equal(state.docs.length,3,'dialog open');
-   await p.evaluate(()=>document.getElementById('au_dlg').close());await waitDocs(p,4);
-   assert.equal(state.docs[3],'/?u=9.0.3');assert.match(await verText(p),/v9\.0\.3/);
+   await p.clock.runFor(16000);assert.equal(state.docs.length,4,'dialog open');
+   await p.evaluate(()=>document.getElementById('au_dlg').close());await waitDocs(p,5);
+   assert.equal(state.docs[4],'/?u=9.0.3');assert.match(await verText(p),/v9\.0\.3/);
    /* v1.50.136 社長だけの変更しかない版：社員の端末には出さず、見た版を進める */
    assert.equal(await p.locator('main .updok').count(),0,'admin-only change is not shown to staff');
    assert.equal(await p.evaluate(()=>localStorage.getItem('workhub_seen_ver_v1')),'9.0.3');
