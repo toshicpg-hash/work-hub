@@ -26,6 +26,10 @@ async function setup(db=fixture,width=390){
   }
   if(url.startsWith(origin+'/'))return route.continue();
   requests.push({url,method:req.method(),headers:req.headers(),body:req.postDataBuffer()});
+  /* v1.50.196 消えたフォルダ（架空のID gone-folder）：アップロード・フォルダの確認は404、新しいフォルダは new-folder */
+  if(url.startsWith('https://www.googleapis.com/upload/drive/v3/files')&&String(req.postDataBuffer()||'').includes('"gone-folder"'))return route.fulfill({status:404,contentType:'application/json',body:'{"error":{"code":404}}'});
+  if(url.startsWith('https://www.googleapis.com/drive/v3/files/gone-folder'))return route.fulfill({status:404,contentType:'application/json',body:'{"error":{"code":404}}'});
+  if(url.startsWith('https://www.googleapis.com/drive/v3/files?')&&req.method()==='POST')return route.fulfill({contentType:'application/json',body:JSON.stringify({id:'new-folder',name:'CPG HUB 領収書'})});
   if(url.startsWith('https://www.googleapis.com/upload/drive/v3/files'))return route.fulfill({contentType:'application/json',body:JSON.stringify({id:'synthetic-upload-'+requests.length,webViewLink:'https://drive.google.com/file/d/synthetic-only/view'})});
   // Every other external endpoint is stubbed, including Google sign-in.
   return route.fulfill({status:200,contentType:url.endsWith('/client')?'text/javascript':'application/json',body:url.endsWith('/client')?'':'{}'});
@@ -142,6 +146,18 @@ async function main(){
  await check('Drive backup uses PDF MIME/name and original bytes through mocked upload only',async()=>{
   const a=await setup(),{p}=a;await createForm(p);await select(p,[pdfFile()]);await save(p);
   const result=await p.evaluate(async()=>{testHub.G.token='synthetic-token';testHub.G.exp=Date.now()+3600000;testHub.D().rFolder='synthetic-folder';testHub.D().rShared=true;return testHub.backupPhotos()});assert.equal(result.done,1);assert.equal(result.fail,0);const uploads=a.requests.filter(r=>r.url.startsWith('https://www.googleapis.com/upload/drive/v3/files'));assert.equal(uploads.length,1);assert.equal(uploads[0].method,'POST');const body=uploads[0].body;assert(body.includes(Buffer.from('Content-Type: application/pdf')));assert(body.includes(PDF));assert.match(body.toString(),/"name":"[^"\r\n]+\.pdf"/);assert(!a.requests.some(r=>/permissions|oauth2|spreadsheets/.test(r.url)&&r.method!=='GET'));await clean(a);
+ });
+ await check('v1.50.196 自分のドライブの領収書フォルダが消えていたら、作り直して1回やり直す。できないときは理由を返す',async()=>{
+  const a=await setup(),{p}=a;await createForm(p);await select(p,[pdfFile()]);await save(p);
+  const result=await p.evaluate(async()=>{testHub.G.token='synthetic-token';testHub.G.exp=Date.now()+3600000;testHub.D().rFolder='gone-folder';testHub.D().rShared=true;return testHub.backupPhotos()});
+  assert.equal(result.fail,0,JSON.stringify(result));assert.ok(result.done>=1);assert.equal(result.remade,true);
+  assert.equal(await p.evaluate(()=>testHub.D().rFolder),'new-folder','new folder remembered');
+  const ups=a.requests.filter(r=>r.url.startsWith('https://www.googleapis.com/upload/drive/v3/files'));assert.ok(ups.some(r=>String(r.body).includes('"new-folder"')),'uploaded into the new folder');
+  assert.ok(a.requests.some(r=>r.url.includes('/permissions')),'new folder shared to the admin (reader) like before');
+  /* 写真が端末に残っていないときは、フォルダは作り直さず、理由を返す */
+  const r2=await p.evaluate(async()=>{const r=testHub.db.receipts.at(-1);r.drive={};r.photos=['missing-photo-key'];return testHub.backupPhotos()});
+  assert.equal(r2.fail,1);assert.equal(r2.why,'この端末に写真が残っていません');assert.equal(r2.remade,false);
+  assert.deepEqual(a.errors,[]);await clean(a);
  });
  await check('Readonly submitted receipt still opens its original PDF and never changes data',async()=>{
   const a=await setup(),{p}=a;await createForm(p);await select(p,[pdfFile()]);await save(p);const id=(await read(p)).receipts.at(-1).id;

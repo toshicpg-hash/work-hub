@@ -551,8 +551,8 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.195" title="使い方マニュアルを開く">v1.50.195・12/10更新</a><span class="proto" hidden>試作・架空データ</span></span>
-  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.195" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.196" title="使い方マニュアルを開く">v1.50.196・12/10更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
 </div></header>
@@ -612,10 +612,10 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./receipt-input.js?v=1.43"></script>
 <script src="shared-receipts.js?v=1.44"></script>
 <script src="./request-box-employee.js?v=1.47.1"></script>
-<script src="./share-management.js?v=1.50.195"></script>
+<script src="./share-management.js?v=1.50.196"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
-<script src="./view-scope.js?v=1.50.195"></script>
-<script src="./calendar-view-scope.js?v=1.50.195"></script>
+<script src="./view-scope.js?v=1.50.196"></script>
+<script src="./calendar-view-scope.js?v=1.50.196"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -3087,7 +3087,7 @@ function foldSec(key,title,body,force,sub){
   return '<details class="sec fold" data-fold="'+key+'"'+(open?' open':'')+(force?' data-forced="1"':'')+'><summary class="foldh"><h2>'+(title.includes("|")?title.split("|").map(t=>'<span class="foldw">'+h(t)+'</span>').join(""):h(title))+(sub?'<span class="foldsub">'+h(sub)+'</span>':'')+'</h2></summary>'+body+'</details>';
 }
 /* GMの端末（役割がGMで全社ではない人）は、GMを務める会社に固定する。全社の人と社長は全社から選べる */
-const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.195";
+const manualHref=()=>(D().admin||D().viewListId?"./manual-admin.html":"./manual.html")+"?v=1.50.196";
 const statsGmCo=()=>{if(D().admin||!D().viewListId)return "";const me=(ui.viewList||[]).find(s=>eq(s.email,D().viewEmail));return me&&me.role==="GM"&&COMPANIES.includes(me.gmCo)?me.gmCo:""};
 const statsCo=()=>statsGmCo()||ui.sCo||"all";
 /* 会社の動きの絞り込みも、GMの端末はGMの会社に固定 */
@@ -3338,7 +3338,7 @@ function vStats(){
     '<div class="row"><button class="btn pri" type="submit">保存する</button></div>'+
     ''+
     '</form>')+
-  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.195" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
+  '<section class="sec"><a class="btn" href="./manual.html?v=1.50.196" style="text-decoration:none;text-align:center">使い方マニュアルを開く</a>'+(D().admin||D().viewListId?'<a class="btn" href="./manual-admin.html?v=1.50.169" style="text-decoration:none;text-align:center">管理者向けマニュアルを開く</a>':'')+'</section>';
 }
 function gSettings(){
   const head='', F=b=>foldSec("gcal","Googleカレンダー連携",b);
@@ -3912,20 +3912,37 @@ function dataRows(){
   return {cases,pay,rc,todo};
 }
 /* Receipt photos go to the person's own Drive folder 「CPG HUB 領収書」, shared read-only with the 社長 once */
+/* v1.50.196 12/10 稲川さんの端末で「0枚アップロード、14枚できませんでした」（理由は出ていなかった）。
+   ・できなかった理由（最初の1つ）を同期の結果に出す（同じことが起きたときに調べられるように）
+   ・自分のドライブの「CPG HUB 領収書」フォルダが消された・ゴミ箱に入った・見つからないときは、フォルダを作り直して1回だけやり直す
+     （前は覚えていたフォルダのIDのまま、毎回全部の写真が失敗していた） */
+async function rFolderEnsure(){
+  if(!D().rFolder){const f=await driveCreate({name:"CPG HUB 領収書",mimeType:"application/vnd.google-apps.folder"});D().rFolder=f.id;D().rShared=false;save()}
+  if(!D().rShared&&!(G.cals||[]).some(c=>c.primary&&c.id===ADMIN_ACCOUNT)){await driveShare(D().rFolder,ADMIN_ACCOUNT,"reader","");D().rShared=true;save()}
+}
+async function rFolderGone(){
+  if(!D().rFolder)return true;
+  try{const f=await gReq(DRIVE+"/"+encodeURIComponent(D().rFolder)+"?fields=id,trashed");return !!(f&&f.trashed)}
+  catch(err){if(err.message==="signin")throw err;return err.status===404}
+}
 async function backupPhotos(){
   const todo=DB.receipts.filter(r=>!fake(r.payee)).flatMap(r=>r.photos.filter(k=>!(r.drive||{})[k]).map(k=>[r,k]));
   if(!todo.length)return {done:0,fail:0};
-  if(!D().rFolder){const f=await driveCreate({name:"CPG HUB 領収書",mimeType:"application/vnd.google-apps.folder"});D().rFolder=f.id;save()}
-  if(!D().rShared&&!(G.cals||[]).some(c=>c.primary&&c.id===ADMIN_ACCOUNT)){await driveShare(D().rFolder,ADMIN_ACCOUNT,"reader","");D().rShared=true;save()}
-  let done=0,fail=0;
+  await rFolderEnsure();
+  let done=0,fail=0,why="",remade=false;
   for(const [r,k] of todo){
-    try{const b=await photoGet(k);if(!b){fail++;continue}
+    const one=async()=>{const b=await photoGet(k);if(!b){const e=new Error("この端末に写真が残っていません");e.local=true;throw e}
       const meta=await receiptFileApi().describe(b);
       const i=r.photos.indexOf(k), name=fileSafe(r.date+"_"+r.company+"_"+r.payee+"_"+(Number(r.amount)||0)).slice(0,80)+(i?"_"+(i+1):"")+"."+meta.ext;
-      const f=await driveUpload(receiptFileApi().typed(b,meta),name,D().rFolder);r.drive=Object.assign({},r.drive,{[k]:{id:f.id,link:f.webViewLink||""}});save();done++}
-    catch(err){if(err.message==="signin")throw err;fail++}
+      const f=await driveUpload(receiptFileApi().typed(b,meta),name,D().rFolder);r.drive=Object.assign({},r.drive,{[k]:{id:f.id,link:f.webViewLink||""}});save();done++};
+    try{await one()}
+    catch(err){if(err.message==="signin")throw err;
+      if(!remade&&!err.local&&(err.status===404||err.status===403||err.status===400)&&await rFolderGone()){
+        remade=true;D().rFolder="";D().rShared=false;save();
+        try{await rFolderEnsure();await one();continue}catch(e2){if(e2.message==="signin")throw e2;err=e2}}
+      fail++;if(!why)why=err.local?err.message:dMsg(err)}
   }
-  return {done,fail};
+  return {done,fail,why,remade};
 }
 /* Called from 「Googleとまとめて同期」 after the calendar steps. One result line per step */
 async function dataSync(step){
@@ -3936,7 +3953,7 @@ async function dataSync(step){
   let g;try{g=await sharedCheck(id)}catch(err){if(err.message==="signin")throw err;step(GUARD_STEP,false,"共有の記録シートの件数を確かめられないため、記録シートへの書き込みを止めました（"+dMsg(err)+"）。通信を確かめて、もう一度同期してください");return}
   if(g.block){ui.sheetGuard=g;ui.sgDone="";step(GUARD_STEP,false,guardText(g)+"共有の記録を消さないため、記録シートへの書き込みを止めました");return}
   if(ui.sheetGuard&&ui.sheetGuard.id===id)ui.sheetGuard=null;
-  try{const p=await backupPhotos();step("領収書の写真の控え",!p.fail,p.done+"枚アップロード"+(p.fail?"、"+p.fail+"枚できませんでした":"")+"（自分のドライブ「CPG HUB 領収書」）")}
+  try{const p=await backupPhotos();step("領収書の写真の控え",!p.fail,p.done+"枚アップロード"+(p.fail?"、"+p.fail+"枚できませんでした"+(p.why?"（理由："+p.why+"）":""):"")+"（自分のドライブ「CPG HUB 領収書」"+(p.remade?"・フォルダが見つからなかったので作り直しました":"")+"）")}
   catch(err){step("領収書の写真の控え",false,dMsg(err))}
   const d=dataRows();
   /* sheets made before v1.29 have no 「ToDo」 tab: add it first. 「指示」 is made by the 社長 when the first order is sent */
@@ -7211,6 +7228,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.196",text:"同期で領収書の写真の控えができなかったときに、理由を出すようにしました。自分のドライブの「CPG HUB 領収書」フォルダが消えていたときは、作り直してアップロードし直します。"},
  {v:"1.50.195",text:"新しい版が出ているのに、この端末がまだ古い版のままのときは、画面のいちばん上に「新しい版があります。開き直してください」と出るようにしました。「今すぐ開き直す」を押すと新しい版になります（入力の途中なら、終わってから押してください）。"},
  {v:"1.50.194",text:"社長の予定で、件名のどこかに「会議」があれば（例：「月例会議」）、「社長・会議」の札で目立つようにしました（前は「会議」で始まるものだけ）。"},
  {v:"1.50.193",text:"ホームの確定前の売上で、会社によって元帳の日付が違うとき（例：ATだけ前の日の元帳）は、その会社の日付も出すようにしました。"},
