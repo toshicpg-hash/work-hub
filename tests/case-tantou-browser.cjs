@@ -48,7 +48,7 @@ async function main(){
   assert.equal(x.tantou,'黒木');assert.equal(x.gcal.descPending,true);assert.equal(x.gcal.id,'ev-300');
   assert.equal(x.caseFix.length,1);assert.equal(x.caseFix[0].kind,'tantou');assert.equal(x.caseFix[0].reason,'受付のときに選びまちがえた');
   assert.match(x.caseFix[0].text,/^担当 トシ→黒木・.*（受付のときに選びまちがえた）$/);
-  t=await p.textContent('#main');assert.match(t,/Googleカレンダーの予定の担当は、次の同期で直します/);assert.match(t,/直しの記録 1件/);assert.match(t,/担当を変更/);
+  t=await p.textContent('#main');assert.match(t,/Googleカレンダーの予定（件名・説明）は、次の同期で直します/);assert.match(t,/直しの記録 1件/);assert.match(t,/担当を変更/);
   assert.equal(calls.length,0);assert.ok(await overflow(p)<=0,'overflow');
   /* ログインしている：すぐ説明を直す（担当の行が新しい担当） */
   await p.evaluate(()=>{CA.G.token='t';CA.G.exp=Date.now()+3600e3});
@@ -57,7 +57,7 @@ async function main(){
   await openCase(p,'U-0303');await p.click('[data-act=tantouedit]');await p.selectOption('#d_tantou','黒木');await p.fill('#d_tantouwhy','見本の直し');await p.click('[data-act=tantousave]');
   await p.waitForFunction(()=>!CA.db.cases.find(c=>c.id==='U-0303').gcal.descPending);
   const patch=calls.filter(q=>q.m==='PATCH');assert.equal(patch.length,1);assert.match(patch[0].u,/calendars\/test-calendar\/events\/ev-303$/);
-  assert.deepEqual(Object.keys(patch[0].body),['description']);assert.match(patch[0].body.description,/担当：黒木/);assert.match(patch[0].body.description,/受付番号：U-0303/);
+  assert.deepEqual(Object.keys(patch[0].body).sort(),['description','summary']);assert.match(patch[0].body.description,/担当：黒木/);assert.match(patch[0].body.description,/受付番号：U-0303/);
   x=await p.evaluate(()=>CA.db.cases.find(c=>c.id==='U-0303'));assert.equal(x.caseFix.length,1);assert.equal(x.gcal.date,'2026-12-01','other calendar info kept');
   /* 次の同期で、残っている印（U-0300）を直す */
   await p.evaluate(async()=>{await CA.caseDescCal(CA.db.cases.find(c=>c.id==='U-0300'))});
