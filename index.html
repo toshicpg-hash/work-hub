@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.197" title="使い方マニュアルを開く">v1.50.197・12/11更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.198" title="使い方マニュアルを開く">v1.50.198・12/11更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -1852,7 +1852,17 @@ const caseFixOne=c=>!!(c&&!c.ro&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.
 const unhandable=c=>caseFixOne(c)&&!c.cancelledAt&&UNHAND_STAGES.includes(c.stage)&&!!c.orderDate&&!c.builtDate&&!c.billDate&&!(c.payments||[]).length;
 const jobFixable=c=>caseFixOne(c)&&!isEizen(c)&&!c.cancelledAt&&JOBFIX_STAGES.includes(c.stage);
 const unhandTo=c=>c.estSentDate?"quoted":c.siteDate?"site":"new";
-const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更"};
+const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更"};
+/* v1.50.198 社長の指示（12/11、社員の要望・クロの意見）：受付のあとで依頼元（区分も）・物件名・号室を直す。担当（v1.50.197）と同じく、受け付けた本人の端末だけ・理由は必ず。
+   理由は「打ち間違い」「依頼元の変更」「その他（書く）」から選ぶ。前と後（区分も）を直しの記録と「入金」タブ（依頼元・物件名を変更）に残す。
+   確定した月（施工完了の月の売上が確定済み）の案件は「確定後の直し」と記録に出す。売上・件数は変えない（案件は受付番号で結ばれている）。
+   追加工事の子がある案件の物件名を直すときは、子の物件名（…/追加工事）も一緒に直すか聞く。Googleカレンダーの予定の件名・説明も直す。
+   前の「物件名・号室を直す」（v1.37、引渡前だけ・この端末の履歴だけ）のボタンは外して、ここにまとめる（社長 12/11） */
+const INFO_WHY=["打ち間違い","依頼元の変更","その他"];
+const infoFixable=c=>caseFixOne(c);
+const infoClosed=c=>{const m=String(c.builtDate||"").slice(0,7);return !!m&&m<todayS().slice(0,7)&&!salesPrelim(m)};
+const infoDiff=(b,a)=>[(b.client!==a.client||b.clientKind!==a.clientKind)?"依頼元 "+(b.client||"なし")+"（"+(b.clientKind||"—")+"）→"+(a.client||"なし")+"（"+(a.clientKind||"—")+"）":"",
+  b.property!==a.property?"物件 "+(b.property||"なし")+"→"+(a.property||"なし"):"",b.room!==a.room?"号室 "+(b.room||"なし")+"→"+(a.room||"なし"):""].filter(Boolean).join("・");
 /* v1.50.197 社長の指示（12/11）：受付のあとで担当を直す。直せるのはその案件を受け付けた本人（記録している端末。caseFixOne）だけ。理由は必ず入れ、直しの記録と記録シートの「入金」タブ（担当を変更）に残す */
 const tantouFixable=c=>caseFixOne(c);
 /* v1.50.184 社員（GM、12/7 8:34）の要望：「立会を済みにする」を誤って押すと、実際には立会していないのに済みになり、戻せない（決まりごとNo.88）。
@@ -1868,6 +1878,7 @@ function unsitePanel(c){
 }
 const caseFixText=x=>x.text||(x.kind==="unsite"?(x.siteName||"実施")+"の済みを取り消し（実施日 "+(x.before.siteDate||"なし")+"）→受付":x.kind==="unhand"
   ?(STAGES[x.before.stage]||x.before.stage)+"→"+(STAGES[x.after.stage]||x.after.stage)+"・受注日 "+(x.before.orderDate||"なし")+"・仕事番号 "+(x.before.jobNo||"なし")+"・引渡日 "+(x.before.handedDate||"なし")
+  :x.kind==="info"?(x.closed?"確定後の直し・":"")+infoDiff(x.before,x.after)
   :x.kind==="tantou"?"担当 "+(x.before.tantou||"なし")+"→"+(x.after.tantou||"なし")
   :"仕事番号 "+(x.before.jobNo||"なし")+"→"+(x.after.jobNo||"なし"))+"・"+(x.by||"")+(x.reason?"（"+x.reason+"）":"");
 function caseFixHistory(c){const log=Array.isArray(c.caseFix)?c.caseFix:[];if(!log.length)return "";
@@ -2002,7 +2013,6 @@ function vDetail(){
   '<section class="sec"><div class="row">'+coChip(c.company)+typeChip(c)+'<span class="note num">'+h(c.id)+'</span><span class="sp"></span>'+stagePill(c)+'</div>'+
   '<h2 style="font-size:20px">'+h(c.property)+' '+h(c.room)+(c.symptom?' ・ '+h(c.symptom):'')+'</h2>'+
   (c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site")?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
-  (caseIdentityEditable(c)?'<div class="row"><button class="btn" type="button" data-caseidentity="'+h(c.id)+'">物件名・号室を直す</button></div>':'')+
   stepBar(c)+'</section>'+
   caseDateWarning(c)+fracWarn(c)+act+unsitePanel(c)+estFixPanel(c)+addWorkPanel(c)+jobFixPanel(c)+unhandPanel(c)+
   (caseDateEditable(c)?'<div class="row"><button class="btn" type="button" data-cddate="'+h(c.id)+'">受注日・失注日・理由を直す</button>'+(c.stage==='lost'&&c.cancelledAt?'<button class="btn" type="button" data-cdconvert="'+h(c.id)+'">失注（受注していなかった）に直す</button>':'')+'</div>':'')+caseDateHistory(c)+caseFixHistory(c)+
@@ -2015,14 +2025,24 @@ function vDetail(){
         :' <button class="btn sm" type="button" data-act="addredit">'+(c.addr?'直す':'入れる')+'</button>')+
       (c.gcal&&c.gcal.addrPending?'<div class="note" style="color:var(--amber)">Googleカレンダーの予定の場所は、次の同期で直します</div>':'')+'</dd>'+
     '<dt>会社</dt><dd>'+(ui.coEdit?coSeg("data-cset",c.company)+'<div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="coeditno">やめる</button></div>':coChip(c.company)+' <button class="btn sm" type="button" data-act="coedit">'+(c.company?'直す':'選ぶ')+'</button>')+'</dd>'+
-    '<dt>依頼元</dt><dd>'+h(c.client)+'（'+h(c.clientKind)+'）</dd>'+
+    '<dt>物件</dt><dd>'+h([c.property,c.room].filter(Boolean).join(" ")||"—")+(infoFixable(c)&&ui.infoEdit!==c.id?' <button class="btn sm" type="button" data-act="infoedit">直す</button>':'')+'</dd>'+
+    '<dt>依頼元</dt><dd>'+h(c.client)+'（'+h(c.clientKind)+'）'+(infoFixable(c)&&ui.infoEdit!==c.id?' <button class="btn sm" type="button" data-act="infoedit">直す</button>':'')+
+      (infoFixable(c)&&ui.infoEdit===c.id?(()=>{const kids=DB.cases.filter(x=>x.parentId===c.id&&caseFixOne(x));return '<div class="ro" style="display:flex;flex-direction:column;gap:8px;margin-top:6px">'+
+        '<label class="f">依頼元の区分<select id="d_infokind">'+[...new Set([...CLIENT_KINDS,c.clientKind].filter(Boolean))].map(s=>'<option'+(s===c.clientKind?' selected':'')+'>'+h(s)+'</option>').join("")+'</select></label>'+
+        '<label class="f">依頼元の名前<input type="text" id="d_infoclient" maxlength="100" value="'+h(c.client||"")+'"></label>'+
+        '<label class="f">物件名<input type="text" id="d_infoprop" maxlength="300" value="'+h(c.property||"")+'"></label>'+
+        '<label class="f">号室<input type="text" id="d_inforoom" maxlength="100" value="'+h(c.room||"")+'" placeholder="例：206（戸建てなどは空欄）"></label>'+
+        '<label class="f">直す理由（必ず選んでください）<select id="d_infowhy"><option value="">選んでください</option>'+INFO_WHY.map(s=>'<option>'+h(s)+'</option>').join("")+'</select></label>'+
+        '<label class="f">理由を書く（「その他」のときは必ず）<input type="text" id="d_infowhytext" maxlength="100" placeholder="例：管理会社が変わった"></label>'+
+        '<span class="note">前の値・直した日時・直した人・理由は、この案件の「直しの記録」に残ります。売上・件数は変わりません。'+(infoClosed(c)?'この案件の月の売上は確定しているので、記録に「確定後の直し」と出ます。':'')+(kids.length?'追加工事の案件が'+kids.length+'件あります。物件名を直すと、追加工事の物件名も一緒に直すか聞きます。':'')+(c.gcal&&c.gcal.id&&c.gcal.date?'Googleカレンダーの予定の件名・説明も直します（ログインしていなければ、次の同期で直します）。':'')+'</span>'+
+        '<div class="row"><button class="btn pri" type="button" data-act="infosave">保存</button><button class="btn" type="button" data-act="infono">やめる</button></div></div>'})():'')+'</dd>'+
     '<dt>担当</dt><dd>'+h(tantouLabel(c.tantou)||'—')+
       (tantouFixable(c)?(ui.tantouEdit===c.id?'<div class="ro" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"><label class="f">正しい担当<select id="d_tantou">'+(c.tantou?'':'<option value="" selected>選んでください</option>')+tantouOptsHtml(c.tantou)+'</select></label>'+
         '<label class="f">直す理由（必ず入れてください）<input type="text" id="d_tantouwhy" maxlength="100" placeholder="例：受付のときに担当を選びまちがえた"></label>'+
         '<span class="note">前の担当・直した日時・直した人・理由は、この案件の「直しの記録」に残ります。'+(c.gcal&&c.gcal.id&&c.gcal.date?'Googleカレンダーの予定の説明の「担当」も直します（ログインしていなければ、次の同期で直します）。':'')+'</span>'+
         '<div class="row"><button class="btn pri" type="button" data-act="tantousave">担当を保存</button><button class="btn" type="button" data-act="tantouno">やめる</button></div></div>'
         :' <button class="btn sm" type="button" data-act="tantouedit">'+(c.tantou?'直す':'入れる')+'</button>'):'')+
-      (c.gcal&&c.gcal.descPending?'<div class="note" style="color:var(--amber)">Googleカレンダーの予定の担当は、次の同期で直します</div>':'')+'</dd>'+
+      (c.gcal&&c.gcal.descPending?'<div class="note" style="color:var(--amber)">Googleカレンダーの予定（件名・説明）は、次の同期で直します</div>':'')+'</dd>'+
     '<dt>受付</dt><dd class="num">'+(c.receivedAt?new Date(c.receivedAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—")+(ui.rcvEdit?'':' <button class="btn sm" type="button" data-act="rcvedit">直す</button>')+
       (ui.rcvEdit?'<div class="ro" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"><label class="f">受付日時<input type="datetime-local" id="d_rcv" value="'+h(ui.rcvSuggest?ui.rcvSuggest+"T"+localDT(c.receivedAt).slice(11):localDT(c.receivedAt))+'"></label>'+
         '<span class="note">実際に依頼を受けた日時にします。緊急の経過時間・ToDoの期限・ガントも、この日時で計算し直します。</span>'+
@@ -2588,9 +2608,9 @@ async function gSyncAllRun(){
     /* v1.50.138 住所を直したのに、カレンダーの場所をまだ直せていない案件 */
     {const pend=DB.cases.filter(c=>c.gcal&&c.gcal.addrPending);if(pend.length){let ok=0;const bad=[];for(const c of pend){try{await caseAddrCal(c);ok++}catch(err){if(err.message==="signin")throw err;bad.push(c.id)}}
       step("住所を直した予定",!bad.length,ok+"件の場所を直しました"+(bad.length?"・直せなかった "+bad.join("・")+"（次の同期でもう一度）":""))}}
-    /* v1.50.197 担当を直したのに、カレンダーの説明をまだ直せていない案件 */
+    /* v1.50.197 担当（v1.50.198 依頼元・物件名・号室）を直したのに、カレンダーの予定をまだ直せていない案件 */
     {const pend=DB.cases.filter(c=>c.gcal&&c.gcal.descPending);if(pend.length){let ok=0;const bad=[];for(const c of pend){try{await caseDescCal(c);ok++}catch(err){if(err.message==="signin")throw err;bad.push(c.id)}}
-      step("担当を直した予定",!bad.length,ok+"件の担当を直しました"+(bad.length?"・直せなかった "+bad.join("・")+"（次の同期でもう一度）":""))}}
+      step("担当・依頼元・物件名を直した予定",!bad.length,ok+"件の予定を直しました"+(bad.length?"・直せなかった "+bad.join("・")+"（次の同期でもう一度）":""))}}
     if(D().sheetId)await dataSync(step);
     await viewAutoConnect(step);/* v1.50.144 */
     if(D().admin||D().viewListId)corpBgStart(step);/* v1.50.87 社員の記録は裏で読む（ボタンを早く戻す） */
@@ -2697,10 +2717,11 @@ async function caseAddrCal(c){
   catch(err){if(err.status!==404&&err.status!==410)throw err}
   const {addrPending,...rest}=c.gcal;c.gcal={...rest,addr:c.addr||""};save();
 }
-/* v1.50.197 案件の担当を直したとき：その案件のGoogleカレンダーの予定の「説明」だけを直す（担当の行が変わる）。予定が消えていれば何もしない */
+/* v1.50.197 案件の担当を直したとき：その案件のGoogleカレンダーの予定の「説明」を直す（担当の行が変わる）。予定が消えていれば何もしない
+   v1.50.198 依頼元・物件名・号室を直したときも使う。件名（物件名・号室）も一緒に直す（日時・場所などほかは触らない） */
 async function caseDescCal(c){
   const g=c.gcal;if(!g||!g.id||!g.cal)return;
-  try{await gApi("calendars/"+encodeURIComponent(g.cal)+"/events/"+encodeURIComponent(g.id),{method:"PATCH",body:{description:gDesc(c)}})}
+  try{await gApi("calendars/"+encodeURIComponent(g.cal)+"/events/"+encodeURIComponent(g.id),{method:"PATCH",body:{summary:gTitle(c),description:gDesc(c)}})}
   catch(err){if(err.status!==404&&err.status!==410)throw err}
   const {descPending,...rest}=c.gcal;c.gcal=rest;save();
 }
@@ -4071,7 +4092,7 @@ async function sharedRestore(){
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
       else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
-      else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し"||k==="担当を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":k==="担当を変更"?"tantou":"jobfix",at,day:at,text:str(p["区分"])});
+      else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し"||k==="担当を変更"||k==="依頼元・物件名を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":k==="担当を変更"?"tantou":k==="依頼元・物件名を変更"?"info":"jobfix",at,day:at,text:str(p["区分"])});
       else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
       else if(k==="請求額を変更"){const m=str(p["区分"]).match(/^([\d,]+)円→([\d,]+)円(?:・([^（]*))?(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"billFix",at,from:m?n(m[1]):null,to:Number(p["金額"])||(m?n(m[2]):null),dates:m&&m[3]||"",reason:m&&m[4]||""})}
       else c.payLog.push({kind:"noPay",at});}
@@ -4494,7 +4515,7 @@ function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw
 /* v1.50.168 社長の指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
    見積額・入金額・請求額の「直し」の記録を、社長とGM・本部長の画面（ホーム）に一覧で出す。元は社員の記録シートの「入金」タブ（同期で読む）。
    GM の端末は、見られる社員（自分の会社）の分だけ。直近14日。承認制は作らない（運用してから決める） */
-const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更","受注前に戻す","仕事番号を変更","担当を変更"],FIX_DAYS=14;
+const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更","受注前に戻す","仕事番号を変更","担当を変更","依頼元・物件名を変更"],FIX_DAYS=14;
 function fixRows(){
   const data=(ui.corp&&ui.corp.data)||[],from=addDays(todayS(),-FIX_DAYS),out=[];
   for(const x of data){if(!x||!x.ok||!x.s||x.s.removed||!Array.isArray(x.fix))continue;
@@ -6934,6 +6955,30 @@ document.addEventListener("click",e=>{
   if(a==="coeditno"){ui.coEdit=false;render();return}
   if(a==="addredit"){ui.addrEdit=c.id;render();const i=document.getElementById("d_addr");if(i){i.scrollIntoView({block:"center"});i.focus()}return}
   if(a==="addrno"){ui.addrEdit=null;render();return}
+  if(a==="infoedit"){if(!infoFixable(c))return;ui.infoEdit=c.id;render();const i=document.getElementById("d_infoclient");if(i){i.scrollIntoView({block:"center"});i.focus()}return}
+  if(a==="infono"){ui.infoEdit=null;render();return}
+  if(a==="infosave"){if(caseSaveGuard()||!infoFixable(c))return;
+    const after={clientKind:val("d_infokind").trim(),client:val("d_infoclient").trim(),property:val("d_infoprop").trim(),room:val("d_inforoom").trim()},
+      before={clientKind:String(c.clientKind||""),client:String(c.client||""),property:String(c.property||""),room:String(c.room||"")},kind=val("d_infowhy"),text=val("d_infowhytext").trim();
+    if(!after.client){toast("依頼元の名前を入れてください");return}
+    if(!after.property){toast("物件名を入れてください");return}
+    if(Object.keys(after).every(k=>after[k]===before[k])){toast("変わっていません");return}
+    if(!kind){toast("直す理由を選んでください（打ち間違い・依頼元の変更・その他）");return}
+    if(kind==="その他"&&!text){toast("「その他」のときは、理由を書いてください");return}
+    const why=kind==="その他"?text:kind+(text?"・"+text:""),at=new Date().toISOString(),day=todayS(),by=fixWho();
+    const mk=(x,b,a2)=>{const r={kind:"info",at,day,by,reason:why,closed:infoClosed(x),before:b,after:a2};r.text=caseFixText(r);return r};
+    const kids=after.property!==before.property?DB.cases.filter(x=>x.parentId===c.id&&caseFixOne(x)):[],base=after.property.replace(/\/追加工事$/,"")+ADDWORK_SUFFIX;
+    const kidsToo=kids.length&&confirm("この案件の追加工事が"+kids.length+"件あります（"+kids.map(x=>x.id).join("・")+"）。\n追加工事の物件名も「"+base+"」に直しますか？\n（「キャンセル」なら、この案件だけ直します）");
+    const cal=x=>x.gcal&&x.gcal.id&&x.gcal.cal&&x.gcal.date?{gcal:Object.assign({},x.gcal,{descPending:true})}:{};
+    if(!saveCaseChange(c,{...after,caseFix:[...(Array.isArray(c.caseFix)?c.caseFix:[]),mk(c,before,after)],...cal(c)}))return;
+    const done=[c];
+    if(kidsToo)for(const k of kids){if(k.property===base)continue;const b={clientKind:String(k.clientKind||""),client:String(k.client||""),property:String(k.property||""),room:String(k.room||"")},a2={...b,property:base};
+      if(!saveCaseChange(k,{property:base,caseFix:[...(Array.isArray(k.caseFix)?k.caseFix:[]),mk(k,b,a2)],...cal(k)}))break;done.push(k)}
+    ui.infoEdit=null;render();
+    const msg=(done.length>1?"依頼元・物件名を直しました（追加工事 "+(done.length-1)+"件も）":"依頼元・物件名を直しました"),pend=done.filter(x=>x.gcal&&x.gcal.descPending);
+    if(!pend.length){toast(msg,5000);return}
+    if(!gSignedIn()){toast(msg+"。Googleカレンダーの予定は、次の同期で直します",5000);return}
+    Promise.all(pend.map(x=>caseDescCal(x))).then(()=>toast(msg+"。Googleカレンダーの予定も直しました",5000),err=>toast(msg+"。カレンダーの予定は直せなかったので、次の同期でもう一度直します（"+gMsg(err)+"）",6000)).finally(render);return}
   if(a==="tantouedit"){if(!tantouFixable(c))return;ui.tantouEdit=c.id;render();const i=document.getElementById("d_tantou");if(i){i.scrollIntoView({block:"center"});i.focus()}return}
   if(a==="tantouno"){ui.tantouEdit=null;render();return}
   if(a==="tantousave"){if(caseSaveGuard()||!tantouFixable(c))return;
@@ -7262,6 +7307,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.198",text:"案件の「受付内容」で、依頼元（区分も）・物件名・号室をあとから直せるようにしました（その案件を受け付けた人の端末だけ。引渡のあとも直せます）。理由を選んで保存します。前の値・直した人・理由は「直しの記録」に残り、Googleカレンダーの予定の件名・説明も直します。前の「物件名・号室を直す」ボタンは、ここにまとめました。"},
  {v:"1.50.197",text:"案件の「受付内容」で、担当をあとから直せるようにしました（その案件を受け付けた人の端末だけ）。直すときは理由を必ず入れます。前の担当・直した人・理由は「直しの記録」に残り、Googleカレンダーの予定の担当も直します。"},
  {v:"1.50.196",text:"同期で領収書の写真の控えができなかったときに、理由を出すようにしました。自分のドライブの「CPG HUB 領収書」フォルダが消えていたときは、作り直してアップロードし直します。"},
  {v:"1.50.195",text:"新しい版が出ているのに、この端末がまだ古い版のままのときは、画面のいちばん上に「新しい版があります。開き直してください」と出るようにしました。「今すぐ開き直す」を押すと新しい版になります（入力の途中なら、終わってから押してください）。"},
