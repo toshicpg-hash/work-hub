@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.199" title="使い方マニュアルを開く">v1.50.199・12/11更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.200" title="使い方マニュアルを開く">v1.50.200・12/11更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -4368,6 +4368,14 @@ const SALES_PARTS={"会社":"co","担当":"st","受注":"day","確認":"chk"},SA
    クロが毎晩、元帳から「YYYY-MM 元帳」タブを書く（列は LED_COLS。完了＝その月に施工完了日があり進捗「4.施工完了」以降、施工中＝施工完了日が空の今の全部で月に分けない）。
    HUBは読むだけ。今の月のタブ（会社・担当・受注・確認）とは別に読み、社員の端末へは「売上報告（見るだけ）」の書き出しで一緒に渡る */
 const LED_TAB=/^(\d{4}-\d{2}) 元帳$/,LED_COLS=["会社","担当","元帳の担当名","状態","件数","金額","粗利","元帳の更新日","書いた日時"];
+/* v1.50.200 社長（12/11「確認です。ここはもう今日の元帳が反映されているということでいいのかな」→ 画面は「元帳（日付なし）」）：
+   元帳の更新日が表計算の「日付」の形で入ると、読み方（UNFORMATTED_VALUE）では数（1899/12/30からの日数）で届き、日付なしになっていた。
+   数なら日付に直す。「2026/12/10」の形も読む。数字（件数・金額）は今までどおり */
+function ledDay(v){
+  if(typeof v==="number"&&isFinite(v)&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d.toISOString().slice(0,10)}
+  const t=String(v??"").trim(),m=t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  return m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):"";
+}
 function ledParse(rows){
   if(!Array.isArray(rows))return null;const hi=rows.findIndex(r=>Array.isArray(r)&&["会社","担当","状態","金額"].every(k=>r.map(x=>String(x??"").trim()).includes(k)));if(hi<0)return null;
   const hd=rows[hi].map(x=>String(x??"").trim()),ix=k=>hd.indexOf(k),n=v=>{const t=String(v??"").replace(/[,，\s円]/g,"");return /^-?\d+(\.\d+)?$/.test(t)?Number(t):0};
@@ -4375,7 +4383,7 @@ function ledParse(rows){
   for(const r of rows.slice(hi+1)){if(!Array.isArray(r))continue;const co=String(r[ix("会社")]??"").trim(),st=String(r[ix("状態")]??"").trim();
     if(!SALES_ORDER.includes(co)||!["完了","施工中"].includes(st))continue;
     out.push({co,who:String(r[ix("担当")]??"").trim(),src:ix("元帳の担当名")<0?"":String(r[ix("元帳の担当名")]??"").trim(),state:st,n:ix("件数")<0?0:n(r[ix("件数")]),amt:n(r[ix("金額")]),gp:ix("粗利")<0?0:n(r[ix("粗利")])});
-    const d=ix("元帳の更新日")<0?"":String(r[ix("元帳の更新日")]??"").trim().slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){if(d>date)date=d;if(!dates[co]||d>dates[co])dates[co]=d}}
+    const d=ix("元帳の更新日")<0?"":ledDay(r[ix("元帳の更新日")]);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){if(d>date)date=d;if(!dates[co]||d>dates[co])dates[co]=d}}
   return {rows:out,date,dates};
 }
 /* only：そのタブで探す表（"co"・"st"・"day"）。省くと3つとも探す */
@@ -7311,6 +7319,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.200",text:"ホームの確定前の売上で、元帳の日付が「（日付なし）」と出ることがあったのを直しました。元帳の更新日が日付の形で入っていても、「元帳 12/10時点」のように出ます。"},
  {v:"1.50.199",text:"案件の「受付内容」に「仕事番号」の行を足しました。受注のあと、仕事番号（現場管理表）が入っていれば番号と引渡日、まだなら「まだ入っていません」と出ます。"},
  {v:"1.50.198",text:"案件の「受付内容」で、依頼元（区分も）・物件名・号室をあとから直せるようにしました（その案件を受け付けた人の端末だけ。引渡のあとも直せます）。理由を選んで保存します。前の値・直した人・理由は「直しの記録」に残り、Googleカレンダーの予定の件名・説明も直します。前の「物件名・号室を直す」ボタンは、ここにまとめました。"},
  {v:"1.50.197",text:"案件の「受付内容」で、担当をあとから直せるようにしました（その案件を受け付けた人の端末だけ）。直すときは理由を必ず入れます。前の担当・直した人・理由は「直しの記録」に残り、Googleカレンダーの予定の担当も直します。"},
