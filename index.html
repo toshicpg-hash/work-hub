@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.200" title="使い方マニュアルを開く">v1.50.200・12/11更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.201" title="使い方マニュアルを開く">v1.50.201・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -925,9 +925,19 @@ const tantouLabel=(name,owner)=>{const p=personOf(name,owner===undefined?ownOwne
 /* 画面に出す人の名前（表示名があれば表示名）。記録・帳票の氏名は今までどおり */
 const dispName=s=>{try{return String(personLabel(s)||"").trim()||String(s&&s.name||"")}catch(e){return String(s&&s.name||"")}};
 const tantouFull=(name,owner)=>{const p=personOf(name,owner===undefined?ownOwner():owner);return p&&p.name?p.name:String(name||"")};
+/* v1.50.201 社長（12/12、ホームの同期の一覧を見て「並んだ時に見やすい配色に」「特に安達と木村の色は被って見にくい」「安達は緑色でいい」）：
+   前は社員一覧全体の並び順を6色で回していたので、同じ会社の中で隣どうしが同じ色になることがあった。
+   会社（最初の会社）ごとの並び順で色を回す。同じ会社の6人までは全員ちがう色、7人目からまた最初の色（隣どうしは同じにならない）。
+   色の順は 青・ピンク・茶・緑・紫・灰。会社ごとに始まりの色をずらす（CPY は青から、CP は茶から、AT は紫から）。
+   予定の画面などで別の会社の人が並んでも、各社の1人目どうしが同じ色にならないように。人の色は、会社の中の並び（社員一覧の順）で決まる */
+const PB_SEQ=[0,1,4,2,3,5],PB_OFF={CPY:0,CP:2,AT:4},pbCo=x=>String((x&&x.company)||"").split(",")[0].trim();
+function pbOf(p,list){
+ list=list||staffOrder();if(!p||!list.includes(p))return "";const co=pbCo(p),peers=list.filter(x=>x&&(x===p||!x.removed)&&pbCo(x)===co),j=peers.indexOf(p);
+ return j<0?"":"pb"+PB_SEQ[(j+(PB_OFF[co]||0))%PB_SEQ.length];
+}
 function personBadge(name,small,owner){
- const p=personOf(name,owner)||nameList().find(x=>personLabel(x)!==CPGNames.clean(x.name)&&personLabel(x)===name),lab=p?personLabel(p):bossKey(name)?BOSS_LABEL:String(name||"").trim();if(!lab)return "";const i=p?staffOrder().indexOf(p):-1;
- return '<span class="pbadge '+(i<0?"pbx":"pb"+(i%6))+(small?' sm':'')+'">'+h(lab)+'</span>';
+ const p=personOf(name,owner)||nameList().find(x=>personLabel(x)!==CPGNames.clean(x.name)&&personLabel(x)===name),lab=p?personLabel(p):bossKey(name)?BOSS_LABEL:String(name||"").trim();if(!lab)return "";const pb=p?pbOf(p):"";
+ return '<span class="pbadge '+(pb||"pbx")+(small?' sm':'')+'">'+h(lab)+'</span>';
 }
 function tantouOptions(){
  const list=nameList(),pk=p=>p.sheetId||p.name,out=STAFF.map(v=>({v,l:tantouLabel(v),disabled:CPGNames.matches(list,v,STAFF).length>1})),taken=new Set(out.filter(o=>!o.disabled).map(o=>personOf(o.v,ownOwner())).filter(Boolean).map(pk));
@@ -2800,7 +2810,7 @@ function calPersonTags(rows){
  for(const r of rows||[]){if(!r||r.mode!=="person"||!r.id||!r.person||out.has(r.id))continue;
   let p=list.find(x=>x&&!x.removed&&x.sheetId===r.person),i=p?list.indexOf(p):-1;
   if(!p&&r.person===D().sheetId){const o=ownNameProfile(),n=(o&&o.name)||String(RS().name||"").trim();if(n)p={...(o||{}),name:n,sheetId:r.person}}
-  let label="";if(p){try{label=String(personLabel(p)||"").trim()}catch(e){label=String(p.name||"").trim()}}if(label)out.set(r.id,{label,cls:i>=0?"pb"+(i%6):""});}
+  let label="";if(p){try{label=String(personLabel(p)||"").trim()}catch(e){label=String(p.name||"").trim()}}if(label)out.set(r.id,{label,cls:i>=0?pbOf(p,list):""});}
  return out;
 }
 function gcalStatus(g){
@@ -7319,6 +7329,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.201",text:"担当者の名前の札の色を、会社ごとの並びで決めるようにしました。同じ会社の人が並んだときに、隣どうしが同じ色にならず見分けやすくなります（一部の人の色が変わります）。"},
  {v:"1.50.200",text:"ホームの確定前の売上で、元帳の日付が「（日付なし）」と出ることがあったのを直しました。元帳の更新日が日付の形で入っていても、「元帳 12/10時点」のように出ます。"},
  {v:"1.50.199",text:"案件の「受付内容」に「仕事番号」の行を足しました。受注のあと、仕事番号（現場管理表）が入っていれば番号と引渡日、まだなら「まだ入っていません」と出ます。"},
  {v:"1.50.198",text:"案件の「受付内容」で、依頼元（区分も）・物件名・号室をあとから直せるようにしました（その案件を受け付けた人の端末だけ。引渡のあとも直せます）。理由を選んで保存します。前の値・直した人・理由は「直しの記録」に残り、Googleカレンダーの予定の件名・説明も直します。前の「物件名・号室を直す」ボタンは、ここにまとめました。"},
