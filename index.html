@@ -679,7 +679,7 @@ const yen=n=>(n==null||n===""||isNaN(n))?"—":Number(n).toLocaleString("ja-JP")
 const YEN_INT_MSG="円の整数で入れてください（小数点は使いません。例：141504）";
 const intYen=v=>{const t=String(v??"").trim();return /^\d{1,12}$/.test(t)?Number(t):null};
 const fracYen=v=>v!==""&&v!=null&&Number.isFinite(Number(v))&&!Number.isInteger(Number(v));
-const fracAmts=c=>[["見積額",c.estAmount],["発注額",c.orderAmount],["請求額",c.billAmount],...(c.payments||[]).map(p=>["入金額",p.amount]),...(Array.isArray(c.items)?c.items:[]).map(i=>["箇所の金額",i.amount])].filter(([,v])=>fracYen(v));
+const fracAmts=c=>[["見積額",c.estAmount],["受注額",c.orderAmount],["請求額",c.billAmount],...(c.payments||[]).map(p=>["入金額",p.amount]),...(Array.isArray(c.items)?c.items:[]).map(i=>["箇所の金額",i.amount])].filter(([,v])=>fracYen(v));
 const diffDays=(a,b)=>Math.round((parseYmd(a)-parseYmd(b))/864e5);
 
 /* Stored-data defaults: when a field is added, give it a default here. withDefaults only fills keys that are missing */
@@ -829,7 +829,7 @@ function roCase(r,x){
   const stage=STAGES[v("段階キー")]?v("段階キー"):Object.keys(STAGES).find(k=>STAGES[k]===v("段階"))||"new", paid=Number(v("入金済額"))||0;
   return Object.assign(CASE_DEFAULTS(),{ro:true,company:COMPANIES.includes(v("会社"))?v("会社"):"",owner:x.s.name,srcId:v("受付番号"),id:v("受付番号")+"・"+x.s.sheetId,type:typeKeyOf(v("種類")),stage,clientKind:"",client:v("依頼元"),property:v("物件"),room:v("部屋"),tantou:tantouLabel(v("担当"),x.s.sheetId),
     receivedAt:v("受付日時")||(d("受付日")?new Date(d("受付日")+"T00:00:00").toISOString():""),planDate:d("予定日"),planTime:v("予定時刻（日本時間）"),planEnd:(e=>HHMM.test(e)&&HHMM.test(v("予定時刻（日本時間）"))&&e>v("予定時刻（日本時間）")?e:"")(v("予定終了時刻（日本時間）")),cancelledAt:v("受注後取消日時"),cancelReason:v("受注後取消理由"),siteDate:d("実施日"),estAmount:num("見積額"),estSentDate:d("見積提出日"),holdDate:d("保留日"),lossDate:d("失注日"),lossReason:v("失注理由"),
-    orderDate:d("受注日"),jobNo:v("仕事番号"),handedDate:d("引渡日"),builtDate:d("施工完了日"),billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",...addWorkParse(v("つながり")),orderAmount:v("発注額")!==""&&Number.isFinite(Number(v("発注額")))?Number(v("発注額")):null});
+    orderDate:d("受注日"),jobNo:v("仕事番号"),handedDate:d("引渡日"),builtDate:d("施工完了日"),billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",...addWorkParse(v("つながり")),orderAmount:v("受注額（入力）")!==""&&Number.isFinite(Number(v("受注額（入力）")))?Number(v("受注額（入力）")):null});
 }
 function roBuild(data){
   const ok=corpByCo(data,corpCoNow()).filter(x=>x.ok);
@@ -961,8 +961,8 @@ const isTaikyo=c=>c.type==="taikyo";
 const itemsSum=(c,b)=>c.items.filter(i=>!b||i.burden===b).reduce((s,i)=>s+(Number(i.amount)||0),0);
 const estOf=c=>isTaikyo(c)&&c.items.length?itemsSum(c):c.estAmount;
 /* v1.50.202 社長（12/12、社員の要望「見積もり金額と発注来た金額が変わることが多いので、発注金額を別に入れられるようにしたい」→「2の方が見やすい」）：
-   受注のあとに「発注額」（発注が来た金額）を別に入れる。見積額は見積を出したときのまま残す。
-   受注額は、発注額が入っていれば発注額、なければ見積額で数える（ordAmtOf）。売上報告・元帳の数字は変えない */
+   受注のあとに「受注額」（先方の発注額）を別に入れる（社長 12/12「発注額というのはうちの受注額という意味だよね」→ 名前は受注額、入力欄に「先方の発注額」と添える）。見積額は見積を出したときのまま残す。
+   受注額は、案件に受注額を入れていればその金額、なければ見積額で数える（ordAmtOf）。中の名前は orderAmount。売上報告・元帳の数字は変えない */
 const hasOrdAmt=c=>!!c&&c.orderAmount!=null&&c.orderAmount!==""&&Number.isFinite(Number(c.orderAmount));
 const ordAmtOf=c=>hasOrdAmt(c)?Number(c.orderAmount):estOf(c);
 /* A case stays active through 引渡・施工完了・請求 until it is fully paid; only 失注 and 入金済 end it */
@@ -1035,7 +1035,7 @@ function caseCard(c){
     (c.ro?'<div class="row">'+roChip(c)+'</div>':'')+
     '<div class="case-stage">'+stagePill(c)+'</div>'+
     '<div class="ttl">'+h(c.property)+' '+h(c.room)+(c.symptom?' ・ '+h(c.symptom):'')+'</div>'+
-    '<div class="row note"><span>'+h(c.client)+'</span>'+(c.ro?personBadge(c.tantou):'<span>担当 '+h(tantouLabel(c.tantou))+'</span>')+(estOf(c)!=null?'<span class="num">見積 '+yen(estOf(c))+'</span>':'')+(hasOrdAmt(c)?'<span class="num">発注 '+yen(c.orderAmount)+'</span>':'')+'</div>'+
+    '<div class="row note"><span>'+h(c.client)+'</span>'+(c.ro?personBadge(c.tantou):'<span>担当 '+h(tantouLabel(c.tantou))+'</span>')+(estOf(c)!=null?'<span class="num">見積 '+yen(estOf(c))+'</span>':'')+(hasOrdAmt(c)?'<span class="num">受注 '+yen(c.orderAmount)+'</span>':'')+'</div>'+
     (c.stage==="billed"?'<div class="payline num"><span>請求 '+yen(c.billAmount)+'</span><span>残 '+yen(remainOf(c))+'</span><span>入金予定 '+md(c.payDue)+'</span>'+(late?'<span class="late">'+late+'日遅れ</span>':'')+(lastReq(c)?'<span>経理に確認依頼 '+md(lastReq(c))+'</span>':'')+'</div>':'')+
     (urgent?'<div class="since" data-since="'+h(c.receivedAt)+'">'+since(c.receivedAt)+'</div>':'')+
   '</button>';
@@ -1769,7 +1769,7 @@ function payPanel(c){
     '<label class="f full">請求先<input type="text" id="d_bto" value="'+h(c.billTo||billToDefault(c))+'"></label>'+
     '<label class="f">入金予定日<input type="date" id="d_pdue" value="'+payDueOf(t,S.payRule)+'"><span class="note" data-dl="d_pdue">'+mdh(payDueOf(t,S.payRule))+'（'+PAY_RULES[S.payRule]+'）</span></label></div>'+
     '<div class="row"><button class="btn pri" type="button" data-act="bill">請求済みにする</button></div>'+
-    '<p class="note" style="margin:0">請求額の初期値は'+(hasOrdAmt(c)?'発注額':isTaikyo(c)&&c.items.length?'立会の箇所の合計':'見積額')+'です。請求書は今までどおり作り、ここには請求した事実を記録します。</p></div>';
+    '<p class="note" style="margin:0">請求額の初期値は'+(hasOrdAmt(c)?'受注額':isTaikyo(c)&&c.items.length?'立会の箇所の合計':'見積額')+'です。請求書は今までどおり作り、ここには請求した事実を記録します。</p></div>';
   }
   const paid=paidSum(c), rem=remainOf(c), late=lateDays(c);
   const list=(c.payments||[]).map(x=>'<li class="num">'+md(x.date)+'　'+yen(x.amount)+'</li>').join("");
@@ -1867,7 +1867,7 @@ const caseFixOne=c=>!!(c&&!c.ro&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.
 const unhandable=c=>caseFixOne(c)&&!c.cancelledAt&&UNHAND_STAGES.includes(c.stage)&&!!c.orderDate&&!c.builtDate&&!c.billDate&&!(c.payments||[]).length;
 const jobFixable=c=>caseFixOne(c)&&!isEizen(c)&&!c.cancelledAt&&JOBFIX_STAGES.includes(c.stage);
 const unhandTo=c=>c.estSentDate?"quoted":c.siteDate?"site":"new";
-const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更",ordin:"発注額を入力",ordfix:"発注額を変更"};
+const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更",ordin:"受注額を入力",ordfix:"受注額を変更"};
 /* v1.50.198 社長の指示（12/11、社員の要望・クロの意見）：受付のあとで依頼元（区分も）・物件名・号室を直す。担当（v1.50.197）と同じく、受け付けた本人の端末だけ・理由は必ず。
    理由は「打ち間違い」「依頼元の変更」「その他（書く）」から選ぶ。前と後（区分も）を直しの記録と「入金」タブ（依頼元・物件名を変更）に残す。
    確定した月（施工完了の月の売上が確定済み）の案件は「確定後の直し」と記録に出す。売上・件数は変えない（案件は受付番号で結ばれている）。
@@ -1894,7 +1894,7 @@ function unsitePanel(c){
 const caseFixText=x=>x.text||(x.kind==="unsite"?(x.siteName||"実施")+"の済みを取り消し（実施日 "+(x.before.siteDate||"なし")+"）→受付":x.kind==="unhand"
   ?(STAGES[x.before.stage]||x.before.stage)+"→"+(STAGES[x.after.stage]||x.after.stage)+"・受注日 "+(x.before.orderDate||"なし")+"・仕事番号 "+(x.before.jobNo||"なし")+"・引渡日 "+(x.before.handedDate||"なし")
   :x.kind==="info"?(x.closed?"確定後の直し・":"")+infoDiff(x.before,x.after)
-  :x.kind==="ordin"||x.kind==="ordfix"?"発注額 "+(x.before.amt==null?"なし":yen(x.before.amt))+"→"+yen(x.after.amt)+(x.est!=null?"（見積 "+yen(x.est)+"）":"")
+  :x.kind==="ordin"||x.kind==="ordfix"?"受注額 "+(x.before.amt==null?"なし":yen(x.before.amt))+"→"+yen(x.after.amt)+(x.est!=null?"（見積 "+yen(x.est)+"）":"")
   :x.kind==="tantou"?"担当 "+(x.before.tantou||"なし")+"→"+(x.after.tantou||"なし")
   :"仕事番号 "+(x.before.jobNo||"なし")+"→"+(x.after.jobNo||"なし"))+"・"+(x.by||"")+(x.reason?"（"+x.reason+"）":"");
 function caseFixHistory(c){const log=Array.isArray(c.caseFix)?c.caseFix:[];if(!log.length)return "";
@@ -1913,11 +1913,11 @@ const ordAmtable=c=>caseFixOne(c)&&!c.cancelledAt&&ORDAMT_STAGES.includes(c.stag
 const ordDiffText=c=>{const d=Number(c.orderAmount)-(Number(estOf(c))||0);return (d>0?"+":d<0?"−":"±")+Math.abs(d).toLocaleString("ja-JP")+"円"};
 function ordAmtPanel(c){
   if(!ordAmtable(c))return "";const has=hasOrdAmt(c);
-  return '<details class="fixbox ordamt"'+(ui.ordAmtOpen===c.id?' open':'')+'><summary>'+(has?'発注額を直す':'発注額を入れる（発注が来た金額）')+'</summary><div class="form">'+
-    '<p class="note full" style="margin:0">'+(has?'今の発注額 <b class="num">'+yen(c.orderAmount)+'</b>（見積 '+yen(estOf(c))+'）。':'見積と発注の金額が違うときに入れます（内容が省かれた・追加になったなど）。入れなければ、受注額は見積額 <b class="num">'+yen(estOf(c))+'</b> で数えます。')+'見積額はそのまま残ります。売上報告の数字は変わりません。</p>'+
-    '<label class="f">発注額（税込・円）<input type="number" inputmode="numeric" min="0" id="d_ordamt" value="'+h(has?c.orderAmount:"")+'"></label>'+
-    '<label class="f">'+(has?'直す理由（必ず入れてください）':'メモ（入れなくてもかまいません）')+'<input type="text" id="d_ordamtwhy" maxlength="100" placeholder="'+(has?'例：発注書の金額を入れ間違えた':'例：内容が一部省かれた')+'"></label>'+
-    '<div class="row full"><button class="btn sm pri" type="button" data-act="ordamt">'+(has?'発注額を直す':'発注額を入れる')+'</button></div>'+
+  return '<details class="fixbox ordamt"'+(ui.ordAmtOpen===c.id?' open':'')+'><summary>'+(has?'受注額を直す':'受注額を入れる（先方の発注額が見積と違うとき）')+'</summary><div class="form">'+
+    '<p class="note full" style="margin:0">'+(has?'今の受注額 <b class="num">'+yen(c.orderAmount)+'</b>（見積 '+yen(estOf(c))+'）。':'先方の発注書の金額が見積と違うときに入れます（内容が省かれた・追加になったなど）。入れなければ、受注額は見積額 <b class="num">'+yen(estOf(c))+'</b> で数えます。')+'見積額はそのまま残ります。売上報告の数字は変わりません。</p>'+
+    '<label class="f">受注額（先方の発注額・税込・円）<input type="number" inputmode="numeric" min="0" id="d_ordamt" value="'+h(has?c.orderAmount:"")+'"></label>'+
+    '<label class="f">'+(has?'直す理由（必ず入れてください）':'メモ（入れなくてもかまいません）')+'<input type="text" id="d_ordamtwhy" maxlength="100" placeholder="'+(has?'例：受注額を入れ間違えた':'例：先方の発注で内容が一部省かれた')+'"></label>'+
+    '<div class="row full"><button class="btn sm pri" type="button" data-act="ordamt">'+(has?'受注額を直す':'受注額を入れる')+'</button></div>'+
     '<p class="note full" style="margin:0">入れた・直した日時・人・理由は、この案件の「直しの記録」に残ります。</p></div></details>';
 }
 function jobFixPanel(c){
@@ -2078,7 +2078,7 @@ function vDetail(){
     (c.planDate?'<dt>現地予定（日本時間）</dt><dd>'+h(c.planDate)+' '+h(planRange(c))+'</dd>':'')+
     (c.siteDate?'<dt>'+TYPES[c.type].site+'</dt><dd class="num">'+mdh(c.siteDate)+'</dd>':'')+
     (estOf(c)!=null&&c.stage!=="new"&&c.stage!=="site"?'<dt>見積</dt><dd class="num">'+yen(estOf(c))+(c.estSentDate?'（'+md(c.estSentDate)+'提出）':'')+'</dd>':'')+
-    (hasOrdAmt(c)?'<dt>発注</dt><dd class="num">'+yen(c.orderAmount)+(estOf(c)!=null?'<span class="note">（見積との差 '+ordDiffText(c)+'）</span>':'')+'</dd>':'')+
+    (hasOrdAmt(c)?'<dt>受注額</dt><dd class="num">'+yen(c.orderAmount)+(estOf(c)!=null?'<span class="note">（見積との差 '+ordDiffText(c)+'）</span>':'')+'</dd>':'')+
     (c.orderDate?'<dt>受注日</dt><dd class="num">'+md(c.orderDate)+'</dd>':'')+
     /* v1.50.199 社員の質問（12/11「入力して施工中の仕事番号はどうやったら確認できますか」）：受付内容を見ている人にも仕事番号が分かるように1行足す。
        仕事番号があれば番号（引渡日）、受注後でまだなければ「まだ入っていません」。受注前は出さない。直すのは今までどおり上の枠・「仕事番号を直す」で */
@@ -3201,7 +3201,7 @@ function numCase(r,co,i){
   const stage=STAGES[v("段階キー")]?v("段階キー"):Object.keys(STAGES).find(k=>STAGES[k]===v("段階"))||"new",paid=Number(v("入金済額"))||0;
   return Object.assign(CASE_DEFAULTS(),{ro:true,id:"会社の数字・"+co+"・"+i,company:co,type:typeKeyOf(v("種類")),stage,tantou:v("担当")||"未設定",property:v("物件"),room:v("部屋"),client:v("依頼元"),
     estAmount:num("見積額"),estSentDate:d("見積提出日"),orderDate:d("受注日"),lossDate:d("失注日"),lossReason:v("失注理由"),cancelledAt:v("受注後取消日時"),
-    billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",orderAmount:num("発注額")});
+    billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",orderAmount:num("受注額（入力）")});
 }
 /* v1.50.202 見出しは NUM_COLS で始まっていればよい（あとから列を足せるように。足した列も名前で読む） */
 const numRowsToObjs=rows=>{const hd=rows&&rows.length?(rows[0]||[]).map(String):null;if(!hd||JSON.stringify(hd.slice(0,NUM_COLS.length))!==JSON.stringify(NUM_COLS))return null;return rows.slice(1).filter(r=>r&&r.some(x=>String(x??"")!=="")).map(r=>Object.fromEntries(hd.map((k,i)=>[k,r[i]])))};
@@ -3389,7 +3389,7 @@ function vStats(){
   '<div class="panel"><div class="row" style="align-items:flex-end;gap:18px"><div><div class="note">見積決定率（受注 ÷ 結論が出た件数）</div><div class="big">'+(rate==null?"—":rate+"%")+'</div></div>'+
   '<div class="note num">受注 '+won.length+'件 ／ 失注 '+lost.length+'件</div></div>'+
   '<div class="sum"><div><div class="k">見積提出</div><div class="v">'+sent.length+'件</div></div><div><div class="k">受注</div><div class="v">'+won.length+'件</div></div><div><div class="k">受注額</div><div class="v">'+yen(wonAmt)+'</div></div></div>'+
-  '<p class="note ord-note" style="margin:6px 0 0">受注額は、発注額が入っていれば発注額、なければ見積額で数えています。'+(wonOrd.length?'発注額が入っている受注 '+wonOrd.length+'件：見積 '+yen(wonOrdEst)+' → 発注 '+yen(wonOrdAmt)+'（差 '+(wonOrdAmt-wonOrdEst>0?'+':wonOrdAmt-wonOrdEst<0?'−':'±')+Math.abs(wonOrdAmt-wonOrdEst).toLocaleString("ja-JP")+'円）':'発注額が入っている受注はまだありません。')+'</p></div></details></section>'+
+  '<p class="note ord-note" style="margin:6px 0 0">受注額は、案件に受注額（先方の発注額）を入れていればその金額、なければ見積額で数えています。'+(wonOrd.length?'受注額を入れた受注 '+wonOrd.length+'件：見積 '+yen(wonOrdEst)+' → 受注額 '+yen(wonOrdAmt)+'（差 '+(wonOrdAmt-wonOrdEst>0?'+':wonOrdAmt-wonOrdEst<0?'−':'±')+Math.abs(wonOrdAmt-wonOrdEst).toLocaleString("ja-JP")+'円）':'受注額を入れた受注はまだありません。')+'</p></div></details></section>'+
   (coMode?'':unpaidSec)+jobSec+
   statFold("st_tantou",'<h2>'+periodLabel+'の担当別</h2>','','<div class="panel">'+byTanTbl+'</div>')+
   statFold("st_reasons",'<h2>失注の理由</h2>',lost.length+'件','<div class="panel">'+
@@ -3950,7 +3950,7 @@ const sheetIdOf=x=>{const m=String(x||"").match(/\/spreadsheets\/d\/([A-Za-z0-9_
 const fake=x=>String(x||"").includes("（架空）");
 
 /* What a person sends: the main points only — no memo, symptom or detailed address */
-const CASE_COLS=["受付番号","種類","段階","物件","部屋","依頼元","担当","受付日","予定日","実施日","見積額","受注日","仕事番号","施工完了日","請求日","請求額","入金予定日","入金済額","残額","遅れ日数","最終の動き","見積提出日","保留日","失注日","引渡日","入金日","段階キー","受付日時","会社","予定時刻（日本時間）","受注後取消日時","受注後取消理由","失注理由","予定終了時刻（日本時間）","つながり","発注額"];
+const CASE_COLS=["受付番号","種類","段階","物件","部屋","依頼元","担当","受付日","予定日","実施日","見積額","受注日","仕事番号","施工完了日","請求日","請求額","入金予定日","入金済額","残額","遅れ日数","最終の動き","見積提出日","保留日","失注日","引渡日","入金日","段階キー","受付日時","会社","予定時刻（日本時間）","受注後取消日時","受注後取消理由","失注理由","予定終了時刻（日本時間）","つながり","受注額（入力）"];
 const PAY_COLS=["受付番号","物件","部屋","担当","日付","種類","金額","区分"];
 const TODO_COLS=["内容","期限","担当","受付番号","物件","部屋","種類","状態"];
 const todoState=(due,day=todayS())=>{if(!due)return "期限なし";const n=diffDays(due,day);return n<0?"期限切れ":n===0?"今日":"今後"};
@@ -4128,7 +4128,7 @@ async function sharedRestore(){
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
       else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
-      else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し"||k==="担当を変更"||k==="依頼元・物件名を変更"||k==="発注額を入力"||k==="発注額を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":k==="担当を変更"?"tantou":k==="依頼元・物件名を変更"?"info":k==="発注額を入力"?"ordin":k==="発注額を変更"?"ordfix":"jobfix",at,day:at,text:str(p["区分"])});
+      else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し"||k==="担当を変更"||k==="依頼元・物件名を変更"||k==="受注額を入力"||k==="受注額を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":k==="担当を変更"?"tantou":k==="依頼元・物件名を変更"?"info":k==="受注額を入力"?"ordin":k==="受注額を変更"?"ordfix":"jobfix",at,day:at,text:str(p["区分"])});
       else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
       else if(k==="請求額を変更"){const m=str(p["区分"]).match(/^([\d,]+)円→([\d,]+)円(?:・([^（]*))?(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"billFix",at,from:m?n(m[1]):null,to:Number(p["金額"])||(m?n(m[2]):null),dates:m&&m[3]||"",reason:m&&m[4]||""})}
       else c.payLog.push({kind:"noPay",at});}
@@ -4559,7 +4559,7 @@ function salesViewUse(raw){const S=salesFrom({id:"view",...raw,at:Date.parse(raw
 /* v1.50.168 社長の指示（12/1 20:45「修正があったときは企画室で必ずチェックして、ダブルチェックで私に報告して」、クロ経由）：
    見積額・入金額・請求額の「直し」の記録を、社長とGM・本部長の画面（ホーム）に一覧で出す。元は社員の記録シートの「入金」タブ（同期で読む）。
    GM の端末は、見られる社員（自分の会社）の分だけ。直近14日。承認制は作らない（運用してから決める） */
-const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更","受注前に戻す","仕事番号を変更","担当を変更","依頼元・物件名を変更","発注額を変更"],FIX_DAYS=14;
+const FIX_KINDS=["見積額を変更","入金額を変更","請求額を変更","受注前に戻す","仕事番号を変更","担当を変更","依頼元・物件名を変更","受注額を変更"],FIX_DAYS=14;
 function fixRows(){
   const data=(ui.corp&&ui.corp.data)||[],from=addDays(todayS(),-FIX_DAYS),out=[];
   for(const x of data){if(!x||!x.ok||!x.s||x.s.removed||!Array.isArray(x.fix))continue;
@@ -7001,13 +7001,13 @@ document.addEventListener("click",e=>{
   if(a==="addrno"){ui.addrEdit=null;render();return}
   if(a==="ordamt"){if(caseSaveGuard()||!ordAmtable(c))return;ui.ordAmtOpen=c.id;
     const t=val("d_ordamt").trim(),why=val("d_ordamtwhy").trim(),has=hasOrdAmt(c);
-    if(t===""){toast("発注額を入れてください");return}
-    const to=intYen(t);if(to==null){toast("発注額は"+YEN_INT_MSG,6000);return}
-    const from=has?Number(c.orderAmount):null;if(from===to){toast("発注額が変わっていません");return}
-    if(has&&!why){toast("直す理由を入れてください（例：発注書の金額を入れ間違えた）");return}
+    if(t===""){toast("受注額（先方の発注額）を入れてください");return}
+    const to=intYen(t);if(to==null){toast("受注額は"+YEN_INT_MSG,6000);return}
+    const from=has?Number(c.orderAmount):null;if(from===to){toast("受注額が変わっていません");return}
+    if(has&&!why){toast("直す理由を入れてください（例：受注額を入れ間違えた）");return}
     const x={kind:has?"ordfix":"ordin",at:new Date().toISOString(),day:todayS(),by:fixWho(),reason:why,est:estOf(c)??null,before:{amt:from},after:{amt:to}};x.text=caseFixText(x);
     if(!saveCaseChange(c,{orderAmount:to,caseFix:[...(Array.isArray(c.caseFix)?c.caseFix:[]),x]}))return;
-    ui.ordAmtOpen=null;render();toast((has?"発注額を "+yen(from)+" → ":"発注額を ")+yen(to)+(has?" に直しました":" で入れました")+"（見積 "+yen(estOf(c))+"）",6000);return}
+    ui.ordAmtOpen=null;render();toast((has?"受注額を "+yen(from)+" → ":"受注額を ")+yen(to)+(has?" に直しました":" で入れました")+"（見積 "+yen(estOf(c))+"）",6000);return}
   if(a==="infoedit"){if(!infoFixable(c))return;ui.infoEdit=c.id;render();const i=document.getElementById("d_infoclient");if(i){i.scrollIntoView({block:"center"});i.focus()}return}
   if(a==="infono"){ui.infoEdit=null;render();return}
   if(a==="infosave"){if(caseSaveGuard()||!infoFixable(c))return;
@@ -7360,7 +7360,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.202",text:"受注のあとの案件に「発注額を入れる」を付けました。見積と発注の金額が違うときに、見積額はそのまま残して、発注が来た金額を別に入れられます。受注額は、発注額が入っていれば発注額で数えます。"},
+ {v:"1.50.202",text:"受注のあとの案件に「受注額を入れる」を付けました。先方の発注額が見積と違うときに、見積額はそのまま残して、受注額を別に入れられます。数字の受注額は、入れた受注額で数えます（入れていなければ見積額）。"},
  {v:"1.50.201",text:"担当者の名前の札の色を、会社ごとの並びで決めるようにしました。同じ会社の人が並んだときに、隣どうしが同じ色にならず見分けやすくなります（一部の人の色が変わります）。"},
  {v:"1.50.200",text:"ホームの確定前の売上で、元帳の日付が「（日付なし）」と出ることがあったのを直しました。元帳の更新日が日付の形で入っていても、「元帳 12/10時点」のように出ます。"},
  {v:"1.50.199",text:"案件の「受付内容」に「仕事番号」の行を足しました。受注のあと、仕事番号（現場管理表）が入っていれば番号と引渡日、まだなら「まだ入っていません」と出ます。"},

@@ -51,7 +51,7 @@ async function run(label,ctxOpts){
  await check('記録シートの「案件」タブに「つながり」を書き、読み戻しでお互いの受付番号が戻る。数字は別の案件（'+label+'）',async()=>{
   const r=await p.evaluate(()=>{const rows=AW.dataRows().cases,h=rows[0],i=h.indexOf('つながり'),get=id=>{const row=rows.find(x=>x[0]===id);return Object.fromEntries(h.map((k,j)=>[k,row[j]]))};
    const P=get('U-9401'),K=get('U-0021');return {last:h.at(-1),p:P['つながり'],k:K['つながり'],kEst:K['見積額'],back:AW.roCase(P,{s:{name:'見本',sheetId:'s1'}}),backK:AW.roCase(K,{s:{name:'見本',sheetId:'s1'}})}});
-  assert.equal(r.last,'つながり');assert.equal(r.p,'追加工事：U-0021');assert.equal(r.k,'元の案件：U-9401／追加工事：U-0022');assert.equal(r.kEst,'');
+  assert.equal(r.last,'受注額（入力）','v1.50.202 で最後に受注額（入力）の列');assert.equal(r.p,'追加工事：U-0021');assert.equal(r.k,'元の案件：U-9401／追加工事：U-0022');assert.equal(r.kEst,'');
   assert.deepEqual(r.back.addIds,['U-0021']);assert.equal(r.backK.parentId,'U-9401');assert.deepEqual(r.backK.addIds,['U-0022']);
   assert.deepEqual(await p.evaluate(()=>AW.addWorkParse('')),{parentId:'',addIds:[]});
  });
