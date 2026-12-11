@@ -480,6 +480,11 @@ async function main(){
     assert.match(lt,/完了完了＋今の施工中完了施工中（今の全部） 目標/,'labels say the work part is everything in progress now');
     assert.match(lt,/元帳 11\/8時点（ATは11\/7）・完了は施工完了から。施工中は月に分けない今の全部/,'ledger date, and the older date of a company whose ledger was not updated (v1.50.193)');
     assert.doesNotMatch(lt,/会社の行と担当の合計が違います/,'no manual-table check when the ledger is used');
+    /* v1.50.200 更新日が表計算の「日付」の形（数）や「2026/11/7」の形で届いても、日付なしにしない */
+    {const lx=f9.tabs.find(x=>x.title==='2026-09 元帳'),keep=lx.rows.map(r=>r.slice());lx.rows.slice(1).forEach(r=>{if(r[7]==='2026-11-08')r[7]=46334;else if(r[7]==='2026-11-07')r[7]='2026/11/7'});f9.modified='2026-11-09T01:02:00Z';
+     await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));await A.p.evaluate(()=>BB.go('home'));
+     assert.match(await A.p.textContent('#home-orders'),/元帳 11\/8時点（ATは11\/7）/,'serial / slash dates are read (v1.50.200)');
+     lx.rows=keep;f9.modified='2026-11-09T01:03:00Z';await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'))}
     assert.ok(await overflow(A.p)<=0);assert.deepEqual(A.errors,[]);
     if(process.env.SHOT_DIR&&width===400){for(const w of [360,400]){await A.p.setViewportSize({width:w,height:1600});await A.p.locator('#home-orders').screenshot({path:process.env.SHOT_DIR+'/v192-'+w+'.png'});assert.ok(await overflow(A.p)<=0)}
      await A.p.emulateMedia({colorScheme:'dark'});await A.p.setViewportSize({width:360,height:1600});await A.p.locator('#home-orders').screenshot({path:process.env.SHOT_DIR+'/v192-dark-360.png'});await A.p.emulateMedia({colorScheme:'light'});await A.p.setViewportSize({width:400,height:900})}
