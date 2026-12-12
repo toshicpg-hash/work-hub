@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.202" title="使い方マニュアルを開く">v1.50.202・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.203" title="使い方マニュアルを開く">v1.50.203・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -829,7 +829,7 @@ function roCase(r,x){
   const stage=STAGES[v("段階キー")]?v("段階キー"):Object.keys(STAGES).find(k=>STAGES[k]===v("段階"))||"new", paid=Number(v("入金済額"))||0;
   return Object.assign(CASE_DEFAULTS(),{ro:true,company:COMPANIES.includes(v("会社"))?v("会社"):"",owner:x.s.name,srcId:v("受付番号"),id:v("受付番号")+"・"+x.s.sheetId,type:typeKeyOf(v("種類")),stage,clientKind:"",client:v("依頼元"),property:v("物件"),room:v("部屋"),tantou:tantouLabel(v("担当"),x.s.sheetId),
     receivedAt:v("受付日時")||(d("受付日")?new Date(d("受付日")+"T00:00:00").toISOString():""),planDate:d("予定日"),planTime:v("予定時刻（日本時間）"),planEnd:(e=>HHMM.test(e)&&HHMM.test(v("予定時刻（日本時間）"))&&e>v("予定時刻（日本時間）")?e:"")(v("予定終了時刻（日本時間）")),cancelledAt:v("受注後取消日時"),cancelReason:v("受注後取消理由"),siteDate:d("実施日"),estAmount:num("見積額"),estSentDate:d("見積提出日"),holdDate:d("保留日"),lossDate:d("失注日"),lossReason:v("失注理由"),
-    orderDate:d("受注日"),jobNo:v("仕事番号"),handedDate:d("引渡日"),builtDate:d("施工完了日"),billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",...addWorkParse(v("つながり")),orderAmount:v("受注額（入力）")!==""&&Number.isFinite(Number(v("受注額（入力）")))?Number(v("受注額（入力）")):null});
+    orderDate:d("受注日"),jobNo:v("仕事番号"),handedDate:d("引渡日"),builtDate:d("施工完了日"),billDate:d("請求日"),billAmount:num("請求額"),payDue:d("入金予定日"),payments:paid?[{date:d("入金日")||d("請求日"),amount:paid}]:[],paidDate:stage==="paid"?d("入金日"):"",...addWorkParse(v("つながり")),_ownerSheet:String(x.s.sheetId||""),_tantouSheet:(()=>{try{const p=personOf(v("担当"),x.s.sheetId);return p&&p.sheetId||""}catch(e){return ""}})(),orderAmount:v("受注額（入力）")!==""&&Number.isFinite(Number(v("受注額（入力）")))?Number(v("受注額（入力）")):null});
 }
 function roBuild(data){
   const ok=corpByCo(data,corpCoNow()).filter(x=>x.ok);
@@ -965,6 +965,16 @@ const estOf=c=>isTaikyo(c)&&c.items.length?itemsSum(c):c.estAmount;
    受注額は、案件に受注額を入れていればその金額、なければ見積額で数える（ordAmtOf）。中の名前は orderAmount。売上報告・元帳の数字は変えない */
 const hasOrdAmt=c=>!!c&&c.orderAmount!=null&&c.orderAmount!==""&&Number.isFinite(Number(c.orderAmount));
 const ordAmtOf=c=>hasOrdAmt(c)?Number(c.orderAmount):estOf(c);
+/* v1.50.203 社長（12/12「業務管理に頼む人間が出てくる、たくさんになると困るので、できるだけ自分で入れてもらうのが原則」「その直しで作ってもらって」。決まりごとNo.119）：
+   ほかの人のHUBで入れた、その人が担当の案件（＝代わりに入れた案件）を見分ける。記録の持ち主（記録シート）と担当の人がちがう案件。
+   担当の人が分からない（社長・社員一覧にない名前など）案件と、会社の数字（持ち主が分からない）は数えない */
+function proxyOf(c){
+  if(!c||String(c.id||"").startsWith("会社の数字・"))return false;
+  let owner,ts;
+  if(c.ro){owner=c._ownerSheet||"";ts=c._tantouSheet||""}
+  else{owner=D().admin?"__boss":String(D().sheetId||"");try{const p=personOf(c.tantou,ownOwner());ts=p&&p.sheetId||""}catch(e){ts=""}}
+  return !!owner&&!!ts&&owner!==ts;
+}
 /* A case stays active through 引渡・施工完了・請求 until it is fully paid; only 失注 and 入金済 end it */
 const ended=c=>c.stage==="lost"||c.stage==="paid";
 /* v1.50.65 今月の完工（完工日が今月。失注・受注後取消は入れない）。入金までの管理は別にする（社長の指示。しばらく運用して見る） */
@@ -3342,10 +3352,12 @@ function vStats(){
   const un=all.filter(unpaid);
   const tl=c=>(c.ro?c.tantou:tantouLabel(c.tantou))||"未設定";
   /* 担当ごとの内訳：選択期間の実績と、期間対象外の現在未入金 */
-  const tans=[...new Set(sent.concat(won,lost,un).map(tl))];
-  const byTanTbl=tans.length?'<div class="tbl-wrap"><table class="items" style="min-width:560px"><thead><tr><th>担当</th><th>見積提出</th><th>受注</th><th>失注</th><th>受注額</th><th>未入金（現在残高）</th></tr></thead><tbody>'+
-    tans.map(n=>{const w=won.filter(c=>tl(c)===n),u=un.filter(c=>tl(c)===n);
-      return '<tr><td>'+personBadge(n)+'</td><td class="num">'+sent.filter(c=>tl(c)===n).length+'件</td><td class="num">'+w.length+'件</td><td class="num">'+lost.filter(c=>tl(c)===n).length+'件</td><td class="num">'+yen(w.reduce((s,c)=>s+(Number(ordAmtOf(c))||0),0))+'</td><td class="num">'+u.length+'件 '+yen(u.reduce((s,c)=>s+remainOf(c),0))+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="note" style="margin:0">選択期間の見積・受注・失注と現在の未入金はありません</p>';
+  const recvd=all.filter(c=>c.receivedAt&&inM(ymd(new Date(c.receivedAt))));
+  const tans=[...new Set(sent.concat(won,lost,un,recvd.filter(proxyOf)).map(tl))];
+  const byTanTbl=tans.length?'<div class="tbl-wrap"><table class="items" style="min-width:640px"><thead><tr><th>担当</th><th>代わりに入れた</th><th>見積提出</th><th>受注</th><th>失注</th><th>受注額</th><th>未入金（現在残高）</th></tr></thead><tbody>'+
+    tans.map(n=>{const w=won.filter(c=>tl(c)===n),u=un.filter(c=>tl(c)===n),px=recvd.filter(c=>tl(c)===n&&proxyOf(c)).length;
+      return '<tr><td>'+personBadge(n)+'</td><td class="num proxy-n">'+(px?px+'件':'—')+'</td><td class="num">'+sent.filter(c=>tl(c)===n).length+'件</td><td class="num">'+w.length+'件</td><td class="num">'+lost.filter(c=>tl(c)===n).length+'件</td><td class="num">'+yen(w.reduce((s,c)=>s+(Number(ordAmtOf(c))||0),0))+'</td><td class="num">'+u.length+'件 '+yen(u.reduce((s,c)=>s+remainOf(c),0))+'</td></tr>'}).join("")+'</tbody></table></div>'+
+    '<p class="note proxy-note" style="margin:6px 0 0">代わりに入れた：ほかの人のHUBで入れた、その人が担当の案件の数（受付の日で数える）。案件は本人が入れるのが原則です。</p>':'<p class="note" style="margin:0">選択期間の見積・受注・失注と現在の未入金はありません</p>';
   const coSegStats="";
   const group=key=>{const m=new Map();for(const c of un){const k=key(c);const g=m.get(k)||{n:0,sum:0,late:0};g.n++;g.sum+=remainOf(c);g.late=Math.max(g.late,lateDays(c));m.set(k,g)}return [...m.entries()].sort((a,b)=>b[1].late-a[1].late||b[1].sum-a[1].sum)};
   const row=([k,g])=>'<tr><td>'+h(k)+'</td><td class="num">'+g.n+'件</td><td class="num">'+yen(g.sum)+'</td><td class="num"'+(g.late?' style="color:var(--red);font-weight:700"':'')+'>'+(g.late?g.late+'日':'—')+'</td></tr>';
@@ -4121,7 +4133,7 @@ async function sharedRestore(){
   if(sc.some(r=>next.cases.some(c=>c.id===str(r["受付番号"])&&(fake(c.client)||fake(c.property))))||sr.some(r=>next.receipts.some(x=>x.id===str(r["受付ID"])&&fake(x.payee))))
     throw Error("練習用の例（架空）と同じ番号の記録が共有の記録シートにあります。先に「数字」の「練習用の例（架空）を消す」を押してから、もう一度取り込んでください（この端末も共有の記録シートも変えていません）。");
   for(const r of sc){const no=str(r["受付番号"]);if(next.cases.some(c=>c.id===no))continue;
-    const c=roCase(r,{s:{name:RS().name||""}});delete c.ro;delete c.owner;delete c.srcId;
+    const c=roCase(r,{s:{name:RS().name||""}});delete c.ro;delete c.owner;delete c.srcId;delete c._ownerSheet;delete c._tantouSheet;
     Object.assign(c,{id:no,client:str(r["依頼元"]),tantou:str(r["担当"]),lossReason:str(r["失注理由"]),payments:[],payLog:[]});
     for(const p of sp.filter(p=>str(p["受付番号"])===no)){const k=str(p["種類"]),at=str(p["日付"]).slice(0,10);
       if(k==="入金")c.payments.push({date:at,amount:Number(p["金額"])||0,by:str(p["区分"])});
@@ -7360,6 +7372,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.203",text:"「数字」の担当別に「代わりに入れた」件数を足しました。ほかの人のHUBで入れた、その人が担当の案件の数です。案件は本人が入れるのが原則です。"},
  {v:"1.50.202",text:"受注のあとの案件に「受注額を入れる」を付けました。先方の発注額が見積と違うときに、見積額はそのまま残して、受注額を別に入れられます。数字の受注額は、入れた受注額で数えます（入れていなければ見積額）。"},
  {v:"1.50.201",text:"担当者の名前の札の色を、会社ごとの並びで決めるようにしました。同じ会社の人が並んだときに、隣どうしが同じ色にならず見分けやすくなります（一部の人の色が変わります）。"},
  {v:"1.50.200",text:"ホームの確定前の売上で、元帳の日付が「（日付なし）」と出ることがあったのを直しました。元帳の更新日が日付の形で入っていても、「元帳 12/10時点」のように出ます。"},
