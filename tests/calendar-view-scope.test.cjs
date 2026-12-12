@@ -29,3 +29,9 @@ assert.equal(run('all','a',{g:{...legacyG,data:{...legacyG.data,events:[{...lega
 const failedMixed=run('all','a',{g:{...g,data:{events:[],sources:[{id:'work-a'}],missing:1}}});assert.equal(failedMixed.dayState('2026-11-02'),'additional');assert(failedMixed.unknown('2026-11-02'));assert.equal(failedMixed.mixedMissing('2026-11-02').length,1);
 assert.equal(run('all','a',{g:empty}).dayState('2026-11-02'),'ready','other dedicated source failure does not contaminate selected person');
 console.log('PASS 17 groups: exact mapping, privacy, same names, multi-company unknown, unset, range, per-source empty/failure, partial sources, error/loading, exact event provenance, collisions, legacy id, authorization, storage/readback, immutable inputs, legacy privacy fail closed, mixed missing vs other-source failure');
+
+/* v1.50.205 全社の人のカレンダーが CP にだけ結び付いていて、AT を選んだとき：共有カレンダーが読めていれば未取得にしない（共有カレンダーの予定だけ） */
+{const rowsCP=[row('work-c','c','CP'),{id:'mixed',mode:'mixed',work:true}],gg={state:'kept',from:'2026-11-01',to:'2026-11-30',data:{events:[],sources:[{id:'work-c'},{id:'mixed'}]}};
+ const r=run('AT','c',{rows:rowsCP,g:gg});assert.equal(r.dayState('2026-11-02'),'ready');const st=r.status('2026-11-02')[0];assert.equal(st.ready,true);assert.equal(st.viaShared,true);assert.match(st.reason,/この会社には本人のカレンダーを結び付けていない/);
+ const r2=run('AT','c',{rows:rowsCP,g:{...gg,data:{events:[],sources:[{id:'work-c'}]}}});assert(r2.unknown('2026-11-02'),'shared calendar not read: still unknown');
+ const r3=run('CP','c',{rows:rowsCP,g:gg});assert.equal(r3.status('2026-11-02')[0].viaShared,undefined,'own company keeps the own calendar rule');assert.equal(r3.dayState('2026-11-02'),'ready');}

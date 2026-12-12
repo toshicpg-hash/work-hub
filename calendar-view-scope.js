@@ -44,6 +44,10 @@ function project({g,rows,model,cases=[],resolvePerson,readable,from='',to='9999-
  const shared=approved.filter(r=>r.mode==='mixed'&&!r.bossOnly),sharedOK=day=>shared.length>0&&shared.every(r=>coverage(r,day));
  const status=day=>people.map(p=>{const assigned=approved.filter(r=>r.mode==='person'&&r.person===p.sheetId&&(co==='all'||r.company===co));
   if(!approved.some(r=>r.mode==='person'&&r.person===p.sheetId)){const ok=model.usable&&sharedOK(day);return {id:p.sheetId,name:p.name,ready:ok,viaShared:ok,reason:ok?'共有カレンダーで取得済み（本人のカレンダーは未設定）':'仕事用カレンダー未設定',missing:[]};}
+  /* v1.50.205 社長（12/12、予定の画面で「AT」を選ぶと毎回「未取得」→ 原因は全社の人のカレンダーがほかの会社にだけ結び付いていたこと）：
+     本人のカレンダーを、選んだ会社には結び付けていない人（ほかの会社には結び付けてある人）は、本人のカレンダーを結び付けていない人と同じに、
+     共有の仕事用カレンダー（CPG HUB）がその日まで読めていれば「取得済み」とする（ⓘ に「共有カレンダーの予定だけを出しています」と出る） */
+  if(!assigned.length&&co!=='all'){const ok=model.usable&&sharedOK(day);return {id:p.sheetId,name:p.name,ready:ok,viaShared:ok,reason:ok?'共有カレンダーで取得済み（この会社には本人のカレンダーを結び付けていない）':'仕事用カレンダー未設定',missing:[]};}
   return {id:p.sheetId,name:p.name,ready:model.usable&&assigned.length>0&&assigned.every(r=>coverage(r,day)),reason:!assigned.length?'仕事用カレンダー未設定':assigned.every(r=>coverage(r,day))?'取得済み':'未取得・読取失敗または保存範囲外',missing:assigned.filter(r=>!coverage(r,day)).map(r=>r.id)};});
  const onDay=(list,day)=>list.some(e=>{const [first,last]=span(e);return first<=day&&last>=day});
  const unfetched=day=>!model.usable||!people.length||status(day).some(p=>!p.ready);

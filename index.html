@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.204" title="使い方マニュアルを開く">v1.50.204・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.205" title="使い方マニュアルを開く">v1.50.205・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -615,7 +615,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./share-management.js?v=1.50.196"></script>
 <script src="./staff-names.js?v=1.48.7"></script>
 <script src="./view-scope.js?v=1.50.196"></script>
-<script src="./calendar-view-scope.js?v=1.50.196"></script>
+<script src="./calendar-view-scope.js?v=1.50.205"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -7384,6 +7384,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.205",text:"予定の画面で会社を選んだとき、ほかの会社にだけカレンダーを結び付けている人（専務など）がいると、毎回「未取得」と出ていたのを直しました。共有のCPG HUBのカレンダーが読めていれば、未取得と出ません。"},
  {v:"1.50.204",text:"社長の画面で社員の「会社・役割」を保存したときに、全員ではなく、変えた人とその人に関係する人の記録だけを確かめるようにしました。保存が早く終わります。"},
  {v:"1.50.203",text:"「数字」の担当別に「代わりに入れた」件数を足しました。ほかの人のHUBで入れた、その人が担当の案件の数です。案件は本人が入れるのが原則です。"},
  {v:"1.50.202",text:"受注のあとの案件に「受注額を入れる」を付けました。先方の発注額が見積と違うときに、見積額はそのまま残して、受注額を別に入れられます。数字の受注額は、入れた受注額で数えます（入れていなければ見積額）。"},
