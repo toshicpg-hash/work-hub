@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.203" title="使い方マニュアルを開く">v1.50.203・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.204" title="使い方マニュアルを開く">v1.50.204・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -5618,7 +5618,7 @@ function shareProgressEnd(){if(shareProg)shareProg.remove();shareProg=null;share
 /* v1.50.32 scope（sheetId の集合）：見る人（全社・GM・経理・業務管理）が変わらない変更（ふつうの社員の追加）では、
    ほかの人の記録シート・指示箱の共有も中身も変わらないので、その人の分（と、その人の会社の数字）だけ確かめて合わせる。null は全員 */
 async function adminShareSync(log,staff=D().staff,scope=null){
- shareLocalCheck();const d=D(),vs=staff.filter(isViewer),inScope=s=>!scope||scope.has(s.sheetId),scopeCos=scope?new Set(staff.filter(inScope).flatMap(coList)):null;
+ shareLocalCheck();const d=D(),vs=staff.filter(isViewer),inScope=s=>!scope||scope.has(s.sheetId),scopeCos=scope?new Set([...staff.filter(inScope).flatMap(coList),...(scope.cos||[])]):null;/* v1.50.204 前の会社（役割の保存で外れた会社）も入れる */
  shareValidateStaff(staff);
  const needed=staff.filter(s=>!s.boxId&&!s.removed&&vs.some(v=>canOrder(v,s))),needView=!d.viewListId&&vs.length;
  if(needed.length||needView){
@@ -6040,12 +6040,24 @@ async function adminCodesSave(changes,log){return adminShareOperation(async()=>{
   else log(list.length+"人の記録シートに受付番号の記号を書きました。それぞれの次の同期から使われます");
   return {review:0};
 })}
+function roleSaveScope(old,now,staff,swapId){
+  if(!old||!now||old.role==="全社"||now.role==="全社")return null;
+  const cos=new Set([...coList(old),...coList(now),...chargeList(old),...chargeList(now),old.gmCo,now.gmCo].filter(Boolean)),sc=new Set([now.sheetId,swapId].filter(Boolean));
+  for(const x of staff){if(!x||!x.sheetId)continue;
+    if(coList(x).some(c=>cos.has(c))||chargeList(x).some(c=>cos.has(c))||(x.gmCo&&cos.has(x.gmCo))||canSee(old,x)||canSee(now,x)||canSee(x,old)||canSee(x,now))sc.add(x.sheetId)}
+  if(sc.size>=staff.filter(x=>x&&x.sheetId).length)return null;sc.cos=[...cos].filter(c=>COMPANIES.includes(c));return sc;
+}
 async function adminRoleSave(sheetId,v,swapId,log){return adminShareOperation(async()=>{
   await gAuthorize(true);await adminSync(()=>{});shareSave();shareLocalCheck();shareValidateStaff(D().staff);
   const staff=structuredClone(D().staff),s=staff.find(x=>x.sheetId===sheetId);if(!s)throw Error("nostaff");
   const prev=swapId&&staff.find(x=>x.sheetId===swapId);if(prev){if(prev.role==="GM")prev.role="社員";prev.gmCo="";prev.gmLead=false}
   {const bad=roleCheck(v,sheetId,staff);if(bad)throw Error(bad)}
-  Object.assign(s,v);if(!gmLeadOn(s))s.gmLead=false;const result=await adminShareSync(log,staff);
+  const old=D().staff.find(x=>x.sheetId===sheetId)||s;
+  Object.assign(s,v);if(!gmLeadOn(s))s.gmLead=false;
+  /* v1.50.204 社長（12/12、1人の役割を変えただけで「受付番号の記号を確かめています 10／24」と全員を確かめていた →「時間短縮できない?」「作って」）：
+     役割の保存は、変えた人と、その人に関係する人（同じ会社・担当の会社・GMの会社の人、変える前と後でその人が見られる人・その人を見られる人）だけを確かめる。
+     全社の役割が関わるときは今までどおり全員。全員の総点検は「会社の数字の共有を合わせる」で今までどおり */
+  const result=await adminShareSync(log,staff,roleSaveScope(old,s,staff,swapId));
   log(s.name+"さんの役割を保存しました。要確認の共有 "+result.review+"件（残っています）");return result;
 })}
 /* Name metadata uses existing file ACLs. No role/permission operation is performed. */
@@ -7372,6 +7384,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.204",text:"社長の画面で社員の「会社・役割」を保存したときに、全員ではなく、変えた人とその人に関係する人の記録だけを確かめるようにしました。保存が早く終わります。"},
  {v:"1.50.203",text:"「数字」の担当別に「代わりに入れた」件数を足しました。ほかの人のHUBで入れた、その人が担当の案件の数です。案件は本人が入れるのが原則です。"},
  {v:"1.50.202",text:"受注のあとの案件に「受注額を入れる」を付けました。先方の発注額が見積と違うときに、見積額はそのまま残して、受注額を別に入れられます。数字の受注額は、入れた受注額で数えます（入れていなければ見積額）。"},
  {v:"1.50.201",text:"担当者の名前の札の色を、会社ごとの並びで決めるようにしました。同じ会社の人が並んだときに、隣どうしが同じ色にならず見分けやすくなります（一部の人の色が変わります）。"},
