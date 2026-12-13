@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.205" title="使い方マニュアルを開く">v1.50.205・12/12更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.206" title="使い方マニュアルを開く">v1.50.206・12/13更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3792,6 +3792,7 @@ function vRform(){
     '<label class="f">仕事番号<input type="text" id="r_job" value="'+h(v.jobNo)+'"></label>'+
     '<label class="f full">メモ<textarea id="r_note" placeholder="何に使ったか など">'+h(v.note)+'</textarea></label>'+
     '<div class="full row"><button class="btn pri" type="submit">保存する</button>'+(r?'<span class="sp"></span><button class="btn sm danger" type="button" data-act="rdel">この領収書を削除</button>':'')+'</div>'+
+    '<div id="rDupAsk" class="full ro" role="alert" style="display:flex;flex-direction:column;gap:8px" hidden></div>'+
     (r&&ui.rDelAsk?'<div class="full ro" role="alert" style="display:flex;flex-direction:column;gap:8px"><span>この領収書と写真を削除します。</span><div class="row"><button class="btn danger" type="button" data-act="rdeldo">削除する</button><button class="btn" type="button" data-act="rdelno">やめる</button></div></div>':'')+
   '</form>'+(r&&r.status==="差戻し"?'<p style="margin:0;color:var(--red)" class="note">経理から差し戻されました（元の精算書 '+h(r.returnedFrom)+'）。直して保存し、もう一度精算書を作ってください。新しい精算書番号になります。</p>':'')+rHistory(r)+'<p class="note" style="margin:0">Googleドライブなどに保存したPDF・画像を「ファイルから選ぶ」で取り込めます。原本の形式・画質を保ってこの端末へ保存し、精算書と一緒に送れます。PDFは「PDFを開く」で確認できます。</p></section>';
 }
@@ -3803,7 +3804,7 @@ function rPhotoPreview(){
   const box=document.getElementById("r_photos");if(!box)return;receiptReleaseURLs();const r=ui.rId?rFind(ui.rId):null;
   box.innerHTML=(r?r.photos.filter(k=>!(ui.rDel||[]).includes(k)).map(k=>receiptSavedMarkup(k,true)).join(""):"")+(ui.rNew||[]).map(receiptNewMarkup).join("");fillPhotos();
 }
-function rFormClear(){receiptSelectionGeneration++;receiptReleaseURLs();(ui.rNew||[]).forEach(x=>URL.revokeObjectURL(x.url));ui.rNew=[];ui.rDel=[];ui.rDelAsk=false;ui.rSaveUncertain=false;ui.rDraft=null;ui.rSaveMessage="";ui.rCasePick=null;receiptSession=null;}
+function rFormClear(){receiptSelectionGeneration++;receiptReleaseURLs();(ui.rNew||[]).forEach(x=>URL.revokeObjectURL(x.url));ui.rNew=[];ui.rDel=[];ui.rDelAsk=false;ui.rDupOk="";ui.rSaveUncertain=false;ui.rDraft=null;ui.rSaveMessage="";ui.rCasePick=null;receiptSession=null;}
 async function receiptSelectFiles(files){
   if(!files.length||receiptSelecting||receiptSaving||ui.rSaveUncertain)return;
   const generation=receiptSelectionGeneration;receiptSelecting=true;receiptControls(true);receiptStatus("ファイルの形式を確認しています…");
@@ -3812,12 +3813,31 @@ async function receiptSelectFiles(files){
   }catch(error){if(generation===receiptSelectionGeneration)receiptStatus(error.message+" 入力と選択済みの添付は残しています。");}
   finally{receiptSelecting=false;if(generation===receiptSelectionGeneration)receiptControls(false);}
 }
+/* v1.50.206 社長（12/13「領収書のダブりの直し」→「作って」）：大塚さんの立替に同じ中身の行が重なって入っていた（12/6 1,000円が3行など）。
+   保存の前に、この端末の領収書に日付・支払先・金額が同じものがあれば知らせる。止めはしない（同じ日に同じ駐車場を2回使う・代わりに出す業者さんの分など、本当に同じ中身もある）。
+   支払先は全角半角・空白の違いを同じとみなす。直している領収書そのものは比べない */
+const rPayeeKey=v=>String(v??"").normalize("NFKC").replace(/\s+/g,"").toLowerCase();
+function rDupOf(f,selfId){
+  if(!f||!f.date||!Number.isFinite(f.amount)||!rPayeeKey(f.payee))return [];
+  const k=rPayeeKey(f.payee);
+  return DB.receipts.filter(x=>x&&x.id!==selfId&&x.date===f.date&&Number(x.amount)===f.amount&&rPayeeKey(x.payee)===k);
+}
+const rDupSig=f=>[f.date,rPayeeKey(f.payee),f.amount].join("|");
+function rDupState(x){return x.method==="法人カード"?"法人カード"+(x.closeNo?"・締め済み":""):(x.status||"")+(x.claimNo?"（"+x.claimNo+"）":"")}
+function rDupShow(list){
+  const el=document.getElementById("rDupAsk");if(!el)return;
+  el.innerHTML='<span>同じ領収書がもう入っています（日付・支払先・金額が同じです）。</span><ul style="margin:0;padding-left:18px">'+list.slice(0,5).map(x=>'<li>'+h(x.id)+'・'+h(md(x.date))+'・'+h(x.payee)+'・'+yen(x.amount)+'・'+h(rDupState(x))+'</li>').join("")+(list.length>5?'<li>ほか'+(list.length-5)+'件</li>':'')+'</ul>'+
+    '<span>入れ直しではありませんか？ 同じ日に同じ場所を2回使ったときなど、別の領収書なら「それでも保存する」を押してください。</span><div class="row"><button class="btn pri" type="button" data-act="rdupyes">それでも保存する</button><button class="btn" type="button" data-act="rdupno">やめる</button></div>';
+  el.hidden=false;try{el.scrollIntoView({block:"nearest"})}catch(e){}
+}
 async function rSaveForm(){
   if(receiptSaving||receiptSelecting||!receiptSession)return;
   if(receiptOtherBusy()){receiptStatus("同期などの処理中です。終了してから保存してください。入力は残しています。");return;}
   if(val("r_amount")!==""&&intYen(val("r_amount"))==null){receiptStatus("金額は"+YEN_INT_MSG+"。入力は残しています。");return;}
   if(val("r_case")&&ui.rCasePick?.value!==val("r_case")){receiptStatus("案件の選択を確認できません。選び直してください。入力は残しています。");return;}
   const method=val("r_method"),fields={date:val("r_date"),payee:val("r_payee").trim(),item:val("r_item").trim(),amount:Number(val("r_amount")),company:val("r_co"),method,cardId:method==="法人カード"?val("r_card"):"",cat:val("r_cat"),caseId:val("r_case"),caseRef:ui.rCasePick?.value===val("r_case")?ui.rCasePick.ref:null,site:val("r_site").trim(),room:val("r_room").trim(),jobNo:val("r_job").trim(),note:val("r_note").trim()};
+  {const dup=rDupOf(fields,ui.rId||"");if(dup.length&&ui.rDupOk!==rDupSig(fields)){rDupShow(dup);receiptStatus("同じ領収書がもう入っています。下で確かめてください。まだ保存していません。");return}
+   const el=document.getElementById("rDupAsk");if(el)el.hidden=true}
   receiptSaving=true;receiptControls(true);receiptStatus("添付と保存前の控えを保存し、読み戻して確認しています…");
   const session=receiptSession;
   try{const work=async()=>{if(receiptOtherBusy())throw Error("ほかの処理中です。入力は残しています。");return lockedAdopt(await receiptFileApi().commit({storage:localStorage,key:KEY,db:await idb(),defaults:RECEIPT_DEFAULTS,historyFields:R_FIELDS},session,fields,ui.rNew||[],ui.rDel||[]));};
@@ -6798,6 +6818,8 @@ document.addEventListener("click",e=>{
   if(a==="rcanceldo"){const no=ui.rcCancel;DB.receipts.filter(r=>r.claimNo===no&&r.status==="提出済").forEach(r=>Object.assign(r,{status:"未提出",claimNo:"",submitDate:""}));ui.rcCancel=null;save();ui.rTab="list";render();toast("精算書 "+no+" を取り消しました");return}
   if(a==="rdel"){ui.rDelAsk=true;const keep=[...main.querySelectorAll("#rForm input,#rForm select,#rForm textarea")].map(x=>[x.id,x.value]);render();keep.forEach(([id,v])=>{const x=document.getElementById(id);if(x&&x.type!=="file")x.value=v});return}
   if(a==="rdelno"){ui.rDelAsk=false;render();return}
+  if(a==="rdupyes"){const amt=val("r_amount");ui.rDupOk=rDupSig({date:val("r_date"),payee:val("r_payee").trim(),amount:Number(amt)});const el=document.getElementById("rDupAsk");if(el)el.hidden=true;rSaveForm();return}
+  if(a==="rdupno"){ui.rDupOk="";const el=document.getElementById("rDupAsk");if(el)el.hidden=true;receiptStatus("保存をやめました。入力は残しています。");return}
   if(a==="rdeldo"){const r=rFind(ui.rId);if(r&&rEditable(r)){r.photos.forEach(k=>photoDel(k).catch(()=>{}));DB.receipts=DB.receipts.filter(x=>x!==r);save();go("rcpt");toast(r.id+"を削除しました")}return}
   if(a==="cardadd"){const name=val("rc_name").trim();if(!name){toast("カード名を入れてください");return}RS().cards.push({id:"K"+Date.now().toString(36),company:val("rc_co"),name,closeDay:Number(val("rc_day"))||0});save();render();toast("カードを登録しました");return}
   if(a==="new")return go("new");
@@ -7384,6 +7406,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.206",text:"領収書を保存するとき、日付・支払先・金額が同じ領収書がもう入っていれば「同じ領収書がもう入っています」と知らせるようにしました。別の領収書なら「それでも保存する」で保存できます。"},
  {v:"1.50.205",text:"予定の画面で会社を選んだとき、ほかの会社にだけカレンダーを結び付けている人（専務など）がいると、毎回「未取得」と出ていたのを直しました。共有のCPG HUBのカレンダーが読めていれば、未取得と出ません。"},
  {v:"1.50.204",text:"社長の画面で社員の「会社・役割」を保存したときに、全員ではなく、変えた人とその人に関係する人の記録だけを確かめるようにしました。保存が早く終わります。"},
  {v:"1.50.203",text:"「数字」の担当別に「代わりに入れた」件数を足しました。ほかの人のHUBで入れた、その人が担当の案件の数です。案件は本人が入れるのが原則です。"},
