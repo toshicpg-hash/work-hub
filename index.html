@@ -3827,7 +3827,7 @@ function rDupState(x){return x.method==="法人カード"?"法人カード"+(x.c
 function rDupShow(list){
   const el=document.getElementById("rDupAsk");if(!el)return;
   el.innerHTML='<span>同じ領収書がもう入っています（日付・支払先・金額が同じです）。</span><ul style="margin:0;padding-left:18px">'+list.slice(0,5).map(x=>'<li>'+h(x.id)+'・'+h(md(x.date))+'・'+h(x.payee)+'・'+yen(x.amount)+'・'+h(rDupState(x))+'</li>').join("")+(list.length>5?'<li>ほか'+(list.length-5)+'件</li>':'')+'</ul>'+
-    '<span>同じ日に同じ場所を2回使ったときなど、別の領収書ならそのまま保存してください。</span><div class="row"><button class="btn pri" type="button" data-act="rdupyes">それでも保存する</button><button class="btn" type="button" data-act="rdupno">やめる</button></div>';
+    '<span>入れ直しではありませんか？ 同じ日に同じ場所を2回使ったときなど、別の領収書なら「それでも保存する」を押してください。</span><div class="row"><button class="btn pri" type="button" data-act="rdupyes">それでも保存する</button><button class="btn" type="button" data-act="rdupno">やめる</button></div>';
   el.hidden=false;try{el.scrollIntoView({block:"nearest"})}catch(e){}
 }
 async function rSaveForm(){
