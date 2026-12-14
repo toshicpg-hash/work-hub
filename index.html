@@ -4440,6 +4440,17 @@ function ledDay(v){
   const t=String(v??"").trim(),m=t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
   return m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):"";
 }
+/* v1.50.207 元帳の「書いた日時」を日本時間の「YYYY-MM-DD HH:MM」にそろえる。
+   末尾がZ・+00:00などの時差つき（UTCなど）は日本時間に直す。時差のない文字はそのまま日本時間とみなす。数（表計算の日時）はシートの時刻として読む */
+function ledWrote(v){
+  if(typeof v==="number"&&isFinite(v)&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,16).replace("T"," ")}
+  const t=String(v??"").trim().replace(/^'/,""),m=t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?)?/i);
+  if(!m)return "";
+  const p2=x=>String(x).padStart(2,"0");
+  if(m[6]&&m[4]!=null){const z=m[6].toUpperCase()==="Z"?0:(m[6][0]==="-"?-1:1)*(Number(m[6].slice(1,3))*60+Number(m[6].slice(-2)));
+    const ms=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])-z*6e4+9*3600e3;return new Date(ms).toISOString().slice(0,16).replace("T"," ")}
+  return m[1]+"-"+p2(m[2])+"-"+p2(m[3])+(m[4]!=null?" "+p2(m[4])+":"+m[5]:"");
+}
 function ledParse(rows){
   if(!Array.isArray(rows))return null;const hi=rows.findIndex(r=>Array.isArray(r)&&["会社","担当","状態","金額"].every(k=>r.map(x=>String(x??"").trim()).includes(k)));if(hi<0)return null;
   const hd=rows[hi].map(x=>String(x??"").trim()),ix=k=>hd.indexOf(k),n=v=>{const t=String(v??"").replace(/[,，\s円]/g,"");return /^-?\d+(\.\d+)?$/.test(t)?Number(t):0};
@@ -4449,8 +4460,7 @@ function ledParse(rows){
     out.push({co,who:String(r[ix("担当")]??"").trim(),src:ix("元帳の担当名")<0?"":String(r[ix("元帳の担当名")]??"").trim(),state:st,n:ix("件数")<0?0:n(r[ix("件数")]),amt:n(r[ix("金額")]),gp:ix("粗利")<0?0:n(r[ix("粗利")])});
     const d=ix("元帳の更新日")<0?"":ledDay(r[ix("元帳の更新日")]);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){if(d>date)date=d;if(!dates[co]||d>dates[co])dates[co]=d}
     /* v1.50.207 書いた日時（クロが毎晩書く）。「今日の更新」の判断に使う */
-    const w=ix("書いた日時")<0?"":String(r[ix("書いた日時")]??"").trim(),wm=w.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
-    if(wm){const ws=wm[1]+"-"+wm[2].padStart(2,"0")+"-"+wm[3].padStart(2,"0")+(wm[4]?" "+wm[4].padStart(2,"0")+":"+wm[5]:"");if(ws>wrote)wrote=ws}}
+    {const ws=ledWrote(ix("書いた日時")<0?"":r[ix("書いた日時")]);if(ws>wrote)wrote=ws}}
   return {rows:out,date,dates,wrote};
 }
 /* only：そのタブで探す表（"co"・"st"・"day"）。省くと3つとも探す */

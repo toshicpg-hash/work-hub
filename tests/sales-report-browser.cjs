@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..'),ADMIN=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').match(/const ADMIN_ACCOUNT="([^"]+)"/)[1],STAFF='staff.sample@example.com',STAFF2='gm.sample@example.com',KEY='workhub_proto_v1';
-const hook='window.BB={get db(){return DB},get ui(){return ui},dchkList,go,render,save,salesParse,homeSyncLabels,ordLoad,salesViewLoad,salesChkReflect,salesChkCan,salesSet,salesViewRows,gAuthorize,ordAfterSync,numSpecs,salesMonthEnsure,salesLoad,clientDefault,adminSync,sharedCheck,'+
+const hook='window.BB={get db(){return DB},ledWrote,get ui(){return ui},dchkList,go,render,save,salesParse,homeSyncLabels,ordLoad,salesViewLoad,salesChkReflect,salesChkCan,salesSet,salesViewRows,gAuthorize,ordAfterSync,numSpecs,salesMonthEnsure,salesLoad,clientDefault,adminSync,sharedCheck,'+
  'mock(){gLoadCalendarsRun=async()=>{G.cals=[];return G.cals};gReadRange=async()=>({events:[],calendars:[],missing:0});gKeepSave=()=>{};corpRun=async()=>[]}};';
 const GIS="window.google={accounts:{oauth2:{initTokenClient(cfg){return {requestAccessToken(){setTimeout(()=>cfg.callback({access_token:'tok:'+window.__acct,expires_in:3600,scope:cfg.scope}),5)}}}}}};";
 const G={files:{},n:0,calls:[]};
@@ -409,6 +409,12 @@ async function main(){
    LT.rows[1][8]='2026-11-07 20:45';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.equal(await A.p.evaluate(()=>BB.ui.sales.today),false,'ledger two days old does not count');
    assert.match(await A.p.textContent('#stats-sales .banner'),/今日はまだ更新されていません。シートの最終更新 11\/7 20:45（元帳を書いた日時）/);
+   /* 書いた日時がUTC（末尾Z・+00:00）のときは日本時間に直す。日付が変わる時間帯も */
+   LT.rows[1][8]="'2026-11-07T16:30:00Z";await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+   assert.equal(await A.p.evaluate(()=>BB.ui.sales.today),true,'07T16:30Z is 11/8 01:30 JST = yesterday');
+   assert.match(await A.p.textContent('#stats-sales'),/シートの最終更新 11\/8 01:30（元帳を書いた日時）（今日）/);
+   assert.deepEqual(await A.p.evaluate(()=>[BB.ledWrote('2026-12-13T11:45:01Z'),BB.ledWrote('2026-12-13T11:45:01+00:00'),BB.ledWrote('2026-12-13 20:45'),BB.ledWrote('2026/12/13 9:05'),BB.ledWrote('2026-12-13T20:45:00+09:00'),BB.ledWrote(''),BB.ledWrote('なし')]),
+     ['2026-12-13 20:45','2026-12-13 20:45','2026-12-13 20:45','2026-12-13 09:05','2026-12-13 20:45','','']);
    f.tabs.splice(f.tabs.indexOf(LT),1);co.rows[1][14]='11/09';
    /* 名前も取れないとき（題名も読めない）でも、作り直すボタンは出さない */
    const save=f.name;f.name='';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),0);
