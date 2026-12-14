@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.206" title="使い方マニュアルを開く">v1.50.206・12/13更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.207" title="使い方マニュアルを開く">v1.50.207・12/14更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -4443,12 +4443,15 @@ function ledDay(v){
 function ledParse(rows){
   if(!Array.isArray(rows))return null;const hi=rows.findIndex(r=>Array.isArray(r)&&["会社","担当","状態","金額"].every(k=>r.map(x=>String(x??"").trim()).includes(k)));if(hi<0)return null;
   const hd=rows[hi].map(x=>String(x??"").trim()),ix=k=>hd.indexOf(k),n=v=>{const t=String(v??"").replace(/[,，\s円]/g,"");return /^-?\d+(\.\d+)?$/.test(t)?Number(t):0};
-  const out=[],dates={};let date="";
+  const out=[],dates={};let date="",wrote="";
   for(const r of rows.slice(hi+1)){if(!Array.isArray(r))continue;const co=String(r[ix("会社")]??"").trim(),st=String(r[ix("状態")]??"").trim();
     if(!SALES_ORDER.includes(co)||!["完了","施工中"].includes(st))continue;
     out.push({co,who:String(r[ix("担当")]??"").trim(),src:ix("元帳の担当名")<0?"":String(r[ix("元帳の担当名")]??"").trim(),state:st,n:ix("件数")<0?0:n(r[ix("件数")]),amt:n(r[ix("金額")]),gp:ix("粗利")<0?0:n(r[ix("粗利")])});
-    const d=ix("元帳の更新日")<0?"":ledDay(r[ix("元帳の更新日")]);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){if(d>date)date=d;if(!dates[co]||d>dates[co])dates[co]=d}}
-  return {rows:out,date,dates};
+    const d=ix("元帳の更新日")<0?"":ledDay(r[ix("元帳の更新日")]);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){if(d>date)date=d;if(!dates[co]||d>dates[co])dates[co]=d}
+    /* v1.50.207 書いた日時（クロが毎晩書く）。「今日の更新」の判断に使う */
+    const w=ix("書いた日時")<0?"":String(r[ix("書いた日時")]??"").trim(),wm=w.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if(wm){const ws=wm[1]+"-"+wm[2].padStart(2,"0")+"-"+wm[3].padStart(2,"0")+(wm[4]?" "+wm[4].padStart(2,"0")+":"+wm[5]:"");if(ws>wrote)wrote=ws}}
+  return {rows:out,date,dates,wrote};
 }
 /* only：そのタブで探す表（"co"・"st"・"day"）。省くと3つとも探す */
 function salesParse(rows,only){
@@ -4520,7 +4523,11 @@ function salesFrom({id,all,v,modified,name,at,pchk,rv}){
     return {key,...out,...(led&&led.rows.length?{led}:{})}};
   const months=tabs.map(month),t=todayS(),md=v=>{const m=String(v||"").trim().match(/^(\d{1,2})\/(\d{1,2})$/);return m?m[1].padStart(2,"0")+"/"+m[2].padStart(2,"0"):""};
   const cur=months.find(m=>m.key===t.slice(0,7)),upd=cur?cur.cos.map(c=>md(c["更新日"])).filter(Boolean).sort().at(-1)||"":"";
-  return {at:at||Date.now(),id,modified,name,upd,tabs:all,pchk:pchkParse(pchk),pchkTab:Array.isArray(pchk),rv:rvParse(rv),rvTab:Array.isArray(rv),today:(!!modified&&jstDay(modified)===jstDay(new Date().toISOString()))||upd===t.slice(5,7)+"/"+t.slice(8),months,keys:tabs};
+  /* v1.50.207 社長（12/14「売上報告：シートが今日はまだ更新されていません（最終更新 12/7（会社の更新日））」）：
+     今月の会社タブの更新日だけで見ていたため、元帳（クロが毎晩書く）や毎日の受注が入っていても「まだ」と出ていた。
+     元帳を書いた日時が今日か前日（夜に書くため）なら、今日の更新があったとみなす */
+  const ledW=months.map(m=>m.led&&m.led.wrote||"").filter(Boolean).sort().at(-1)||"",yd=(()=>{const d=new Date(t+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)})();
+  return {at:at||Date.now(),id,modified,name,upd,ledW,tabs:all,pchk:pchkParse(pchk),pchkTab:Array.isArray(pchk),rv:rvParse(rv),rvTab:Array.isArray(rv),today:(!!modified&&jstDay(modified)===jstDay(new Date().toISOString()))||upd===t.slice(5,7)+"/"+t.slice(8)||(!!ledW&&ledW.slice(0,10)>=yd),months,keys:tabs};
 }
 function salesSet(S){
   /* v1.50.113 社長の指示：はじめに開く月は今月（前はいちばん新しいタブ。翌月のタブを先に作ると空の月が出た）。今月のタブがなければいちばん新しい月。
@@ -5294,7 +5301,11 @@ async function salesChkReflect(){
   await salesLoad();return cells.length+mcells.length+pn;
 }
 /* 最後に更新された日：ドライブの更新日時（取れるとき）か、今月の会社の「更新日」のいちばん新しい日 */
-const salesLast=S=>S&&S.modified?salesWhen(S.modified):S&&S.upd?S.upd.replace(/^0/,"").replace("/0","/")+"（会社の更新日）":"不明";
+const salesLast=S=>{if(S&&S.modified)return salesWhen(S.modified);
+  /* v1.50.207 元帳を書いた日時が会社の更新日より新しければ、そちらを出す */
+  const u=S&&S.upd?S.upd:"",lw=S&&S.ledW?S.ledW:"",uk=u?todayS().slice(0,4)+"-"+u.replace("/","-"):"";
+  if(lw&&lw.slice(0,10)>=uk)return Number(lw.slice(5,7))+"/"+Number(lw.slice(8,10))+(lw.length>10?" "+lw.slice(11,16):"")+"（元帳を書いた日時）";
+  return u?u.replace(/^0/,"").replace("/0","/")+"（会社の更新日）":"不明"};
 const salesWhen=iso=>iso?new Date(iso).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"不明";
 const addMonths=(ym,n)=>{const [y,m]=ym.split("-").map(Number),t=y*12+(m-1)+n;return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")};
 /* v1.50.62 社長の端末：売上報告に数字を入れられる人を選ぶ（社長は選ばなくても入れられる）。
@@ -7406,6 +7417,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.207",text:"同期のあとに「売上報告：シートが今日はまだ更新されていません」と出ることがあったのを直しました。元帳（毎晩書く分）が前日か今日に書かれていれば、今日の更新があったとみなし、最終更新には元帳を書いた日時を出します。"},
  {v:"1.50.206",text:"領収書を保存するとき、日付・支払先・金額が同じ領収書がもう入っていれば「同じ領収書がもう入っています」と知らせるようにしました。別の領収書なら「それでも保存する」で保存できます。"},
  {v:"1.50.205",text:"予定の画面で会社を選んだとき、ほかの会社にだけカレンダーを結び付けている人（専務など）がいると、毎回「未取得」と出ていたのを直しました。共有のCPG HUBのカレンダーが読めていれば、未取得と出ません。"},
  {v:"1.50.204",text:"社長の画面で社員の「会社・役割」を保存したときに、全員ではなく、変えた人とその人に関係する人の記録だけを確かめるようにしました。保存が早く終わります。"},

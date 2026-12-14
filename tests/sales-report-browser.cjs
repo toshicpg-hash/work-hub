@@ -401,6 +401,15 @@ async function main(){
    assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),0);assert.match(await A.p.textContent('#stats-sales .chip'),/^社長だけ$/);
    co.rows[1][14]='11/09';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.match(await A.p.textContent('#stats-sales'),/シートの最終更新 11\/9（会社の更新日）（今日）/);assert.equal(await A.p.evaluate(()=>BB.ui.sales.today),true);
+   /* v1.50.207 会社の更新日が古くても、元帳（クロが毎晩書く）を前日か今日に書いていれば「今日の更新」とみなす。最終更新には元帳を書いた日時を出す */
+   co.rows[1][14]='11/03';const LT={title:'2026-11 元帳',sheetId:9911,rows:[['会社','担当','元帳の担当名','状態','件数','金額','粗利','元帳の更新日','書いた日時'],['CP','架空 一郎','架空一郎','完了','1','1,000','','2026-11-08','2026-11-08 20:45']]};f.tabs.push(LT);
+   await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+   assert.equal(await A.p.evaluate(()=>BB.ui.sales.today),true,'ledger written last night counts as today\'s update');
+   assert.match(await A.p.textContent('#stats-sales'),/シートの最終更新 11\/8 20:45（元帳を書いた日時）（今日）/);
+   LT.rows[1][8]='2026-11-07 20:45';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+   assert.equal(await A.p.evaluate(()=>BB.ui.sales.today),false,'ledger two days old does not count');
+   assert.match(await A.p.textContent('#stats-sales .banner'),/今日はまだ更新されていません。シートの最終更新 11\/7 20:45（元帳を書いた日時）/);
+   f.tabs.splice(f.tabs.indexOf(LT),1);co.rows[1][14]='11/09';
    /* 名前も取れないとき（題名も読めない）でも、作り直すボタンは出さない */
    const save=f.name;f.name='';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),0);
    f.name='CPG HUB_売上報告（試作・架空）';G.driveHidden=false;await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
