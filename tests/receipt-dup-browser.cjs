@@ -68,5 +68,20 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   assert.equal((await state(p)).receipts.length,2);
   assert.deepEqual(errors,[]);await ctx.close();
  });
+ await check('v1.50.208 現場が両方入っていて違えば別の領収書（支払先「駐車場」だけの書き方）。片方が空なら今までどおり知らせる',async()=>{
+  const db=structuredClone(fixture),D=db.receipts[0];db.receipts.push({...D,id:'R-0003',date:'2026-10-25',payee:'駐車場',amount:400,status:'未提出',claimNo:'',site:'見本ハイツ',room:'101'});
+  const {ctx,p,errors}=await setup(db);
+  await form(p);await fill(p,{date:'2026-10-25',amount:'400',payee:'駐車場',item:''});await p.locator('#r_site').fill('見本コーポ');await p.locator('#r_room').fill('202');
+  await p.locator('#rForm button[type=submit]').click();await p.waitForFunction(()=>TR.ui.view==='rcpt');
+  assert.equal((await state(p)).receipts.length,4,'different site: saved without asking');
+  await form(p);await fill(p,{date:'2026-10-25',amount:'400',payee:'駐車場',item:''});await p.locator('#r_site').fill('見本ハイツ');await p.locator('#r_room').fill('101');
+  await p.locator('#rForm button[type=submit]').click();await p.locator('#rDupAsk').waitFor({state:'visible'});
+  assert.match(await p.textContent('#rDupAsk'),/R-0003.*見本ハイツ 101/,'same site: asks, and shows the site');
+  await p.locator('[data-act=rdupno]').click();await p.locator('#r_site').fill('');await p.locator('#r_room').fill('');
+  await p.locator('#rForm button[type=submit]').click();await p.locator('#rDupAsk').waitFor({state:'visible'});
+  assert.equal((await state(p)).receipts.length,4,'empty site: still asks');
+  assert.equal(await p.evaluate(()=>TR.rDupOf({date:'2026-10-25',payee:'駐車場',amount:400,site:'見本ハイツ',room:'１０１'},'').length),1,'full-width room number is the same site');
+  assert.deepEqual(errors,[]);await ctx.close();
+ });
  await browser.close();server.close();console.log('OK',results.length);
 })().catch(async e=>{console.error(e);try{await browser?.close()}catch{}server?.close();process.exit(1)});
