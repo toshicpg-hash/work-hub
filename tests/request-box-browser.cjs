@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..');
-const hook='window.RB={get db(){return DB},ui,go,render,roBuild,adminAdd,adminRoleSave,adminRemove,corpRun,boxState,corpKeepSave,permList,adminLightSave,adminCodesSave,gReq,SHEETS,noWait(){corpWait=async()=>{}}};';
+const hook='window.__WH_BOX_EVERY=true;window.RB={get db(){return DB},ui,go,render,roBuild,adminAdd,adminRoleSave,adminRemove,corpRun,boxState,corpKeepSave,permList,adminLightSave,adminCodesSave,gReq,SHEETS,noWait(){corpWait=async()=>{}}};';
 /* 社長のアカウントは本体（index.html）の値をそのまま使う（公開のテストにアドレスを書かない） */
 const ADMIN=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/const ADMIN_ACCOUNT="([^"]+)"/)[1],SA='test-staff-a@example.com',SB='test-staff-b@example.com',GM='test-gm-cpy@example.com',ZEN='test-zensha@example.com';
 const TODAY='2026-10-30';
@@ -583,6 +583,39 @@ async function main(){
    mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
    assert.ok(tabReads(mark,c.id).every(q=>!/案件/.test(q)),'after reading, the old list no longer forces a full read');
    t=await z.p.evaluate(()=>RB.ui.corp.timing);assert.equal(t.knownChanged,0);assert.equal(t.reused,others.length)}
+  /* v1.50.210 社長の指示（12/16 10:22「タスクリクエストの確認は1日の最後でいいんじゃない」）：見る人の端末は、記録シートが変わっていない人の指示箱と、
+     「指示」タブがまだない人の「指示」を、17時（日本時間）より前の同期では確かめない。17時以降の最初の同期で確かめる。記録シートが変わった人は今までどおりすぐ全部読む */
+  {const now=await z.p.evaluate(()=>Date.now()),jst=(after,h)=>{const d=new Date(after+9*3600e3);let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h)-9*3600e3;if(t<=after)t+=86400e3;return t};
+   const T0=jst(now+3600e3,10),boxes=others.filter(x=>x.box);assert.ok(boxes.length>=2,'people with a request box');
+   const fileGets=(from,id)=>G.calls.slice(from).filter(q=>q[0]===ZEN&&q[1]==='GET'&&q[2].startsWith('/v4/spreadsheets/'+id+'/values')).length;
+   await z.p.clock.setSystemTime(new Date(T0));await z.p.evaluate(async()=>{await RB.corpRun()});/* 10:00 毎回確かめる設定で、確かめた時刻をそろえる */
+   await z.p.evaluate(()=>{window.__WH_BOX_EVERY=false});
+   const d=boxes.find(x=>x.name!=='社員 一郎')||boxes[0],c=others.find(x=>x.name==='社員 一郎'&&x!==d)||others.find(x=>x!==d);
+   G.files[d.box].tabs.find(x=>x.title==='指示').rows.push(['B-TEST-0210','ほかの人が書いた（17時の確認のテスト）']);
+   {const ci=G.files[c.id].tabs.find(x=>x.title==='情報');ci.rows=[...(ci.rows||[]).filter(r=>r[0]!=='最終同期'),['最終同期','2026-11-21 10:30']]}
+   const noOrd=await z.p.evaluate(()=>RB.ui.corp.data.filter(x=>x.ok&&x.ordJ==='-').map(x=>x.s.sheetId));
+   await z.p.clock.setSystemTime(new Date(T0+3600e3));/* 11:00 */
+   let mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
+   assert.equal(fileGets(mark,d.box),0,'11:00: the request box of an unchanged person is not checked');
+   for(const x of boxes.filter(x=>x!==c))assert.equal(fileGets(mark,x.box),0,'11:00 not checked: '+x.name);
+   assert.ok(!(await z.p.evaluate(id=>RB.ui.corp.data.find(x=>x.s.sheetId===id).box.some(o=>o['指示ID']==='B-TEST-0210'),d.id)),'not seen yet before 17:00');
+   assert.ok(tabReads(mark,c.id).some(q=>/案件/.test(q)),'a changed record sheet is still read in full right away');
+   if(c.box)assert.equal(fileGets(mark,c.box),1,'and its request box with it');
+   for(const id of noOrd.filter(id=>id!==c.id&&(!own||id!==own.id))){const r=tabReads(mark,id);assert.ok(r.length===1&&!/指示/.test(r[0]),'no orders tab yet: one read of the info tab only: '+r.join('|'))}
+   let t=await z.p.evaluate(()=>RB.ui.corp.timing);assert.ok(t.boxLater>=boxes.length-1,'counted: '+t.boxLater);
+   await z.p.evaluate(()=>RB.go('home'));
+   /* 17:30：その日の最初の17時以降の同期で確かめる。変わっていた指示箱が出る */
+   await z.p.clock.setSystemTime(new Date(T0+7.5*3600e3));
+   mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
+   assert.equal(fileGets(mark,d.box),1,'17:30: checked');
+   assert.ok(await z.p.evaluate(id=>RB.ui.corp.data.find(x=>x.s.sheetId===id).box.some(o=>o['指示ID']==='B-TEST-0210'),d.id),'the new request appears after the evening check');
+   t=await z.p.evaluate(()=>RB.ui.corp.timing);assert.equal(t.boxLater,0);
+   /* 18:00：その日はもう確かめた */
+   await z.p.clock.setSystemTime(new Date(T0+8*3600e3));
+   mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
+   for(const x of boxes)assert.equal(fileGets(mark,x.box),0,'18:00 already checked today: '+x.name);
+   assert.ok(await z.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await z.p.evaluate(()=>{window.__WH_BOX_EVERY=true})}
   /* 一覧のタブが読めない（形が違う）：全員読む */
   await A.p.clock.setSystemTime(new Date(tA+31*60e3));await A.p.evaluate(()=>RB.corpRun());
   const vt=byName('CPG HUB_見る人用一覧').tabs.find(x=>x.title==='更新日時');vt.rows[1][0]='壊れた';

@@ -2708,7 +2708,7 @@ function syncReqCount(url,method){if(!syncDiag)return;const u=String(url),q=sync
 const syncDiagSet=(k,v)=>{if(syncDiag)syncDiag[k]=v};
 async function syncDiagTime(k,fn){const t=Date.now();try{return await fn()}finally{if(syncDiag){syncDiag.ord=syncDiag.ord||{};syncDiag.ord[k]=(syncDiag.ord[k]||0)+Date.now()-t}}}
 function syncDetailText(t){const d=t&&t.detail;if(!d)return "";const out=[];
-  if(d.corp){const c=d.corp;out.push("社員の記録："+c.n+"人・前回の控え "+(c.prevN??"?")+"人・読み直さず "+(c.reused||0)+"人（うち「情報」で確認 "+(c.probed||0)+"人）・全部読んだ "+(c.full??"?")+"人"+(c.boxReused?"（うち指示箱は読み直さず "+c.boxReused+"人）":"")+(c.tabsAsked!=null?"・タブの一覧の確認 "+c.tabsAsked+"回":"")+(c.tabsAdded?"・タブの読み足し "+c.tabsAdded+"人":"")+(c.knownChanged?"・社長の古い更新日時で変わったと分かりすぐ読んだ "+c.knownChanged+"人":"")+(c.probeKept?"・確かめたときの指示箱を使った "+c.probeKept+"人":"")+"・いちばん遅い人 "+syncSec(c.slow||0)+(c.slowWho?"（"+c.slowWho+(c.slowTries>1?"・"+c.slowTries+"回試した"+(c.slowWhy?"："+c.slowWhy.split(",").map(k=>({rate:"回数制限",server:"Google側の不具合",timeout:"時間切れ",network:"通信の失敗"})[k]||k).join("・"):""):"")+"）":"")+(c.prep!=null?"・読む前の準備 "+syncSec(c.prep):"")+(c.ms!=null?"・読み込み全体 "+syncSec(c.ms):"")+(!("shared" in c)?"":c.shared==null?"・社長の更新日時 なし/古い":"・社長の更新日時 "+c.shared+"分前")+"・控えの保存 "+(c.keep?(c.keep.ok?"できた ":"できなかった ")+c.keep.kb+"KB":"?"))}
+  if(d.corp){const c=d.corp;out.push("社員の記録："+c.n+"人・前回の控え "+(c.prevN??"?")+"人・読み直さず "+(c.reused||0)+"人（うち「情報」で確認 "+(c.probed||0)+"人）・全部読んだ "+(c.full??"?")+"人"+(c.boxReused?"（うち指示箱は読み直さず "+c.boxReused+"人）":"")+(c.tabsAsked!=null?"・タブの一覧の確認 "+c.tabsAsked+"回":"")+(c.tabsAdded?"・タブの読み足し "+c.tabsAdded+"人":"")+(c.knownChanged?"・社長の古い更新日時で変わったと分かりすぐ読んだ "+c.knownChanged+"人":"")+(c.probeKept?"・確かめたときの指示箱を使った "+c.probeKept+"人":"")+(c.boxLater?"・指示箱の確認は17時以降の同期で（今回は "+c.boxLater+"人を確かめず）":"")+"・いちばん遅い人 "+syncSec(c.slow||0)+(c.slowWho?"（"+c.slowWho+(c.slowTries>1?"・"+c.slowTries+"回試した"+(c.slowWhy?"："+c.slowWhy.split(",").map(k=>({rate:"回数制限",server:"Google側の不具合",timeout:"時間切れ",network:"通信の失敗"})[k]||k).join("・"):""):"")+"）":"")+(c.prep!=null?"・読む前の準備 "+syncSec(c.prep):"")+(c.ms!=null?"・読み込み全体 "+syncSec(c.ms):"")+(!("shared" in c)?"":c.shared==null?"・社長の更新日時 なし/古い":"・社長の更新日時 "+c.shared+"分前")+"・控えの保存 "+(c.keep?(c.keep.ok?"できた ":"できなかった ")+c.keep.kb+"KB":"?"))}
   {const post=[["corpList","一覧の読み込み"],["corpSave","画面の作り直しと保存"],["corpBoss","済みの印の保存"],["corpNum","会社の数字の書き出し"]].filter(([k])=>d[k]!=null);
    if(d.names){const n=d.names;out.push("担当の候補など："+n.n+"人・書いた "+n.wrote+"人・同じ "+n.same+"人・前に済み "+n.skip+"人"+(n.bad?"・できなかった "+n.bad+"人（次の同期でその人だけ）":"")+(n.retry?"・やり直し "+n.retry+"回":""))}
    const lp=d.corpListParts;if(post.length)out.push("社員の記録の前後："+post.map(([k,l])=>l+" "+syncSec(d[k])+(k==="corpList"&&lp?"（移転の確認 "+syncSec(lp.follow)+"・一覧 "+syncSec(lp.list)+"・氏名の履歴 "+syncSec(lp.names)+"）":"")).join("・"))}
@@ -6292,6 +6292,15 @@ async function corpMtShared(){
   /* v1.50.210 30分より古い一覧も返す（fresh:false）。古い一覧は「前に読んだあとに変わった」と分かる人を見つけるだけに使い、「変わっていない」とは決めない */
   return {map,age:Math.max(0,age),fresh:age<=MT_FRESH_MS};
 }
+/* v1.50.210 社長の指示（12/16 10:22「タスクリクエストの確認は1日の最後でいいんじゃない」No.40）：
+   見る人の端末では、記録シートが変わっていない人の指示箱（タスクリクエストの返事・済み）と「指示」タブがまだない人の「指示」を、同期のたびには確かめない。
+   確かめるのは1日の最後：その日の17時（日本時間）以降の最初の同期。前に確かめてから24時間たったときも確かめる。
+   記録シートが変わった人・自分の記録シート・この端末が書いたシートは、今までどおりすぐ全部読む。社員本人の端末が自分に届いた指示を読むのは変えない */
+const BOX_DAY_HOUR=17;
+/* 自動の試験で「毎回確かめる」ときは window.__WH_BOX_EVERY=true にする（17時の決まりを試すテストでは false） */
+function corpBoxDue(at){if(globalThis.__WH_BOX_EVERY)return true;if(!(at>0))return true;const now=Date.now();if(now-at>=86400e3)return true;
+  const j=new Date(now+9*3600e3);if(j.getUTCHours()<BOX_DAY_HOUR)return false;
+  return at<Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate(),BOX_DAY_HOUR)-9*3600e3}
 const corpReadKey=(viewer,me,s,noRc,boxOn)=>JSON.stringify([viewer?1:0,viewer&&me?[me.email,me.role,me.company,me.gmCo,me.charge,me.sheetId]:0,s.sheetId,s.boxId||"",noRc?1:0,boxOn?1:0]);
 async function corpLoad(){
   await gAuthorize(true);
@@ -6314,14 +6323,16 @@ async function corpLoad(){
   const dirty=viewer?corpDirtyAll():{}, wrote=(id,t)=>!!id&&dirty[id]>=(t||0);
   /* v1.50.18 3人ずつ同時に読む（前は1人ずつ順番）。並びは一覧の順のまま。読めなかった人のやり直しは今までどおり */
   /* v1.50.43 だれかが回数制限（429）に当たったら、ほかの人の読み込みもその間は始めない（同時に読み続けると上限が戻らない） */
-  let cool=0,boxReused=0,tabsAdded=0,tabsAsked=0,knownChanged=0,probeKept=0;const gate=async()=>{const w=cool-Date.now();if(w>0)await corpWait(w,"gate")};
+  let cool=0,boxReused=0,tabsAdded=0,tabsAsked=0,knownChanged=0,probeKept=0,boxLater=0;const gate=async()=>{const w=cool-Date.now();if(w>0)await corpWait(w,"gate")};
   const one=async s=>{
     const started=Date.now();let tries=0,x=null,fresh=false;const why=[];
     const noRc0=viewer&&noReceipts(me)&&s.sheetId!==me.sheetId, boxOn=!!s.boxId&&(!viewer||s.sheetId===me.sheetId||canOrder(me,s)), key=corpReadKey(viewer,me,s,noRc0,boxOn);
     const mt=mts[s.sheetId]||"", bmt=boxOn?(mts[s.boxId]||""):"", old=prev[s.sheetId];
+    const dayChk=!viewer||!old||corpBoxDue(Number(old.boxChk||old.boxAt||old.readAt)||0);
     /* v1.50.149 見る人の端末で、社長の端末が取った更新日時が同じなら（指示を書いても更新日時は変わる）、前に全部読んでから7日までは使う。社長の端末は今までどおり12時間 */
-    if(old&&mt&&old.mt===mt&&(!boxOn||bmt&&old.bmt===bmt)&&old.rk===key&&Date.now()-(old.readAt||0)<(viewer?CORP_PROBE_MS:CORP_REUSE_MS)
+    if(old&&mt&&old.mt===mt&&(!boxOn||bmt&&old.bmt===bmt||!dayChk)&&old.rk===key&&Date.now()-(old.readAt||0)<(viewer?CORP_PROBE_MS:CORP_REUSE_MS)
       &&!(viewer&&(s.sheetId===me.sheetId||wrote(s.sheetId,old.readAt)||boxOn&&wrote(s.boxId,old.readAt)))){
+      if(boxOn&&!dayChk&&old.bmt!==bmt)boxLater++;
       x=Object.assign({},old,{s:Object.assign(s,{lastSync:old.s.lastSync||""}),reused:true,ms:Date.now()-started,tries:0});return x}
     /* v1.50.115 社長の指示（専務の端末の同期で「社員の記録（裏で）」29.5秒）：見る人の端末で、社長の端末が書いた更新日時が古い（30分より前）・ないとき、
        前は全員の記録シートを全部読み直していた。そこで、まず「情報」タブ（その人の同期で毎回書く。最終同期・前回の同期の時間）と指示箱だけを読み、
@@ -6338,12 +6349,14 @@ async function corpLoad(){
     if(viewer&&!changed&&(!mt||!old?.mt)&&old&&old.infoJ&&old.rk===key&&Date.now()-(old.readAt||0)<(ordProbe?CORP_PROBE_MS:CORP_REUSE_MS)
       &&!(s.sheetId===me.sheetId||wrote(s.sheetId,old.readAt)||boxOn&&wrote(s.boxId,old.readAt))){
       try{await gate();
-        const readInfo=async()=>{if(!ordProbe)return sheetRead(s.sheetId,["情報"]);
+        const readInfo=async()=>{if(!ordProbe||!dayChk&&old.ordJ==="-"){const r=await sheetRead(s.sheetId,["情報"]);if(ordProbe)r.ordJ="-";return r}
           try{const r=await sheetRead(s.sheetId,["情報","指示"]);r.ordJ=JSON.stringify(r["指示"]||[]);return r}
           catch(err){if(err.message==="signin"||old.ordJ!=="-"||err.status!==400)throw err;const r=await sheetRead(s.sheetId,["情報"]);r.ordJ="-";return r}};
-        const [iv,bx]=await Promise.all([readInfo(),boxOn?sheetRead(s.boxId,[BOX_TAB]).then(r=>objRows(r[BOX_TAB]).filter(o=>o["指示ID"]),err=>{if(err.message==="signin")throw err;return null}):Promise.resolve(null)]);
-        if(JSON.stringify(iv["情報"]||[])===old.infoJ&&(!ordProbe||iv.ordJ===old.ordJ)&&(!boxOn||old.boxJ!==undefined&&JSON.stringify(bx)===old.boxJ)){
-          x=Object.assign({},old,{s:Object.assign(s,{lastSync:old.s.lastSync||""}),reused:true,probed:true,ms:Date.now()-started,tries:0},mt?{mt,bmt:boxOn?bmt:old.bmt}:{});return x}
+        const [iv,bx]=await Promise.all([readInfo(),boxOn&&dayChk?sheetRead(s.boxId,[BOX_TAB]).then(r=>objRows(r[BOX_TAB]).filter(o=>o["指示ID"]),err=>{if(err.message==="signin")throw err;return null}):Promise.resolve(null)]);
+        if(JSON.stringify(iv["情報"]||[])===old.infoJ&&(!ordProbe||iv.ordJ===old.ordJ)&&(!boxOn||!dayChk||old.boxJ!==undefined&&JSON.stringify(bx)===old.boxJ)){
+          if(boxOn&&!dayChk)boxLater++;
+          /* 指示箱を確かめなかったときは、指示箱の更新日時を前のままにしておく（次の確かめで違いが分かるように） */
+          x=Object.assign({},old,{s:Object.assign(s,{lastSync:old.s.lastSync||""}),reused:true,probed:true,ms:Date.now()-started,tries:0},boxOn&&dayChk?{boxChk:started}:{},mt?{mt,bmt:boxOn&&dayChk?bmt:old.bmt}:{});return x}
         pre={iv,bx}}
       catch(err){if(err.message==="signin")throw err}}
     const preTabs=(()=>{if(!pre)return null;const r=(pre.iv["情報"]||[]).find(r=>r&&r[0]==="タブ");const t=String(r&&r[1]||"").split("|").filter(Boolean);
@@ -6378,7 +6391,7 @@ async function corpLoad(){
           tabs=tabs.concat(extra);corpTabsSet(s.sheetId,tabs,true);tabsAdded++;
           hasTodo=tabs.includes("ToDo");hasOrd=tabs.includes("指示");hasRep=tabs.includes(REPORT_TAB);hasCal=!viewer&&tabs.includes(CALREC_TAB);hasChk=!viewer&&tabs.includes(SCHK_TAB)}}
       s.lastSync=String(info["最終同期"]||"");
-      x={s,ok:true,salesChk:hasChk?objRows(v[SCHK_TAB]):null,calRec:hasCal?objRows(v[CALREC_TAB]).map(r=>String(r["Gmail"]||"").trim()).filter(mailOK):null,receiptRead:noRc?{state:"hidden",at:Date.now(),version:String(info["版"]||"")}:{...(globalThis.WorkHubSharedReceipts?WorkHubSharedReceipts.parseSheet(v["立替"]):{state:"invalid",message:"領収書の表示機能を読み込めません。"}),at:Date.now(),version:String(info["版"]||"")},cases:objRows(v["案件"]),fix:objRows(v["入金"]).filter(r=>FIX_KINDS.includes(String(r["種類"]||""))),rc:noRc?[]:rcFor(me,s,objRows(v["立替"])),todo:hasTodo?objRows(v["ToDo"]):null,orders:hasOrd?objRows(v["指示"]).filter(o=>o["指示ID"]):[],box,reports:hasRep?objRows(v[REPORT_TAB]).filter(r=>r["指示ID"]):[],mt,bmt:box===null?"":bmt,boxAt:boxSame?old.boxAt:started,rk:key,readAt:started,infoJ:viewer?JSON.stringify(v["情報"]||[]):undefined,ordJ:viewer?(hasOrd?JSON.stringify(v["指示"]||[]):"-"):undefined,boxJ:viewer&&boxOn?JSON.stringify(box):undefined}}
+      x={s,ok:true,salesChk:hasChk?objRows(v[SCHK_TAB]):null,calRec:hasCal?objRows(v[CALREC_TAB]).map(r=>String(r["Gmail"]||"").trim()).filter(mailOK):null,receiptRead:noRc?{state:"hidden",at:Date.now(),version:String(info["版"]||"")}:{...(globalThis.WorkHubSharedReceipts?WorkHubSharedReceipts.parseSheet(v["立替"]):{state:"invalid",message:"領収書の表示機能を読み込めません。"}),at:Date.now(),version:String(info["版"]||"")},cases:objRows(v["案件"]),fix:objRows(v["入金"]).filter(r=>FIX_KINDS.includes(String(r["種類"]||""))),rc:noRc?[]:rcFor(me,s,objRows(v["立替"])),todo:hasTodo?objRows(v["ToDo"]):null,orders:hasOrd?objRows(v["指示"]).filter(o=>o["指示ID"]):[],box,reports:hasRep?objRows(v[REPORT_TAB]).filter(r=>r["指示ID"]):[],mt,bmt:box===null?"":bmt,boxAt:boxSame?old.boxAt:started,boxChk:box!==null?started:Number(old&&old.boxChk)||0,rk:key,readAt:started,infoJ:viewer?JSON.stringify(v["情報"]||[]):undefined,ordJ:viewer?(hasOrd?JSON.stringify(v["指示"]||[]):"-"):undefined,boxJ:viewer&&boxOn?JSON.stringify(box):undefined}}
     catch(err){if(err.message==="signin")throw err;
       const wait=corpRetryWait(err,tries);why.push(corpErrKind(err)||String(err.status||err.message||"?"));if(wait!==null){if(corpErrKind(err)==="rate")cool=Math.max(cool,Date.now()+wait);await corpWait(wait);continue}
       x={s,ok:false,accessDenied:err.status===403||err.status===404,msg:corpReadMsg(err)+(tries>1?"・"+tries+"回試しました":""),status:err.status||(err.name==="AbortError"?"timeout":err.network?"network":"")}}
@@ -6387,7 +6400,7 @@ async function corpLoad(){
   const prepMs=Date.now()-tPrep;
   {let next=0,stop=null;const work=async()=>{while(!stop&&next<list.length){const i=next++;try{out[i]=await one(list[i])}catch(e){stop=stop||e}}};
    await Promise.all(Array.from({length:Math.min(CORP_POOL,list.length)},work));if(stop)throw stop;}
-  out.timing={ms:Date.now()-t0,n:list.length,reused:out.filter(x=>x&&x.reused).length,probed:out.filter(x=>x&&x.probed).length,prevN:Object.keys(prev).length,prep:prepMs,full:out.filter(x=>x&&x.ok&&!x.reused).length,boxReused,tabsAsked,tabsAdded,knownChanged,probeKept,slow:Math.max(0,...out.map(x=>x&&x.ms||0))};
+  out.timing={ms:Date.now()-t0,n:list.length,reused:out.filter(x=>x&&x.reused).length,probed:out.filter(x=>x&&x.probed).length,prevN:Object.keys(prev).length,prep:prepMs,full:out.filter(x=>x&&x.ok&&!x.reused).length,boxReused,tabsAsked,tabsAdded,knownChanged,probeKept,boxLater,slow:Math.max(0,...out.map(x=>x&&x.ms||0))};
   /* v1.50.137 いちばん遅い人の名前と、やり直した回数・理由（専務の端末で1人に238秒かかっていた。だれが・なぜかを内訳に出す） */
   {const w=out.filter(Boolean).reduce((a,x)=>!a||(x.ms||0)>(a.ms||0)?x:a,null);if(w&&w.s){out.timing.slowWho=dispName(w.s)||w.s.name||"";out.timing.slowTries=w.tries||0;out.timing.slowWhy=(w.why||[]).join(",")}}
   if(viewer)out.timing.shared=shared&&shared.fresh?Math.round(shared.age/60e3):null;
@@ -7465,7 +7478,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.210",text:"専務・GMなどの同期で、社員の記録の読み込みのGoogleへの問い合わせを減らしました。前から変わった人は、確かめる問い合わせを省いてすぐ読み、確かめたときに読んだ指示箱やタブの一覧は読み直しません。変わっていない人は今までどおり読み直しません。"},
+ {v:"1.50.210",text:"専務・GMなどの同期で、社員の記録の読み込みのGoogleへの問い合わせを減らしました。前から変わった人は、確かめる問い合わせを省いてすぐ読み、確かめたときに読んだ指示箱やタブの一覧は読み直しません。変わっていない人は今までどおり読み直しません。記録が変わっていない人の指示箱（タスクリクエストの返事・済み）は、17時以降の最初の同期でまとめて確かめます。"},
  {v:"1.50.209",text:"精算書の「Excelと添付を送る」で、写真が多いとiPhoneで送る画面が出ず、保存の一覧に切り替わっていたのを直しました。送る画面がすぐ出せないときは「送る準備ができました」と出るので、「共有する」をもう一度押してください。用意している間は「用意しています…」と出ます。"},
  {v:"1.50.208",text:"領収書の「同じ領収書がもう入っています」のお知らせが、現場の違う別の領収書（支払先を「駐車場」とだけ書いた同じ金額の駐車場代など）にも出ていたのを直しました。現場（物件・部屋）が両方入っていて違うときは、別の領収書とみなします。"},
  {v:"1.50.207",text:"同期のあとに「売上報告：シートが今日はまだ更新されていません」と出ることがあったのを直しました。元帳（毎晩書く分）が前日か今日に書かれていれば、今日の更新があったとみなし、最終更新には元帳を書いた日時を出します。"},

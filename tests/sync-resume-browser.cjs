@@ -126,7 +126,7 @@ const mark=p=>p.evaluate(()=>localStorage.getItem('workhub_sync_resume_v1'));
     '社員の記録：18人・前回の控え 18人・読み直さず 11人（うち「情報」で確認 0人）・全部読んだ 7人・いちばん遅い人 4.1秒・読む前の準備 0.7秒・読み込み全体 7.0秒・控えの保存 できた 151KB／社員の記録の前後：一覧の読み込み 1.2秒・画面の作り直しと保存 0.3秒・会社の数字の書き出し 14.8秒');
   /* v1.50.137 いちばん遅い人の名前と、やり直した回数・理由 */
   /* v1.50.210 古い更新日時で変わったと分かった人・確かめたときの指示箱を使った人も内訳に出す */
-  assert.match(await d.p.evaluate(t=>SR.detailText({...t,detail:{corp:{n:24,prevN:24,reused:15,probed:15,full:9,knownChanged:4,probeKept:5,slow:9000,ms:30000}}}),t),/全部読んだ 9人・社長の古い更新日時で変わったと分かりすぐ読んだ 4人・確かめたときの指示箱を使った 5人・いちばん遅い人/);
+  assert.match(await d.p.evaluate(t=>SR.detailText({...t,detail:{corp:{n:24,prevN:24,reused:15,probed:15,full:9,knownChanged:4,probeKept:5,boxLater:12,slow:9000,ms:30000}}}),t),/全部読んだ 9人・社長の古い更新日時で変わったと分かりすぐ読んだ 4人・確かめたときの指示箱を使った 5人・指示箱の確認は17時以降の同期で（今回は 12人を確かめず）・いちばん遅い人/);
   assert.match(await d.p.evaluate(t=>SR.detailText({...t,detail:{corp:{n:18,prevN:17,reused:12,probed:12,full:6,slow:238000,slowWho:'見本 太郎',slowTries:3,slowWhy:'timeout,rate',ms:242400}}}),t),/いちばん遅い人 238\.0秒（見本 太郎・3回試した：時間切れ・回数制限）/);
   assert.match(await d.p.evaluate(t=>SR.detailText({...t,detail:{corp:{n:18,full:6,slow:9000,slowWho:'見本 次郎',slowTries:1,slowWhy:''}}}),t),/いちばん遅い人 9\.0秒（見本 次郎）/);
   /* v1.50.137 一覧の読み込みの内訳（見る人の端末） */
