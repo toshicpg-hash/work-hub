@@ -615,6 +615,24 @@ async function main(){
    mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
    for(const x of boxes)assert.equal(fileGets(mark,x.box),0,'18:00 already checked today: '+x.name);
    assert.ok(await z.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   /* v1.50.211 社長（12/16 10:23「確かめるボタンつけるといいね」）：指示一覧の「今すぐ確かめる」で、17時より前でもその場で全員の指示箱を確かめる */
+   await z.p.clock.setSystemTime(new Date(T0+24*3600e3));/* 次の日の10:00 */
+   G.files[d.box].tabs.find(x=>x.title==='指示').rows.push(['B-TEST-0211','ほかの人が書いた（今すぐ確かめるのテスト）']);
+   mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
+   assert.equal(fileGets(mark,d.box),0,'10:00 the next day: not checked by the sync');
+   await z.p.evaluate(()=>{RB.ui.sentRequests=true;RB.go('requests')});
+   const line=await z.p.textContent('.box-now');assert.match(line,/返事・済みの確認：最後に確かめた .*・17時以降の最初の同期で自動 今すぐ確かめる（約\d+秒）/);
+   mark=G.calls.length;await z.p.click('[data-act=boxnow]');
+   await z.p.waitForFunction(()=>/確かめました（/.test(document.querySelector('.box-now')?.textContent||''));
+   for(const x of boxes)assert.equal(fileGets(mark,x.box),1,'the button checks every request box once: '+x.name);
+   assert.ok(await z.p.evaluate(id=>RB.ui.corp.data.find(x=>x.s.sheetId===id).box.some(o=>o['指示ID']==='B-TEST-0211'),d.id),'the new request appears right away');
+   assert.equal(await z.p.evaluate(()=>RB.ui.corp.timing.boxLater),0);
+   assert.ok(await z.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow at 400px');
+   if(process.env.SHOT)await z.p.screenshot({path:process.env.SHOT});
+   /* 押したあとの同期は、また17時まで確かめない */
+   await z.p.clock.setSystemTime(new Date(T0+25*3600e3));
+   mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
+   for(const x of boxes)assert.equal(fileGets(mark,x.box),0,'after the button, back to the evening rule: '+x.name);
    await z.p.evaluate(()=>{window.__WH_BOX_EVERY=true})}
   /* 一覧のタブが読めない（形が違う）：全員読む */
   await A.p.clock.setSystemTime(new Date(tA+31*60e3));await A.p.evaluate(()=>RB.corpRun());

@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.210" title="使い方マニュアルを開く">v1.50.210・12/16更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.211" title="使い方マニュアルを開く">v1.50.211・12/16更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -1104,6 +1104,14 @@ function sentRequestTile(){ui.replySnap=null;
  const {list,unread,replies=[]}=sentRequests(),boss=list.filter(x=>x.boss).length,t=requestTodayS(),late=list.filter(x=>x.due&&x.due<t).length,soon=list.filter(x=>x.due&&x.due>=t&&x.due<=addDays(t,5)).length;
  return '<button type="button" id="home-requests" class="tile wide'+(late?' alert':'')+'" data-nav="requests" data-sent="1" style="width:100%"><span class="k">タスクリクエスト（'+(D().admin?'全体':'自分が出した分')+'）</span><span class="v">未完了 '+list.length+'件</span>'+(D().admin?'<span class="s">うち社長 '+boss+'件・GMなど '+(list.length-boss)+'件</span>':'')+'<span class="s">期限切れ '+late+'件／5日以内 '+soon+'件</span>'+(()=>{const r=replies,w=addDays(t,-7),n7=r.filter(x=>x.doneDate>=w).length,seen=replySeen(),nw=r.filter(x=>!seen.has(x.key)).length;return n7||nw?'<span class="s reply-sum">最近7日の完了報告 '+n7+'件'+(nw?'<b class="new-reply-t">（新 '+nw+'件）</b>':'')+'</span>':''})()+(unread?'<span class="s">読込未確認 '+unread+'件・確認できた分の件数</span>':'')+'</button>';
 }
+/* v1.50.211 指示一覧：タスクリクエストの返事・済みを確かめた時刻と「今すぐ確かめる」（見る側だけ。目立たせない小さな行）。
+   読むのは記録シートの「情報」と指示箱の2回ずつ。1分55回の上限は sheetPace が守る（超えそうなら待つ）。目安：55回までは1回0.5秒、超えた分は1分ごと */
+function boxNowEst(){const d=(ui.corp&&ui.corp.data)||[],n=d.filter(x=>x&&x.ok&&x.s&&x.s.boxId).length+d.filter(x=>x&&x.ok).length;return n<=55?Math.max(10,Math.round(n*0.5)):60*Math.ceil(n/55-1)+30}
+function boxNowLine(){if(!D().admin&&!D().viewListId||!roOn())return "";
+ if(ui.boxNow){const left=Math.max(0,Math.round((ui.boxNow.at+ui.boxNow.est*1000-Date.now())/1000));return '<p class="note box-now" role="status">タスクリクエストを確かめています…（目安 約'+ui.boxNow.est+'秒'+(left?'・あと約'+left+'秒':'')+'）</p>'}
+ const chk=((ui.corp&&ui.corp.data)||[]).filter(x=>x&&x.ok&&x.s&&x.s.boxId&&x.boxChk).map(x=>Number(x.boxChk)),at=chk.length?Math.min(...chk):0;
+ const tt=at?new Date(at+9*3600e3).toISOString().slice(5,16).replace("-","/").replace("T"," ").replace(/^0/,""):"";
+ return '<p class="note box-now">返事・済みの確認：'+(D().admin?'同期のたびに確かめています ':(at?'最後に確かめた '+tt+'・':'')+'17時以降の最初の同期で自動 ')+'<button class="btn xs" type="button" data-act="boxnow">今すぐ確かめる（約'+boxNowEst()+'秒）</button>'+(ui.boxNowMsg?'<br>'+h(ui.boxNowMsg):'')+'</p>'}
 function sentRequestView(){
  const {list,unread,replies=[]}=sentRequests(),admin=D().admin,authors=[...new Map(list.concat(replies).filter(t=>!t.boss).map(t=>[t.sender,t])).values()];
  const selected=admin?ui.sentAuthor||'all':'all', shown=list.filter(t=>selected==='all'||t.sender===selected), rshown=replies.filter(t=>selected==='all'||t.sender===selected);
@@ -1112,7 +1120,7 @@ function sentRequestView(){
  const rNew=rshown.filter(t=>!ui.replySnap.has(t.key)).length;
  const replySec='<details class="sales-open reply-sec" id="sent-replies"'+(rNew||ui.replyOpen?' open':'')+'><summary>返事（最近'+REPLY_DAYS+'日の完了報告）<span class="sales-open-sub">'+rshown.length+'件'+(rNew?'・新 '+rNew+'件':'')+'</span></summary><div class="list">'+(rshown.map(t=>replyRow(t,!ui.replySnap.has(t.key),admin)).join('')||'<p class="empty">最近'+REPLY_DAYS+'日の完了報告はありません</p>')+'</div></details>';
  const options=authors.map(t=>{const same=authors.filter(a=>a.from===t.from).length>1,label=t.from+(same?'（'+(t.senderEmail||'Gmail未確認')+'）':'');return '<option value="'+h(t.sender)+'"'+(selected===t.sender?' selected':'')+'>'+h(label)+'</option>'}).join('');
- return '<section class="sec"><div class="sec-h"><h2>指示一覧（'+(admin?'全体':'自分が出した分')+'）</h2><span class="note">未完了 '+shown.length+'件</span></div><button class="btn sm" data-nav="home">ホームへ戻る</button><p class="note">6日以上先・期限なしも含む未完了の指示です。見るだけの一覧です。</p>'+
+ return '<section class="sec"><div class="sec-h"><h2>指示一覧（'+(admin?'全体':'自分が出した分')+'）</h2><span class="note">未完了 '+shown.length+'件</span></div><button class="btn sm" data-nav="home">ホームへ戻る</button><p class="note">6日以上先・期限なしも含む未完了の指示です。見るだけの一覧です。</p>'+boxNowLine()+
  (admin?'<label class="f">出した人<select id="sent-author"><option value="all"'+(selected==='all'?' selected':'')+'>全部</option><option value="boss"'+(selected==='boss'?' selected':'')+'>社長</option>'+options+'</select></label>':'')+
  (unread?'<p class="ro" role="alert">読込未確認 '+unread+'件。確認できた分だけ表示しています。</p>':'')+replySec+'<h3 style="margin:10px 0 0">未完了</h3><div class="list">'+(shown.map(t=>(admin?'<p class="note">出した人：'+h(t.from)+'</p>':'')+todoRow(t)).join('')||'<p class="empty">確認できた未完了の指示はありません</p>')+'</div></section>';
 }
@@ -6298,7 +6306,9 @@ async function corpMtShared(){
    記録シートが変わった人・自分の記録シート・この端末が書いたシートは、今までどおりすぐ全部読む。社員本人の端末が自分に届いた指示を読むのは変えない */
 const BOX_DAY_HOUR=17;
 /* 自動の試験で「毎回確かめる」ときは window.__WH_BOX_EVERY=true にする（17時の決まりを試すテストでは false） */
-function corpBoxDue(at){if(globalThis.__WH_BOX_EVERY)return true;if(!(at>0))return true;const now=Date.now();if(now-at>=86400e3)return true;
+/* v1.50.211 社長（12/16 10:23「確かめるボタンつけるといいね」）：指示一覧の「今すぐ確かめる」を押したときは、全員の指示箱をその場で確かめる（corpBoxNow） */
+let corpBoxNow=false;
+function corpBoxDue(at){if(globalThis.__WH_BOX_EVERY||corpBoxNow)return true;if(!(at>0))return true;const now=Date.now();if(now-at>=86400e3)return true;
   const j=new Date(now+9*3600e3);if(j.getUTCHours()<BOX_DAY_HOUR)return false;
   return at<Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate(),BOX_DAY_HOUR)-9*3600e3}
 const corpReadKey=(viewer,me,s,noRc,boxOn)=>JSON.stringify([viewer?1:0,viewer&&me?[me.email,me.role,me.company,me.gmCo,me.charge,me.sheetId]:0,s.sheetId,s.boxId||"",noRc?1:0,boxOn?1:0]);
@@ -7061,6 +7071,11 @@ document.addEventListener("click",e=>{
   if(a==="ocanceldo"){const [k,oid]=String(ui.oCancel).split("|"),x=ui.corp&&ui.corp.data&&ui.corp.data[Number(k)];ui.oCancel=null;if(!x)return render();
     adminOrderCancel(x,oid).then(()=>{corpKeepSave();ui.oMsg={k:Number(k),ok:true,text:"取り消しました。"+dispName(x.s)+"さんが同期すると、ToDoから消えます"}},
       err=>{ui.oMsg={k:Number(k),ok:false,text:err.message==="orderstate"?"このリクエストはもう「"+err.st+"」になっています。「社員の記録を読み込む」で最新にしてください":"取り消せませんでした："+dMsg(err)}}).then(render);return}
+  if(a==="boxnow"){if(ui.boxNow)return;if(corpBg){toast("同期の読み込み中です。終わってからもう一度押してください");return}
+    ui.boxNow={at:Date.now(),est:boxNowEst()};ui.boxNowMsg="";corpBoxNow=true;render();
+    const tick=setInterval(()=>{if(ui.boxNow&&ui.view==="requests")render()},5000);
+    corpRun().then(()=>{ui.boxNowMsg="確かめました（"+secText(Date.now()-ui.boxNow.at)+"）"},err=>{ui.boxNowMsg="確かめられませんでした："+(err&&err.message==="signin"?"ログインが切れました。もう一度押してください":corpErr(err))})
+      .finally(()=>{clearInterval(tick);corpBoxNow=false;ui.boxNow=null;render()});return}
   if(a==="corp"){ui.corp=Object.assign({},ui.corp,{busy:true,err:""});render();
     corpRun().catch(err=>{ui.corp=Object.assign({},ui.corp,{busy:false,err:"読み込めませんでした："+corpErr(err)})}).then(render);return}
   if(a==="updnow"){updNow();return}
@@ -7478,6 +7493,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.211",text:"指示一覧（出したタスクリクエスト）に「今すぐ確かめる」を付けました。押すと、その場で全員のタスクリクエストの返事・済みを確かめます。かかる時間の目安をボタンに出し、確かめている間は「あと約○秒」と出します。"},
  {v:"1.50.210",text:"専務・GMなどの同期で、社員の記録の読み込みのGoogleへの問い合わせを減らしました。前から変わった人は、確かめる問い合わせを省いてすぐ読み、確かめたときに読んだ指示箱やタブの一覧は読み直しません。変わっていない人は今までどおり読み直しません。記録が変わっていない人の指示箱（タスクリクエストの返事・済み）は、17時以降の最初の同期でまとめて確かめます。"},
  {v:"1.50.209",text:"精算書の「Excelと添付を送る」で、写真が多いとiPhoneで送る画面が出ず、保存の一覧に切り替わっていたのを直しました。送る画面がすぐ出せないときは「送る準備ができました」と出るので、「共有する」をもう一度押してください。用意している間は「用意しています…」と出ます。"},
  {v:"1.50.208",text:"領収書の「同じ領収書がもう入っています」のお知らせが、現場の違う別の領収書（支払先を「駐車場」とだけ書いた同じ金額の駐車場代など）にも出ていたのを直しました。現場（物件・部屋）が両方入っていて違うときは、別の領収書とみなします。"},
