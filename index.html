@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.208" title="使い方マニュアルを開く">v1.50.208・12/14更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.209" title="使い方マニュアルを開く">v1.50.209・12/16更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3573,21 +3573,35 @@ function cardPeriods(k){
 }
 /* Share the .xlsx with the photos (named <番号>-<No>.jpg); without file sharing, offer downloads instead */
 let receiptSending=false;
+/* v1.50.209 社長（12/16「すぐ直して」）：iPhoneでは、押してから共有画面を出すまでに時間がかかると（写真が多い精算書など）、
+   「押した操作」の扱いが切れて共有画面が出せず、保存の一覧に切り替わっていた。まず先に共有を試し、出せなかったとき（NotAllowedError）は、
+   用意したファイルを持ったまま「共有する」ボタンを出し、2回目に押したときにすぐ共有画面を開く。用意している間は画面に出す */
+function rSharePanel(){
+  if(ui.rPrep)return '<div class="panel" role="status" aria-live="polite"><p style="margin:0"><b>'+h(ui.rPrep.title)+'</b>：Excelと添付を用意しています…（'+ui.rPrep.n+'件）</p><p class="note" style="margin:0">少し時間がかかることがあります。このままお待ちください。</p></div>';
+  if(ui.rReady)return '<div class="panel" role="status" aria-live="polite"><p style="margin:0"><b>'+h(ui.rReady.title)+'</b>：送る準備ができました（ファイル'+ui.rReady.files.length+'個）。</p><p class="note" style="margin:0">下の「共有する」を押すと、送る先を選ぶ画面が開きます。</p><div class="row"><button class="btn pri" type="button" data-act="rsharego">共有する</button><button class="btn sm" type="button" data-act="rshareno">やめる</button></div></div>';
+  return "";
+}
+function rShareFallback(r){rClearDl();ui.rTab=r.tab;ui.dl={title:r.title,text:r.text,items:r.files.map(f=>({name:f.name,url:URL.createObjectURL(f)}))};render();
+  const a=main.querySelector("a[data-dlfirst]");if(a)a.click();toast("Excelを保存しました。PDF・画像は下の一覧から原本を保存できます。",5000);}
 async function rSend(title,text,fileName,no,makeSheets,list){
-  if(receiptSending)return;receiptSending=true;
+  if(receiptSending)return;receiptSending=true;ui.rReady=null;ui.rPrep={title,n:list.length};render();
   try{
     const originals=[],exportList=JSON.parse(JSON.stringify(list));
     for(let i=0;i<exportList.length;i++){const r=exportList[i];r.pext={...r.pext};r.pfiles={...r.pfiles};
       for(const k of r.photos){const blob=await photoGet(k);if(!blob)throw Error("添付が見つからないため書き出しを停止しました："+r.id);const meta=await receiptFileApi().describe(blob);r.pext[k]=meta.ext;r.pfiles[k]=meta;originals.push({blob,meta});}}
     const files=[new File([xlsxBlob(makeSheets(exportList))],fileName,{type:XLSX_MIME})];let n=0;
     for(let i=0;i<exportList.length;i++){const names=photoNames(no,i+1,exportList[i]);for(const name of names){const {blob,meta}=originals[n++];files.push(new File([blob],name,{type:meta.type}));}}
+    const tab=exportList.every(r=>r.method==="法人カード")?"card":"claims",pack={title,text,files,tab};
+    ui.rPrep=null;
     if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
-      try{await navigator.share({files,title,text});toast("共有しました");return;}catch(e){if(e?.name==="AbortError")return;}
+      try{await navigator.share({files,title,text});render();toast("共有しました");return;}
+      catch(e){if(e?.name==="AbortError"){render();return;}
+        /* 押してから時間がたって共有画面を出せなかった：用意したファイルを持ったまま、もう一度押してもらう */
+        if(e?.name==="NotAllowedError"){ui.rTab=tab;ui.rReady=pack;render();toast("送る準備ができました。「共有する」を押してください。",6000);return;}}
     }
-    rClearDl();ui.rTab=exportList.every(r=>r.method==="法人カード")?"card":"claims";ui.dl={title,text,items:files.map(f=>({name:f.name,url:URL.createObjectURL(f)}))};render();
-    const a=main.querySelector("a[data-dlfirst]");if(a)a.click();toast("Excelを保存しました。PDF・画像は下の一覧から原本を保存できます。",5000);
-  }catch(error){toast(error.message||"書き出しを完了できませんでした。元の記録は保持しています。",7000);}
-  finally{receiptSending=false;}
+    rShareFallback(pack);
+  }catch(error){ui.rPrep=null;render();toast(error.message||"書き出しを完了できませんでした。元の記録は保持しています。",7000);}
+  finally{receiptSending=false;if(ui.rPrep){ui.rPrep=null;render()}}
 }
 function rClearDl(){if(ui.dl)ui.dl.items.forEach(x=>URL.revokeObjectURL(x.url));ui.dl=null}
 const claimFile=(co,no)=>"立替精算書_"+co+"_"+no+"_"+(fileSafe(myName())||"未設定")+".xlsx";
@@ -3645,7 +3659,7 @@ function vRcptBody(){
       '<p class="note" style="margin:0">精算書を作ると「提出済」になり、二重には出ません。出した精算書は「精算書」から送れます。</p>';
   }else if(tab==="claims"){
     const cl=rClaims().filter(g=>scopeCompanyMatch(g.company));
-    body=(ui.dl?'<div class="panel" role="status"><h3>保存するファイル（'+h(ui.dl.title)+'）</h3><ul class="dl">'+ui.dl.items.map((x,i)=>'<li><a href="'+x.url+'" download="'+h(x.name)+'"'+(i?'':' data-dlfirst="1"')+'>'+h(x.name)+'</a></li>').join("")+'</ul><p class="note" style="margin:0">送るときの文面：'+h(ui.dl.text)+'</p><button class="btn sm" type="button" data-act="rdlclose">閉じる</button></div>':'')+
+    body=rSharePanel()+(ui.dl?'<div class="panel" role="status"><h3>保存するファイル（'+h(ui.dl.title)+'）</h3><ul class="dl">'+ui.dl.items.map((x,i)=>'<li><a href="'+x.url+'" download="'+h(x.name)+'"'+(i?'':' data-dlfirst="1"')+'>'+h(x.name)+'</a></li>').join("")+'</ul><p class="note" style="margin:0">送るときの文面：'+h(ui.dl.text)+'</p><button class="btn sm" type="button" data-act="rdlclose">閉じる</button></div>':'')+
       (cl.length?cl.map(g=>'<div class="panel"><div class="row"><h3 class="num">'+h(g.no)+'</h3><span class="sp"></span><span class="pill '+(g.settled?'s-paid':'s-billed')+'">'+(g.settled?'精算済':'提出済・未精算')+'</span></div>'+
         '<p class="note num" style="margin:0">'+g.company+'・提出先 '+h(S.to[g.company]||"—")+'・提出 '+md(g.date)+'・'+g.list.length+'件・<b>'+yen(rSum(g.list))+'</b></p>'+
         '<details><summary class="note">内訳'+(g.settled?'':'（経理から差し戻された領収書は、ここで「差戻し」にします）')+'</summary><div class="rlist">'+g.list.map(r=>rRow(r,false,true)).join("")+'</div></details>'+
@@ -3654,7 +3668,7 @@ function vRcptBody(){
         (ui.rcCancel===g.no?'<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:8px"><span>この精算書を取り消して、'+g.list.length+'件を「未提出」に戻します。経理にまだ渡していないときだけ使ってください。</span><div class="row"><button class="btn danger" type="button" data-act="rcanceldo">取り消す</button><button class="btn" type="button" data-act="rcancelno">やめる</button></div></div>':'')+'</div>').join("")
       :'<div class="empty">まだ精算書はありません</div>');
   }else if(tab==="card"){
-    body=(ui.dl?'<div class="panel" role="status"><h3>保存するファイル（'+h(ui.dl.title)+'）</h3><ul class="dl">'+ui.dl.items.map((x,i)=>'<li><a href="'+x.url+'" download="'+h(x.name)+'"'+(i?'':' data-dlfirst="1"')+'>'+h(x.name)+'</a></li>').join("")+'</ul><button class="btn sm" type="button" data-act="rdlclose">閉じる</button></div>':'')+
+    body=rSharePanel()+(ui.dl?'<div class="panel" role="status"><h3>保存するファイル（'+h(ui.dl.title)+'）</h3><ul class="dl">'+ui.dl.items.map((x,i)=>'<li><a href="'+x.url+'" download="'+h(x.name)+'"'+(i?'':' data-dlfirst="1"')+'>'+h(x.name)+'</a></li>').join("")+'</ul><button class="btn sm" type="button" data-act="rdlclose">閉じる</button></div>':'')+
       (S.cards.length?S.cards.filter(k=>scopeCompanyMatch(k.company)).map(k=>{const ps=cardPeriods(k);return '<div class="panel"><h3>'+h(k.name)+'（'+k.company+'・'+(k.closeDay?'毎月'+k.closeDay+'日締め':'末日締め')+'）</h3>'+
         (ps.length?ps.map(p=>'<div class="cper"><div class="row"><b class="num">'+md(p.from)+'〜'+md(p.close)+'</b><span class="note num">'+p.list.length+'件・'+yen(rSum(p.list))+'</span><span class="sp"></span><span class="pill '+(p.closed?'s-paid':'s-new')+'">'+(p.closed?'締め済み':'締め前')+'</span></div>'+
           '<div class="rlist">'+p.list.map(r=>rRow(r,false)).join("")+'</div>'+
@@ -6837,6 +6851,11 @@ document.addEventListener("click",e=>{
   if(el.dataset.info){ui.info=ui.info||{};ui.info[el.dataset.info]=!ui.info[el.dataset.info];render();return}
   const a=el.dataset.act;if(!a)return;
   if(a==="rnew"){rFormClear();go("rform",{rId:null});return}
+  if(a==="rsharego"){const r=ui.rReady;if(!r)return;
+    /* 押した直後に共有画面を開く（ここでは待たない） */
+    let pr;try{pr=navigator.share({files:r.files,title:r.title,text:r.text})}catch(e){pr=Promise.reject(e)}
+    pr.then(()=>{ui.rReady=null;render();toast("共有しました")},e=>{if(e?.name==="AbortError"){return}ui.rReady=null;rShareFallback(r)});return}
+  if(a==="rshareno"){ui.rReady=null;render();return}
   if(a==="rdlclose"){rClearDl();render();return}
   if(a==="rcancelno"){ui.rcCancel=null;render();return}
   if(a==="rcanceldo"){const no=ui.rcCancel;DB.receipts.filter(r=>r.claimNo===no&&r.status==="提出済").forEach(r=>Object.assign(r,{status:"未提出",claimNo:"",submitDate:""}));ui.rcCancel=null;save();ui.rTab="list";render();toast("精算書 "+no+" を取り消しました");return}
@@ -7430,6 +7449,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.209",text:"精算書の「Excelと添付を送る」で、写真が多いとiPhoneで送る画面が出ず、保存の一覧に切り替わっていたのを直しました。送る画面がすぐ出せないときは「送る準備ができました」と出るので、「共有する」をもう一度押してください。用意している間は「用意しています…」と出ます。"},
  {v:"1.50.208",text:"領収書の「同じ領収書がもう入っています」のお知らせが、現場の違う別の領収書（支払先を「駐車場」とだけ書いた同じ金額の駐車場代など）にも出ていたのを直しました。現場（物件・部屋）が両方入っていて違うときは、別の領収書とみなします。"},
  {v:"1.50.207",text:"同期のあとに「売上報告：シートが今日はまだ更新されていません」と出ることがあったのを直しました。元帳（毎晩書く分）が前日か今日に書かれていれば、今日の更新があったとみなし、最終更新には元帳を書いた日時を出します。"},
  {v:"1.50.206",text:"領収書を保存するとき、日付・支払先・金額が同じ領収書がもう入っていれば「同じ領収書がもう入っています」と知らせるようにしました。別の領収書なら「それでも保存する」で保存できます。"},
