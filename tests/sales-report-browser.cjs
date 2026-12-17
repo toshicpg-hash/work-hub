@@ -101,7 +101,7 @@ async function main(){
    assert.equal(await A.p.$$eval('#stats-sales .sales-col[data-sales-day^="CP|"]',a=>a.length),30);
    /* v1.50.105 並びは 売上 → 確認日 → 担当者別 → 毎日の受注（社長の指示）。開け閉めの見出しは色の帯 */
    const cpText=await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).textContent();
-   assert.ok(cpText.indexOf('売上（実績）')<cpText.indexOf('確認日')&&cpText.indexOf('確認日')<cpText.indexOf('担当者別')&&cpText.indexOf('担当者別')<cpText.indexOf('毎日の受注'),'v1.50.105 order: 売上 → 確認日 → 担当者別 → 毎日の受注');
+   assert.ok(cpText.indexOf('売上（実績）')<cpText.indexOf('この月の確認（月に1回）')&&cpText.indexOf('この月の確認（月に1回）')<cpText.indexOf('担当者別')&&cpText.indexOf('担当者別')<cpText.indexOf('毎日の受注'),'v1.50.105 order: 売上 → 確認日 → 担当者別 → 毎日の受注');
    assert.ok(await A.p.$$eval('#stats-sales details.sales-open>summary',a=>a.length>0&&a.every(x=>getComputedStyle(x).backgroundColor!=='rgba(0, 0, 0, 0)')),'summaries are colored bands');
    /* v1.50.51 毎日の受注は表が先：曜日・件数・金額・その日までの累計。最後の累計 ＝ 合計 ＝ 受注Total */
    const dt=await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-days').evaluate(t=>[...t.querySelectorAll('tbody tr')].map(r=>[...r.cells].map(c=>c.innerText.replace(/\n/g,' '))));
@@ -175,7 +175,7 @@ async function main(){
    assert.equal(await qk().locator('.sales-upd-why').count(),0,'no update-date stop for the current month');
    const qb=await qk().locator('[data-act=salesdchk]').count();assert.equal(qb,Math.min(3,dl.length),'up to 3 buttons on the company row');
    if(dl.length>3)assert.match(await qk().textContent(),new RegExp('ほか '+(dl.length-3)+' 件は「毎日の確認」の欄の中'));
-   assert.equal(await qk().locator('[data-act=salescheck]').count(),0,'the old "today" button is gone');assert.equal(await qk().locator('[data-act=salesmon]').isDisabled(),false);
+   assert.equal(await qk().locator('[data-act=salescheck]').count(),0,'the old "today" button is gone');assert.equal(await qk().locator('[data-act=salesmon]').count(),0,'v1.50.213 no monthly button before the month is final');
    await A.p.evaluate(()=>{BB.ui.salesCoOpen={CP:true,AT:true,CPY:true};BB.render()});
    let t=await box().textContent();
    assert.match(t,/社長 未/);assert.match(t,/本部長 未/);assert.match(t,/GM 未/);assert.match(t,/今月（9日まで）：社長 8日・本部長 6日・GM 5日/);
@@ -279,12 +279,15 @@ async function main(){
    await open(A.p);const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
    /* v1.50.163 10月はまだ確定前（12/15確定）なので、更新日が古いと月の確認も押せない。架空の表の 10/03 を 11/08 にしておく */
    for(const r of tabOf(f,'2026-10 会社'))if(['CP','AT','CPY'].includes(r[0]))r[14]='11/08';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');
-   /* v1.50.120 今月も（どの月でも）月の確認ボタンを出す。会社名の行のすぐ下（たたんだままでも押せる） */
-   await A.p.evaluate(()=>{BB.ui.salesCoOpen={};BB.render()});
-   assert.deepEqual(await A.p.$$eval('#stats-sales details.sales-card>summary .sales-quick [data-act=salesmon]',a=>a.map(b=>b.dataset.co+':'+b.dataset.key)),['CP:2026-11','AT:2026-11','CPY:2026-11'],'the current month too');
-   assert.ok(await A.p.locator('#stats-sales details.sales-card[data-sales-co="AT"]>summary [data-act=salesmon]').isVisible(),'visible while closed');
+   /* v1.50.213 社長（12/17）：月1回の確認は、その月が確定してから。今月（11月）は確定前なので出さない。
+      この試験では確定までの日数を5日にして、10月（11/5確定）を確定済みにする */
+   await A.p.evaluate(()=>{BB.db.settings.data.salesFixDays=5;BB.ui.salesCoOpen={};BB.render()});
+   assert.deepEqual(await A.p.$$eval('#stats-sales [data-act=salesmon]',a=>a.length),0,'not for the current month (before it is final)');
+   assert.match(await A.p.textContent('#stats-sales'),/11月の数字は12\/5に確定します。月1回の確認は、確定のあとに押せます。/);
    await A.p.evaluate(()=>{BB.ui.salesCoOpen={CP:true,AT:true,CPY:true};BB.render()});
-   await A.p.click('[data-sales-month="2026-10"]');await A.p.evaluate(()=>document.querySelectorAll('#stats-sales details.sales-card').forEach(d=>d.open=true));
+   await A.p.click('[data-sales-month="2026-10"]');await A.p.evaluate(()=>BB.ui.salesCoOpen={});await A.p.evaluate(()=>BB.render());
+   assert.ok(await A.p.locator('#stats-sales details.sales-card[data-sales-co="AT"]>summary [data-act=salesmon]').isVisible(),'visible while closed');
+   await A.p.evaluate(()=>document.querySelectorAll('#stats-sales details.sales-card').forEach(d=>d.open=true));
    assert.deepEqual(await A.p.$$eval('#stats-sales .sales-quick [data-act=salesmon]',a=>a.map(b=>b.dataset.co+':'+b.dataset.k)),['CP:boss','AT:boss','CPY:boss'],'the boss can confirm each company');
    /* v1.50.128 欄の中（この月の確認）にも同じボタン。言葉は「10月分を確認済みにする（社長）」 */
    assert.deepEqual(await A.p.$$eval('#stats-sales .sales-mon .in-box [data-act=salesmon]',a=>a.map(b=>b.dataset.co+':'+b.dataset.k)),['CP:boss','AT:boss','CPY:boss'],'also inside the box');
@@ -293,6 +296,14 @@ async function main(){
    G.batch=[];await A.p.click('#stats-sales [data-act=salesmon][data-co=CP][data-k=boss]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.deepEqual(G.batch.flatMap(b=>b.data.map(d=>d.range)),["'2026-10 会社'!"+String.fromCharCode(65+kc)+ri]);assert.equal(tabOf(f,'2026-10 会社')[ri-1][kc],'11/09','date as text MM/DD');
    assert.match(await A.p.textContent('#stats-sales'),/CP：10月分の社長の確認を付けました/);assert.match(await A.p.textContent('#stats-sales'),/社長 ✓ 11\/09/);
+   /* v1.50.213 確定日（11/5）までに押した日付は「（確定前）」と出し、押し直しを頼む */
+   {const ai=co10.findIndex(r=>r[0]==='AT'),hc=co10[hi].indexOf('本部長確認日');co10[ai][hc]='11/04';await A.p.evaluate(()=>BB.salesLoad());await A.p.click('[data-sales-month="2026-10"]');
+    await A.p.evaluate(()=>document.querySelectorAll('#stats-sales details.sales-card').forEach(d=>d.open=true));
+    const at=await A.p.textContent('#stats-sales details.sales-card[data-sales-co="AT"] .sales-mon');assert.match(at,/本部長 11\/04（確定前）/);assert.doesNotMatch(at,/本部長 ✓/);
+    assert.match(at,/「（確定前）」の確認は、数字が確定する前に押したものです。確定した数字を見て、もう一度押してください。/);
+    if(width===400&&process.env.SHOT){const el=A.p.locator('#stats-sales details.sales-card[data-sales-co="AT"] .sales-mon');await el.scrollIntoViewIfNeeded();await el.screenshot({path:process.env.SHOT})}
+    const cpm=await A.p.textContent('#stats-sales details.sales-card[data-sales-co="CP"] .sales-mon');assert.match(cpm,/社長 ✓ 11\/09/,'11/09 is after the fix date: '+cpm);assert.doesNotMatch(cpm,/社長 11\/09（確定前）/);
+    co10[ai][hc]='';}
    assert.ok(await overflow(A.p)<=0,'overflow');
    /* シートを開けない人（GM）の分：記録シートの「売上の確認」（日＝月・役割＝gm_m）を、社長の同期で会社の行に入れる。終わった月を、その月のあとに押したものだけ */
    await A.p.evaluate(()=>{BB.db.settings.data.staff=[{name:'見本 六郎',email:'gm-at@example.com',role:'GM',gmCo:'AT',sheetId:'recAT'}];
@@ -319,6 +330,7 @@ async function main(){
    assert.ok((g.tabs.find(t=>t.title==='2026-11 確認').fmt||[]).some(q=>q.setDataValidation&&q.setDataValidation.rule.condition.type==='BOOLEAN'),'checkboxes');
    assert.deepEqual(await A.p.evaluate(async()=>{const d=BB.db.settings.data,o=d.salesId;d.salesId='salesauto0000000000001';await BB.salesLoad();const m=await BB.salesMonthEnsure();d.salesId=o;await BB.salesLoad();return m}),[],'not made twice');
    delete G.files.salesauto0000000000001;
+   await A.p.evaluate(()=>{delete BB.db.settings.data.salesFixDays;BB.save()});
   });
   await check('v1.50.124 会社の行と担当者別の合計が違えば赤で知らせる（会社の行は直さない。確定済みの月は灰色） '+width+'px',async()=>{
    await open(A.p);const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');

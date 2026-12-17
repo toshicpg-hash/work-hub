@@ -50,7 +50,9 @@ async function main(){
   /* 社長の気づき（GMが2つのボタンを取り違え）：見出し・説明・ボタンの言葉で分ける。何日押していないかを出す */
   const pb=await p.textContent(card+' .sales-pchk');assert.match(pb,/10月分・毎日の確認（確定前・今日 24日）/);assert.match(pb,/毎日押すボタンです。/);assert.match(pb,/社長：まだ押していない/);
   assert.match(await b.textContent(),/^【毎日】10月（確定前）の今日の分を確認済みにする（社長）$/);
-  const mb=await p.textContent(card+' .sales-mon');assert.match(mb,/この月の確認（月に1回）10月分/);assert.match(mb,/月に1回だけ押すボタンです。.*「毎日の確認（確定前）」とは別/);assert.match(mb,/【月1回】10月分を確認済みにする（社長）/);
+  const mb=await p.textContent(card+' .sales-mon');assert.match(mb,/この月の確認（月に1回）10月分/);assert.match(mb,/月に1回だけ押すボタンです。.*「毎日の確認（確定前）」とは別/);/* v1.50.213 社長（12/17）：月1回の確認は確定のあとに押せる。確定前（11/24）はボタンを出さず、確定日を知らせる */
+  assert.doesNotMatch(mb,/【月1回】/);assert.match(mb,/10月の数字は12\/15に確定します。月1回の確認は、確定のあとに押せます。/);
+  {const err=await p.evaluate(async()=>{try{await PC.salesMonPress('2026-10','CP','boss');return ''}catch(e){return e.message}});assert.match(err,/10月分の月1回の確認は、12\/15の確定のあとに押せます/);}
   /* 11月（今月）・9月（確定済み）には出さない */
   assert.deepEqual(await p.evaluate(()=>{const S=PC.ui.sales;return S.months.filter(m=>m.key!=='2026-10').map(m=>PC.pchkMonth(m.key))}),[false,false]);
   const ov=await p.evaluate(()=>{const d=document.documentElement;return Math.max(d.scrollWidth-d.clientWidth,...[...document.querySelectorAll('.panel,section')].map(x=>x.scrollWidth-x.clientWidth))});assert.ok(ov<=0,'overflow '+ov);
@@ -91,17 +93,16 @@ async function main(){
   /* 今は 11/24（社長は今日の確定前の確認を押し済み）。10月の会社の行の更新日を 11/20（4日前）にする */
   F['2026-10 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/20'});await p.evaluate(async()=>{await PC.salesLoad()});await open();
   assert.equal(await p.locator(card+' .sales-rv-note').count(),0,'reviews are all fresh');
-  assert.match(await p.textContent(card+'>summary .sales-quick .sales-upd-why'),/まだ押せません：CPの会社の数字の更新日が11\/20（4日前）。3日以内に数字を直して保存すると押せます（「見直した（変わりなし）」だけでは押せません）。/,'on the company row');
-  assert.match(await p.textContent(card+' .sales-mon .sales-upd-why'),/11\/20（4日前）/,'and in the monthly box');
-  assert.equal(await p.locator(card+' .sales-mon [data-act=salesmon][data-k=boss]').isDisabled(),true,'monthly check of the unfixed month');
-  for(const fn of ['pchk','mon']){const err=await p.evaluate(async fn=>{try{fn==='pchk'?await PC.salesPchkPress('2026-10','CP','boss'):await PC.salesMonPress('2026-10','CP','boss');return ''}catch(e){return e.message}},fn);
-   assert.match(err,/CPの会社の数字の更新日が11\/20（4日前）なので、確認は押せません/,fn)}
+  /* v1.50.213 確定前の月（10月）には月1回の確認のボタンを出さない（確定のあとに押す）。確定前の確認は更新日で止める */
+  assert.equal(await p.locator(card+' [data-act=salesmon]').count(),0,'no monthly button for the unfixed month');
+  {const err=await p.evaluate(async()=>{try{await PC.salesPchkPress('2026-10','CP','boss');return ''}catch(e){return e.message}});assert.match(err,/CPの会社の数字の更新日が11\/20（4日前）なので、確認は押せません/,'pchk')}
+  {const err=await p.evaluate(async()=>{try{await PC.salesMonPress('2026-10','CP','boss');return ''}catch(e){return e.message}});assert.match(err,/確定のあとに押せます/,'mon')}
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(ov<=0,'overflow '+ov);
   await p.locator(card).screenshot({path:path.join(require('node:os').tmpdir(),'sales-upd-400.png')});
   /* 空・年またぎ・3日前は押せる */
   assert.deepEqual(await p.evaluate(()=>[PC.salesUpdDay('2026-10','11/21'),PC.salesUpdDay('2026-10','10/30'),PC.salesUpdDay('2026-10','2026/11/2'),PC.salesUpdDay('2026-10',''),PC.salesUpdDay('2026-10','見本')]),['2026-11-21','2026-10-30','2026-11-02','','']);
   F['2026-10 会社'].forEach(r=>{if(r[0]==='CP')r[14]='11/21'});await p.evaluate(async()=>{await PC.salesLoad()});await open();
-  assert.equal(await p.locator(card+' .sales-upd-why').count(),0,'3 days ago is fine');assert.equal(await p.locator(card+' .sales-mon [data-act=salesmon][data-k=boss]').isDisabled(),false);
+  assert.equal(await p.locator(card+' .sales-upd-why').count(),0,'3 days ago is fine');
   /* 確定した月（9月）は、更新日が古くても月1回の確認を止めない */
   F['2026-09 会社'].forEach(r=>{if(r[0]==='CP')r[14]='10/01'});await p.evaluate(async()=>{await PC.salesLoad()});
   await p.evaluate(()=>{PC.ui.salesMonth='2026-09';PC.ui.salesMonthPicked=true;PC.render()});await p.evaluate(()=>document.querySelectorAll('details.sales-card').forEach(d=>d.open=true));
