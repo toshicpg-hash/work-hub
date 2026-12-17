@@ -26,7 +26,7 @@ function seed(){return {
  'synthetic-num-cpy-00000002':{'会社の数字':[],'情報':[['項目','値'],['会社','CPY']]}};}
 /* v1.50.55 数字タブのまとまりは最初は畳む。この試験は中の数字を見るので、開いた状態にしておく */
 const OPEN_STATS=()=>{try{const k='workhub_fold_v1',v=JSON.parse(localStorage.getItem(k)||'{}');for(const x of ['st_won','st_unpaid','st_tantou','st_reasons','st_types'])if(!(x in v))v[x]=true;localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let server,browser,origin;const results=[];
+let server,browser,origin;const results=[];const tabAsks={};
 const check=async(name,fn)=>{await fn();results.push(name);console.log('PASS',name)};
 async function device({store,deny=new Set(),width=400,fail=new Set()}){
  const c=await browser.newContext({viewport:{width,height:900},timezoneId:'Asia/Tokyo',locale:'ja-JP',serviceWorkers:'block'});
@@ -39,6 +39,7 @@ async function device({store,deny=new Set(),width=400,fail=new Set()}){
   if(deny.has(id))return J(r,{error:{code:403}},403);
   if(fail.has(id))return J(r,{error:{code:404}},404);
   const sh=store[id];if(!sh)return J(r,{error:{code:404}},404);
+  if(rest===''&&method==='GET'){tabAsks[id]=(tabAsks[id]||0)+1;}
   if(rest===''&&method==='GET')return J(r,{sheets:Object.keys(sh).map(title=>({properties:{title,sheetId:1}}))});
   if(rest===':batchUpdate'){for(const q of r.request().postDataJSON().requests||[])if(q.addSheet)sh[q.addSheet.properties.title]=[];return J(r,{})}
   if(rest==='/values:batchGet')return J(r,{valueRanges:u.searchParams.getAll('ranges').map(x=>({values:sh[tabOf(x)]||[]}))});
@@ -76,7 +77,10 @@ async function main(){
   assert.match(await d.p.evaluate(()=>CN.ui.numWrite.map(x=>x.text).join('/')),/CP：会社の数字は前に書いたときから変わっていません（4件）\/CPY：会社の数字は前に書いたときから変わっていません（2件）/);
   await d.p.evaluate(()=>{const k=JSON.parse(localStorage.getItem('workhub_num_done_v1'));for(const v of Object.values(k))v.at-=3*3600e3+1000;localStorage.setItem('workhub_num_done_v1',JSON.stringify(k))});
   store['synthetic-num-cp-000000001']['情報']=[['項目','値'],['会社','CP'],['書き出し日時','古い']];
+  const asked=tabAsks['synthetic-num-cp-000000001']||0;
   await d.p.evaluate(async()=>{await CN.corpRun()});assert.equal(infoAt(),was,'rewritten after 3 hours');
+  /* v1.50.212 2回目の書き出しでは、タブの一覧を問い合わせない */
+  assert.ok(asked>=1,'asked once at first');assert.equal(tabAsks['synthetic-num-cp-000000001']||0,asked,'the tab list is not asked again');
  });
  await check('社長：その会社の社員を1人でも読めなかったら、その会社の数字は前のまま（一部だけで上書きしない）。ほかの会社は書く',async()=>{
   const before=JSON.stringify(store['synthetic-num-cp-000000001']);

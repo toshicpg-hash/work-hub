@@ -436,7 +436,7 @@ async function main(){
   const sl=tab(byName('CPG HUB_社員一覧'),'社員'),si=sl[0].indexOf('シートID'),ci=sl[0].indexOf('受付番号の記号');assert.equal(sl.find(r=>r[si]===a.id)[ci],'AAX');assert.equal(sl.find(r=>r[si]===b.id)[ci],'BBX');
   assert.deepEqual(A.errors,[]);
  });
- await check('v1.50.31 同期：変わっていない人の記録シート・指示箱は読み直さず前の内容を使う。書いた人・指示箱が変わった人だけ読む。12時間たつと全部読む',async()=>{
+ await check('v1.50.31 同期：変わっていない人の記録シート・指示箱は読み直さず前の内容を使う。書いた人・指示箱が変わった人だけ読む。7日たつと全部読む（v1.50.212 で12時間→7日）',async()=>{
   const sheetReads=(from,ids)=>G.calls.slice(from).filter(c=>c[1]==='GET'&&ids.some(id=>c[2].startsWith('/v4/spreadsheets/'+id))).map(c=>c[2].split('/')[3]);
   await A.p.evaluate(()=>RB.corpRun());
   const info=await A.p.evaluate(()=>RB.ui.corp.data.filter(x=>x.ok).map(x=>({id:x.s.sheetId,box:x.s.boxId||'',name:x.s.name,cases:JSON.stringify(x.cases),box2:JSON.stringify(x.box)})));
@@ -468,8 +468,9 @@ async function main(){
   await A.p.evaluate(()=>RB.corpRun());
   await A.p.clock.setSystemTime(new Date('2026-10-30T14:30:00Z'));
   mark=G.calls.length;await A.p.evaluate(()=>RB.corpRun());
-  /* v1.50.158 12時間後：記録シートは全員読み直す。指示箱は変わっていなければ読み直さない */
-  {const sh=info.map(x=>x.id),got=new Set(sheetReads(mark,ids));assert.deepEqual([...got].sort(),sh.sort(),'all record sheets read after 12 hours, boxes kept');}
+  /* v1.50.212 12時間後：変わっていなければ読み直さない（前は全員の記録シートを読み直していた）。7日までは前の内容を使う */
+  assert.deepEqual(sheetReads(mark,ids),[],'nothing reread after 12 hours when nothing changed');
+  assert.equal(await A.p.evaluate(()=>RB.ui.corp.timing.reused),info.length);
   /* 指示箱も、読んでから7日たったら読み直す */
   await A.p.clock.setSystemTime(new Date('2026-11-07T15:00:00Z'));
   mark=G.calls.length;await A.p.evaluate(()=>RB.corpRun());

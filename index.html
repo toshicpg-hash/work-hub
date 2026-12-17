@@ -3275,8 +3275,9 @@ async function numWriteAll(data){
     try{const rows=[NUM_COLS,...src.filter(c=>c.company===co).map(numRow)],same=bbHash(JSON.stringify(rows)),k=done[id];
       if(k&&k.h===same&&Date.now()-(k.at||0)<NUM_EVERY_MS){out.push({co,ok:true,text:co+"：会社の数字は前に書いたときから変わっていません（"+(rows.length-1)+"件）"});continue}
       const info=[["項目","値"],["会社",co],["書き出し日時",at],["件数",String(rows.length-1)]];
-      const tabs=await sheetTabNames(id);for(const t of [NUM_TAB,NUM_INFO_TAB])if(!tabs.includes(t))await addTab(id,t);
-      const prev=await sheetRead(id,[NUM_TAB,NUM_INFO_TAB]);
+      /* v1.50.212 タブの一覧は、前に「会社の数字」「情報」があると分かっていれば問い合わせない（読めなければ覚えを消して、次は問い合わせる） */
+      const known=corpTabsGet(id);if(!(known&&known.includes(NUM_TAB)&&known.includes(NUM_INFO_TAB))){const tabs=await sheetTabNames(id);for(const t of [NUM_TAB,NUM_INFO_TAB])if(!tabs.includes(t))await addTab(id,t);corpTabsSet(id,[...new Set(tabs.concat(NUM_TAB,NUM_INFO_TAB))])}
+      let prev;try{prev=await sheetRead(id,[NUM_TAB,NUM_INFO_TAB])}catch(err){if(err.status===400)corpTabsSet(id,null);throw err}
       await sheetWrite(id,NUM_TAB,rows,prev[NUM_TAB]||[]);await sheetWrite(id,NUM_INFO_TAB,info,prev[NUM_INFO_TAB]||[]);
       const back=(await sheetRead(id,[NUM_TAB]))[NUM_TAB]||[];
       if(back.filter(r=>r&&r.some(x=>String(x??"")!=="")).length!==rows.length)throw Error("書き出したあとの確認ができません");
@@ -6350,7 +6351,9 @@ async function corpLoad(){
     const mt=mts[s.sheetId]||"", bmt=boxOn?(mts[s.boxId]||""):"", old=prev[s.sheetId];
     const dayChk=!viewer||!old||corpBoxDue(Number(old.boxChk||old.boxAt||old.readAt)||0);
     /* v1.50.149 見る人の端末で、社長の端末が取った更新日時が同じなら（指示を書いても更新日時は変わる）、前に全部読んでから7日までは使う。社長の端末は今までどおり12時間 */
-    if(old&&mt&&old.mt===mt&&(!boxOn||bmt&&old.bmt===bmt||!dayChk)&&old.rk===key&&Date.now()-(old.readAt||0)<(viewer?CORP_PROBE_MS:CORP_REUSE_MS)
+    /* v1.50.212 社長の指示（12/17「作って」：社長の端末の同期 92.3秒）：社長の端末も、ドライブの更新日時が前と同じなら、前に全部読んでから7日までは使う（前は12時間で全員を読み直していた）。
+       ドライブの更新日時は、だれが書いても（本人の同期・指示・指示箱）変わるので、変わった人は今までどおりすぐ読む */
+    if(old&&mt&&old.mt===mt&&(!boxOn||bmt&&old.bmt===bmt||!dayChk)&&old.rk===key&&Date.now()-(old.readAt||0)<CORP_PROBE_MS
       &&!(viewer&&(s.sheetId===me.sheetId||wrote(s.sheetId,old.readAt)||boxOn&&wrote(s.boxId,old.readAt)))){
       if(boxOn&&!dayChk&&old.bmt!==bmt)boxLater++;
       x=Object.assign({},old,{s:Object.assign(s,{lastSync:old.s.lastSync||""}),reused:true,ms:Date.now()-started,tries:0});return x}
@@ -7504,6 +7507,7 @@ let updNext="",updChecking=false,updLast=0;
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
  {v:"1.50.213",text:"売上報告の「この月の確認（月に1回）」は、その月の数字が確定してから押せるようにしました。確定前に押した確認日は「（確定前）」と出るので、確定した数字を見てもう一度押してください。確定までは「毎日の確認」で見ます。"},
+ {v:"1.50.212",text:"社長の端末の同期で、記録が変わっていない社員を読み直す間隔を12時間から7日にしました（変わった社員は今までどおりすぐ読みます）。会社の数字の書き出しで、毎回の確かめの問い合わせを1回減らしました。"},
  {v:"1.50.211",text:"指示一覧（出したタスクリクエスト）に「今すぐ確かめる」を付けました。押すと、その場で全員のタスクリクエストの返事・済みを確かめます。かかる時間の目安をボタンに出し、確かめている間は「あと約○秒」と出します。"},
  {v:"1.50.210",text:"専務・GMなどの同期で、社員の記録の読み込みのGoogleへの問い合わせを減らしました。前から変わった人は、確かめる問い合わせを省いてすぐ読み、確かめたときに読んだ指示箱やタブの一覧は読み直しません。変わっていない人は今までどおり読み直しません。記録が変わっていない人の指示箱（タスクリクエストの返事・済み）は、17時以降の最初の同期でまとめて確かめます。"},
  {v:"1.50.209",text:"精算書の「Excelと添付を送る」で、写真が多いとiPhoneで送る画面が出ず、保存の一覧に切り替わっていたのを直しました。送る画面がすぐ出せないときは「送る準備ができました」と出るので、「共有する」をもう一度押してください。用意している間は「用意しています…」と出ます。"},
