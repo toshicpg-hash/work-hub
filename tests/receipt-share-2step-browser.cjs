@@ -4,16 +4,18 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let pw;try{pw=require('playwright')}catch{pw=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..'),KEY='workhub_proto_v1';
-const hook='window.TS={get db(){return DB},ui,go,render,emptyDB,RECEIPT_DEFAULTS};';
+const hook='window.TS={get db(){return DB},ui,go,render,emptyDB,RECEIPT_DEFAULTS,photoPut};';
 let server,browser,origin,fixture;const results=[];
 async function setup(db,mode,width=400){
  const ctx=await browser.newContext({viewport:{width,height:1000},timezoneId:'Asia/Tokyo',locale:'ja-JP',serviceWorkers:'block',acceptDownloads:true});
  await ctx.addInitScript(({db,KEY,mode})=>{
   if(!localStorage.getItem('shareSeed')){if(db)localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('shareSeed','1')}
   window.__share=[];
-  /* mode: ok | notallowed-once | abort | cannot */
-  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>mode!=='cannot'});
-  Object.defineProperty(navigator,'share',{configurable:true,value:(d)=>{window.__share.push(d.files.length);
+  /* mode: ok | notallowed-once | abort | cannot | android（Excelだけ渡せない）| android-once（Excelだけ渡せない＋1回目は断られる） */
+  const andr=/^android/.test(mode);
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:d=>mode!=='cannot'&&!(andr&&d.files.some(f=>/\.xlsx$/.test(f.name)))});
+  Object.defineProperty(navigator,'share',{configurable:true,value:(d)=>{window.__share.push(d.files.length);(window.__names=window.__names||[]).push(d.files.map(f=>f.name));
+   if(mode==='android-once'&&window.__share.length===1)return Promise.reject(new DOMException('no activation','NotAllowedError'));
    if(mode==='abort')return Promise.reject(new DOMException('cancel','AbortError'));
    if(mode==='notallowed-once'&&window.__share.length===1)return Promise.reject(new DOMException('no activation','NotAllowedError'));
    return Promise.resolve()}});
@@ -69,6 +71,25 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   await p.evaluate(()=>{TS.ui.rPrep=null;TS.render()});
   await p.locator('[data-rshare]').first().click();await p.locator('[data-act=rsharego]').waitFor();
   await p.locator('[data-act=rshareno]').click();assert.equal(await p.locator('[data-act=rsharego]').count(),0);
+  assert.deepEqual(errors,[]);await ctx.close();
+ });
+ /* v1.50.214 社長（12/18「案Aでお願いします」）：Androidのように Excel だけ送る画面に渡せない端末では、Excelを保存してから、PDF・写真を付けて送る画面を開く */
+ const withPhotos=async p=>{await p.evaluate(async()=>{const b=new Blob(['%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n'],{type:'application/pdf'});await TS.photoPut('ph-test-1',b);await TS.photoPut('ph-test-2',b);
+   const r=TS.db.receipts;r[0].photos=['ph-test-1'];r[1].photos=['ph-test-2'];TS.render()})};
+ for(const mode of ['android','android-once'])await check('Excelだけ渡せない端末：Excelを保存してから、PDF・写真を付けて送る画面を開く（'+mode+'）',async()=>{
+  const {ctx,p,errors}=await setup(structuredClone(fixture),mode);await withPhotos(p);
+  const dl=p.waitForEvent('download');await p.locator('[data-rshare]').first().click();
+  const d=await dl;/* 試験用ブラウザーは日本語のファイル名を「download」と出すので、中身（Excel＝zipの先頭 PK）で確かめる */assert.equal(fs.readFileSync(await d.path()).subarray(0,2).toString(),'PK','the Excel is saved');
+  if(mode==='android-once'){await p.locator('[data-act=rsharego]').waitFor();assert.match(await p.textContent('#main'),/送る準備ができました（ファイル2個）。.*Excelは「ダウンロード」に保存しました。送る画面でExcelも添付してください。/);
+   assert.ok(await overflow(p)<=0,'overflow');if(process.env.SHOT)await p.locator('.panel').first().screenshot({path:process.env.SHOT});await p.locator('[data-act=rsharego]').click();await p.waitForFunction(()=>!TS.ui.rReady)}
+  else await p.waitForFunction(()=>window.__share.length===1&&!TS.ui.rPrep);
+  const names=await p.evaluate(()=>window.__names);assert.ok(names.every(n=>n.length===2&&n.every(x=>!/\.xlsx$/.test(x))),'only the PDFs are shared: '+JSON.stringify(names));
+  assert.equal(await p.locator('.dl a').count(),0,'not the save list');
+  assert.deepEqual(errors,[]);await ctx.close();
+ });
+ await check('Excelだけ渡せない端末で、添付がない精算書は今までどおり保存の一覧',async()=>{
+  const {ctx,p,errors}=await setup(structuredClone(fixture),'android');
+  await p.locator('[data-rshare]').first().click();await p.locator('.dl a').first().waitFor();assert.deepEqual(await p.evaluate(()=>window.__share),[]);
   assert.deepEqual(errors,[]);await ctx.close();
  });
  await browser.close();server.close();console.log('OK',results.length);
