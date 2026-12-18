@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.213" title="使い方マニュアルを開く">v1.50.213・12/17更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.214" title="使い方マニュアルを開く">v1.50.214・12/18更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3587,9 +3587,14 @@ let receiptSending=false;
    用意したファイルを持ったまま「共有する」ボタンを出し、2回目に押したときにすぐ共有画面を開く。用意している間は画面に出す */
 function rSharePanel(){
   if(ui.rPrep)return '<div class="panel" role="status" aria-live="polite"><p style="margin:0"><b>'+h(ui.rPrep.title)+'</b>：Excelと添付を用意しています…（'+ui.rPrep.n+'件）</p><p class="note" style="margin:0">少し時間がかかることがあります。このままお待ちください。</p></div>';
-  if(ui.rReady)return '<div class="panel" role="status" aria-live="polite"><p style="margin:0"><b>'+h(ui.rReady.title)+'</b>：送る準備ができました（ファイル'+ui.rReady.files.length+'個）。</p><p class="note" style="margin:0">下の「共有する」を押すと、送る先を選ぶ画面が開きます。</p><div class="row"><button class="btn pri" type="button" data-act="rsharego">共有する</button><button class="btn sm" type="button" data-act="rshareno">やめる</button></div></div>';
+  if(ui.rReady)return '<div class="panel" role="status" aria-live="polite"><p style="margin:0"><b>'+h(ui.rReady.title)+'</b>：送る準備ができました（ファイル'+ui.rReady.files.length+'個）。</p><p class="note" style="margin:0">下の「共有する」を押すと、送る先を選ぶ画面が開きます。'+(ui.rReady.xlsxSaved?h(R_XLSX_SAVED):'')+'</p><div class="row"><button class="btn pri" type="button" data-act="rsharego">共有する</button><button class="btn sm" type="button" data-act="rshareno">やめる</button></div></div>';
   return "";
 }
+/* v1.50.214 社長（12/18「案Aでお願いします」、社員から「印刷しようとしたらエラー」）：Androidでは送る画面にExcelを渡せない（ブラウザーの決まり）ため、
+   全部が保存の一覧になっていた。Excelを渡せず、領収書のPDF・画像だけなら渡せる端末では、Excelを端末に保存してから、PDF・画像を付けて送る画面を開く。
+   社員は送る先を選び、Excelを1つだけ「ダウンロード」から足して送る。iPhone・パソコン（全部渡せる端末）は今までどおり */
+function rSaveFile(f){const url=URL.createObjectURL(f),a=document.createElement("a");a.href=url;a.download=f.name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+const R_XLSX_SAVED="Excelは「ダウンロード」に保存しました。送る画面でExcelも添付してください。";
 function rShareFallback(r){rClearDl();ui.rTab=r.tab;ui.dl={title:r.title,text:r.text,items:r.files.map(f=>({name:f.name,url:URL.createObjectURL(f)}))};render();
   const a=main.querySelector("a[data-dlfirst]");if(a)a.click();toast("Excelを保存しました。PDF・画像は下の一覧から原本を保存できます。",5000);}
 async function rSend(title,text,fileName,no,makeSheets,list){
@@ -3602,11 +3607,15 @@ async function rSend(title,text,fileName,no,makeSheets,list){
     for(let i=0;i<exportList.length;i++){const names=photoNames(no,i+1,exportList[i]);for(const name of names){const {blob,meta}=originals[n++];files.push(new File([blob],name,{type:meta.type}));}}
     const tab=exportList.every(r=>r.method==="法人カード")?"card":"claims",pack={title,text,files,tab};
     ui.rPrep=null;
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
-      try{await navigator.share({files,title,text});render();toast("共有しました");return;}
+    const can=fs=>!!(navigator.share&&navigator.canShare&&fs.length&&navigator.canShare({files:fs}));
+    const rest=files.slice(1),half=!can(files)&&can(rest);
+    if(can(files)||half){
+      const sp=half?{...pack,files:rest,xlsxSaved:files[0].name}:pack;
+      if(half){rSaveFile(files[0]);toast(R_XLSX_SAVED,6000)}
+      try{await navigator.share({files:sp.files,title,text});render();toast(half?"共有しました。Excelの添付を忘れずに":"共有しました",half?6000:undefined);return;}
       catch(e){if(e?.name==="AbortError"){render();return;}
         /* 押してから時間がたって共有画面を出せなかった：用意したファイルを持ったまま、もう一度押してもらう */
-        if(e?.name==="NotAllowedError"){ui.rTab=tab;ui.rReady=pack;render();toast("送る準備ができました。「共有する」を押してください。",6000);return;}}
+        if(e?.name==="NotAllowedError"){ui.rTab=tab;ui.rReady=sp;render();toast("送る準備ができました。「共有する」を押してください。",6000);return;}}
     }
     rShareFallback(pack);
   }catch(error){ui.rPrep=null;render();toast(error.message||"書き出しを完了できませんでした。元の記録は保持しています。",7000);}
@@ -7506,6 +7515,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.214",text:"Androidで精算書の「Excelと添付を送る」を押すと、Excelをスマホの「ダウンロード」に保存してから、領収書のPDF・写真を付けた送る画面を開くようにしました。送る先を選んだら、Excelを1つだけ「ダウンロード」から添付してください。"},
  {v:"1.50.213",text:"売上報告の「この月の確認（月に1回）」は、その月の数字が確定してから押せるようにしました。確定前に押した確認日は「（確定前）」と出るので、確定した数字を見てもう一度押してください。確定までは「毎日の確認」で見ます。"},
  {v:"1.50.212",text:"社長の端末の同期で、記録が変わっていない社員を読み直す間隔を12時間から7日にしました（変わった社員は今までどおりすぐ読みます）。会社の数字の書き出しで、毎回の確かめの問い合わせを1回減らしました。"},
  {v:"1.50.211",text:"指示一覧（出したタスクリクエスト）に「今すぐ確かめる」を付けました。押すと、その場で全員のタスクリクエストの返事・済みを確かめます。かかる時間の目安をボタンに出し、確かめている間は「あと約○秒」と出します。"},
