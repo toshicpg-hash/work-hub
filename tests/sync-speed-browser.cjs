@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 let playwright;try{playwright=require('playwright')}catch{playwright=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
 const root=path.resolve(__dirname,'..');
-const hook='window.SP={tabsOld(){const a=corpTabsAtAll();for(const k of Object.keys(a))a[k]-=7*3600e3},get db(){return DB},get ui(){return ui},render,save,corpRun,dataSync,setup(){gAuthorize=async()=>{G.token="synthetic";G.scope=GSCOPE+" "+DSCOPE;G.exp=Date.now()+3600000};gAuthorize();adminSync=async()=>({});corpWait=async()=>{};backupPhotos=async()=>({done:0,fail:0})}};';
+const hook='window.SP={tabsOld(ms){const a=corpTabsAtAll();for(const k of Object.keys(a))a[k]-=ms||7*3600e3},get db(){return DB},get ui(){return ui},render,save,corpRun,dataSync,setup(){gAuthorize=async()=>{G.token="synthetic";G.scope=GSCOPE+" "+DSCOPE;G.exp=Date.now()+3600000};gAuthorize();adminSync=async()=>({});corpWait=async()=>{};backupPhotos=async()=>({done:0,fail:0})}};';
 const ALL=['案件','入金','立替','情報','ToDo','指示','指示の報告','予定の共有の記録'];
 const ids=[1,2,3,4,5,6,7].map(i=>'synthetic-speed-sheet-00000000'+i);
 const staff=ids.map((id,i)=>({name:'見本 '+(i+1)+'郎',email:'s'+(i+1)+'@example.com',sheetId:id,company:'CP',role:'社員'}));
@@ -55,10 +55,13 @@ async function main(){
   for(const id of ids.slice(4))assert.equal(tabQ(id),0,id);
   assert.equal(await d.p.evaluate(()=>!!localStorage.getItem('workhub_corp_tabs_v1')&&!/見本荘/.test(localStorage.getItem('workhub_corp_tabs_v1'))),true,'only tab names are kept');
  });
- await check('v1.50.158 6時間たったら、そろっていない人だけタブの一覧を問い合わせ直す',async()=>{
+ await check('v1.50.215 そろっていない人も7時間では問い合わせ直さない（前は6時間）。7日たったら、そろっていない人だけタブの一覧を問い合わせ直す',async()=>{
+  const tabQ=id=>d.log.filter(x=>x.id===id&&x.rest===''&&x.method==='GET').length;
   await d.p.evaluate(()=>SP.tabsOld());
   d.reset();await d.p.evaluate(async()=>{await SP.corpRun()});
-  const tabQ=id=>d.log.filter(x=>x.id===id&&x.rest===''&&x.method==='GET').length;
+  for(const id of ids)assert.equal(tabQ(id),0,'7 hours: '+id);
+  await d.p.evaluate(()=>SP.tabsOld(7*86400e3));
+  d.reset();await d.p.evaluate(async()=>{await SP.corpRun()});
   for(const id of ids.slice(0,4))assert.equal(tabQ(id),0,id);
   for(const id of ids.slice(4))assert.equal(tabQ(id),1,id);
  });

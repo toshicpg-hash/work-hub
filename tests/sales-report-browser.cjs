@@ -34,7 +34,7 @@ async function google(r){
   if(rest===':batchUpdate'){const replies=[];for(const q of req.postDataJSON().requests){const sid0=Math.max(0,...f.tabs.map(x=>x.sheetId||0))+1;replies.push(q.addSheet?{addSheet:{properties:{sheetId:sid0,title:q.addSheet.properties.title}}}:{});if(q.addSheet)f.tabs.push({title:q.addSheet.properties.title,sheetId:sid0,rows:[]});if(q.updateSheetProperties){const t=f.tabs.find(x=>x.sheetId===q.updateSheetProperties.properties.sheetId);if(q.updateSheetProperties.properties.title)t.title=q.updateSheetProperties.properties.title;if(q.updateSheetProperties.properties.gridProperties)t.grid=q.updateSheetProperties.properties.gridProperties}if(q.repeatCell||q.updateDimensionProperties||q.setDataValidation){const r=(q.repeatCell||q.updateDimensionProperties||q.setDataValidation).range,t=f.tabs.find(x=>x.sheetId===r.sheetId);(t.fmt=t.fmt||[]).push(q)}}return J({replies})}
   const vm=rest.match(/^\/values\/(.+?)(:clear)?$/);
   if(vm){const t=f.tabs.find(x=>x.title===tabName(vm[1]));if(!t)return J({},400);if(vm[2]){t.rows=[];return J({})}const one=vm[1].match(/!([A-Z])(\d+)$/);if(m==='PUT'&&one&&req.postDataJSON().values.length===1&&req.postDataJSON().values[0].length===1&&typeof req.postDataJSON().values[0][0]==='boolean'){f.modified=G.mod;const r=Number(one[2])-1,c=one[1].charCodeAt(0)-65;while(t.rows.length<=r)t.rows.push([]);t.rows[r][c]=req.postDataJSON().values[0][0]===true?'TRUE':String(req.postDataJSON().values[0][0]);G.cellPuts=(G.cellPuts||[]).concat([vm[1]]);return J({})}
-   if(m==='PUT'){f.modified=G.mod;t.rows=structuredClone(req.postDataJSON().values).map(r=>{while(r.length&&r[r.length-1]==='')r.pop();return r}).filter((r,i,a)=>r.length||a.slice(i).some(x=>x.length));while(t.rows.length&&!t.rows[t.rows.length-1].length)t.rows.pop();return J({})}}
+   if(m==='PUT'){f.modified=G.mod;t.rows=structuredClone(req.postDataJSON().values).map(r=>{while(r.length&&r[r.length-1]==='')r.pop();return r}).filter((r,i,a)=>r.length||a.slice(i).some(x=>x.length));while(t.rows.length&&!t.rows[t.rows.length-1].length)t.rows.pop();return J(G.noUpdated?{}:{updatedRows:req.postDataJSON().values.length})}}
  }
  return J({},404);
 }
@@ -462,6 +462,15 @@ async function main(){
    /* v1.50.87 中身が同じなら、次の同期では今月の受注を書き直さない（時刻の列も前のまま） */
    {const before=JSON.stringify(tabOf(G.files.numcp000000000000000001,'今月の受注'));await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));
     assert.equal(JSON.stringify(tabOf(G.files.numcp000000000000000001,'今月の受注')),before,'not rewritten when unchanged');await A.p.evaluate(()=>BB.go('home'))}
+   /* v1.50.215 書き直すとき：タブの一覧は問い合わせない（前に分かっている）。書けた行数が返れば読み直さない。返らなければ今までどおり読み直す */
+   for(const noUpd of [false,true]){const id='numcp000000000000000001';G.noUpdated=noUpd;
+    await A.p.evaluate(()=>localStorage.removeItem('workhub_ord_done_v1'));G.files[id].tabs.find(x=>x.title==='今月の受注').rows=[['見本','古い']];
+    const mark=G.calls.length;await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));await A.p.evaluate(()=>BB.go('home'));
+    const mine=G.calls.slice(mark).filter(c=>String(c[2]).includes(id));
+    assert.equal(mine.filter(c=>c[1]==='GET'&&/\/v4\/spreadsheets\/[^/]+$/.test(c[2])).length,0,'no tab list asked');
+    assert.equal(mine.filter(c=>c[1]==='GET'&&/values:batchGet/.test(c[2])&&c[3].includes('今月の受注')).length,noUpd?2:1,'reads: before only, or before + check');
+    assert.equal(tabOf(G.files[id],'今月の受注').length,4,'written')}
+   G.noUpdated=false;
    const tile=await A.p.textContent('#home-orders');
    assert.match(tile,/^グループ各社売上進捗報告今月の受注（11\/9まで）/,'v1.50.110 title, then this month orders');assert.match(tile,/報告書へ ›$/,'small link at the bottom right');
    for(const co of ['CP','AT','CPY']){const [n,a]=want(co);assert.ok(tile.includes(co+n+'件'+a.toLocaleString('ja-JP')+'円'),co+' '+tile)}
