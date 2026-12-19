@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.214" title="使い方マニュアルを開く">v1.50.214・12/18更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.215" title="使い方マニュアルを開く">v1.50.215・12/19更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -4723,12 +4723,14 @@ async function ordWriteAll(sum,targets){
   const same=JSON.stringify([sum.key,sum.date,sum.upd,sum.cos]);let done={};try{done=JSON.parse(localStorage.getItem(ORD_DONE_KEY)||"{}")||{}}catch(e){}
   for(const [co,id] of map){if(seen.has(id))continue;seen.add(id);
     if(done[id]===same){n++;continue}/* v1.50.90 3社を入れられる人（専務）の書き出しも同じ */
-    try{const tabs=await sheetTabNames(id);if(!tabs.includes(ORD_TAB))await addTab(id,ORD_TAB);
-      const prev=(await sheetRead(id,[ORD_TAB]))[ORD_TAB]||[];
+    /* v1.50.215 社長（12/19「作って」：同期 80.7秒のうち今月の受注の書き出し 34.7秒）：タブの一覧は、前に「今月の受注」があると分かっていれば問い合わせない。
+       書いたあとは、Googleが返す「書けた行数」で確かめる（返らないときだけ、今までどおり読み直す） */
+    try{const known=corpTabsGet(id);if(!(known&&known.includes(ORD_TAB))){const tabs=await sheetTabNames(id);if(!tabs.includes(ORD_TAB))await addTab(id,ORD_TAB);corpTabsSet(id,[...new Set(tabs.concat(ORD_TAB))])}
+      let prev;try{prev=(await sheetRead(id,[ORD_TAB]))[ORD_TAB]||[]}catch(err){if(err.status===400)corpTabsSet(id,null);throw err}
       /* v1.50.114 社長の端末と専務の端末が同じ中身を書いている。ファイルにもう同じ中身（時刻を除く）があれば、書き直さない */
       {const o=ordParse(prev);if(o&&JSON.stringify([o.key,o.date,o.upd,o.cos])===same){n++;done[id]=same;try{localStorage.setItem(ORD_DONE_KEY,JSON.stringify(done))}catch(e){}continue}}
-      await sheetWrite(id,ORD_TAB,rows,prev);
-      const back=ordParse((await sheetRead(id,[ORD_TAB]))[ORD_TAB]||[]);if(!back||back.at!==sum.at)throw Error("書き出したあとの確認ができません");n++;
+      const res=await sheetWrite(id,ORD_TAB,rows,prev),want=Math.max(rows.length,prev.length);
+      if(!(res&&Number(res.updatedRows)>=want)){const back=ordParse((await sheetRead(id,[ORD_TAB]))[ORD_TAB]||[]);if(!back||back.at!==sum.at)throw Error("書き出したあとの確認ができません")}n++;
       done[id]=same;try{localStorage.setItem(ORD_DONE_KEY,JSON.stringify(done))}catch(e){}}
     catch(err){if(err.message==="signin")throw err;errs.push(co+"："+(err.message==="http"?(err.status===403?"書く共有がありません（見るだけ）":dMsg(err)):err.message))}}
   return {n,errs};
@@ -6270,7 +6272,9 @@ function corpTabsSet(id,tabs,keepAt){const all=corpTabsAll();if(tabs)all[id]=tab
    読み直すたびにタブの一覧を問い合わせていた。一覧を問い合わせた時刻を残し、6時間（CORP_TABS_MS）は問い合わせない。
    その間にタブが増えても読み漏らさないよう、社員の端末は同期のたびに「情報」の「タブ」の行に自分のシートのタブの一覧を書き、こちらは「情報」と一緒に読んで、増えていればそのタブだけ読み足す。
    社長の端末が「指示」タブを作ったときは、この端末の一覧に足す */
-const TABS_AT_KEY="workhub_corp_tabsat_v1",CORP_TABS_MS=6*3600e3;
+/* v1.50.215 社長（12/19「作って」：同期でタブの一覧の確かめ16回）：6時間→7日。あとから増えるタブは、社員の端末が「情報」の「タブ」の行に書き、
+   こちらは全部読むときに一緒に読んで読み足す（v1.50.158）。社長の端末が作る「指示」はこの端末の一覧に足す。そのため短い間隔で問い合わせ直す要はない */
+const TABS_AT_KEY="workhub_corp_tabsat_v1",CORP_TABS_MS=7*86400e3;
 let corpTabsAtMem=null;
 function corpTabsAtAll(){if(corpTabsAtMem)return corpTabsAtMem;try{const v=JSON.parse(localStorage.getItem(TABS_AT_KEY)||"{}");corpTabsAtMem=v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){corpTabsAtMem={}}return corpTabsAtMem}
 const corpTabsRecent=id=>Date.now()-(Number(corpTabsAtAll()[id])||0)<CORP_TABS_MS;
@@ -7515,6 +7519,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.215",text:"社長の端末の同期で、今月の受注の書き出しと社員の記録の読み込みのGoogleへの問い合わせを減らしました（タブの一覧の確かめを省く・書いたあとの読み直しを省く）。"},
  {v:"1.50.214",text:"Androidで精算書の「Excelと添付を送る」を押すと、Excelをスマホの「ダウンロード」に保存してから、領収書のPDF・写真を付けた送る画面を開くようにしました。送る先を選んだら、Excelを1つだけ「ダウンロード」から添付してください。"},
  {v:"1.50.213",text:"売上報告の「この月の確認（月に1回）」は、その月の数字が確定してから押せるようにしました。確定前に押した確認日は「（確定前）」と出るので、確定した数字を見てもう一度押してください。確定までは「毎日の確認」で見ます。"},
  {v:"1.50.212",text:"社長の端末の同期で、記録が変わっていない社員を読み直す間隔を12時間から7日にしました（変わった社員は今までどおりすぐ読みます）。会社の数字の書き出しで、毎回の確かめの問い合わせを1回減らしました。"},
