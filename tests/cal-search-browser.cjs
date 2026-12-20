@@ -64,5 +64,23 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   if(width===400&&process.env.SHOT)await p.screenshot({path:process.env.SHOT,fullPage:true});
   assert.deepEqual(errors,[]);await ctx.close();
  });
+ /* 12/20 社長「寂しいね」：専用のアイコンとアプリとして入れられる設定（CPG HUB 本体とは別） */
+ await check('予定さがしのアプリの設定とアイコン（名前・アイコン192/512/マスク用・apple-touch-icon）。CPG HUB本体の設定は別のまま',async()=>{
+  const m=JSON.parse(fs.readFileSync(path.join(root,'cal.webmanifest'),'utf8')),hub=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+  assert.equal(m.name,'予定さがし');assert.equal(m.short_name,'予定さがし');assert.equal(m.id,'/work-hub/cal.html');assert.equal(m.start_url,'/work-hub/cal.html');assert.equal(m.display,'standalone');
+  assert.equal(hub.id,'/work-hub/');assert.equal(hub.start_url,'/work-hub/');assert.equal(hub.scope,'/work-hub/');assert.notEqual(m.id,hub.id);
+  const size=f=>{const d=fs.readFileSync(path.join(root,f.split('?')[0]));return [d.readUInt32BE(16),d.readUInt32BE(20)]};
+  for(const ic of m.icons){const [w,h]=size(ic.src);assert.equal(w+'x'+h,ic.sizes,ic.src)}
+  assert.deepEqual(m.icons.map(i=>i.sizes+'/'+i.purpose),['192x192/any','512x512/any','512x512/maskable']);
+  const html=fs.readFileSync(path.join(root,'cal.html'),'utf8');assert.match(html,/<link rel="manifest" href="\.\/cal\.webmanifest">/);
+  {const t=html.match(/<link rel="apple-touch-icon" href="\.\/([^"?]+)/)[1];assert.deepEqual(size(t),[180,180])}
+  /* Chrome から見て、アプリとして入れられるか（入れられない理由がないか） */
+  const ctx=await browser.newContext();await ctx.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'text/javascript',body:''}));
+  const p=await ctx.newPage();await p.goto(origin+'/cal.html');await p.waitForTimeout(300);
+  const cdp=await ctx.newCDPSession(p);const ie=await cdp.send('Page.getInstallabilityErrors');
+  assert.deepEqual((ie.installabilityErrors||[]).map(e=>e.errorId).filter(x=>x!=='not-from-secure-origin'&&x!=='in-incognito'),[],'installable: '+JSON.stringify(ie));
+  const ma=await cdp.send('Page.getAppManifest');assert.deepEqual(ma.errors||[],[],'manifest has no errors');
+  await ctx.close();
+ });
  await browser.close();server.close();console.log('ALL PASS',results.length);
 })().catch(async e=>{console.error(e);try{await browser?.close()}catch{}server?.close();process.exit(1)});
