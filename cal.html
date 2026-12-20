@@ -43,7 +43,10 @@ ul.ev li{background:var(--surface);border:1px solid var(--line);border-radius:10
 .filt>details>summary::after{content:"たたむ ▲";margin-left:auto;font-size:13px;color:var(--muted);font-weight:400;white-space:nowrap}
 .filt>details:not([open])>summary::after{content:"ひらく ▼"}
 .filt .sum{font-weight:400;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
-.filt .in{padding:0 12px 12px}
+.filt .in{padding:0 12px 10px}
+/* 12/20 社長「ほとんど予定が見えないね」：開いたときも場所を取らないよう、言葉・カレンダーのボタンを小さく詰める */
+.filt .row{gap:6px}.filt .chip{min-height:32px;padding:2px 10px;font-size:13px}.filt .note{margin:4px 0 2px;font-size:12px}
+.filt select,.filt input[type=search],.filt button.pri{min-height:40px}
 .filt .row.cals{max-height:30vh;overflow-y:auto}
 #totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;border-radius:99px;min-height:48px;padding:6px 16px;background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #totop[hidden]{display:none}
@@ -111,14 +114,19 @@ async function search(){
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function dayKey(e){const s=e.start||{};if(s.date)return s.date;const d=new Date(s.dateTime);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function endKey(e){const s=e.start||{},en=e.end||{};if(s.date){const d=new Date((en.date||s.date)+"T00:00:00");d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}return dayKey(e)}
-function goToday(){const d=new Date();S.year=d.getFullYear();S.month=d.getMonth()+1;S.q="";S.scrollToday=true;search()}
+function goToday(){const d=new Date();S.year=d.getFullYear();S.month=d.getMonth()+1;S.q="";S.scrollToday=true;S.closeF=true;search()}
 function when(e){const s=e.start||{},en=e.end||{};
   if(s.date){const d=new Date(s.date+"T00:00:00"),last=new Date((en.date||s.date)+"T00:00:00");last.setDate(last.getDate()-1);
     const md=x=>(x.getMonth()+1)+"/"+x.getDate()+"（"+WD[x.getDay()]+"）";return md(d)+(last>d?"〜"+md(last):"")+" 終日"}
+  /* 12/20 社長：0:00〜0:00の時刻付きの予定（ToDoなど）は「終日」と出す */
+  {const a=new Date(s.dateTime),b=en.dateTime?new Date(en.dateTime):a,mid=x=>x.getHours()===0&&x.getMinutes()===0&&x.getSeconds()===0;
+   if(mid(a)&&mid(b)){const last=new Date(b);if(b>a)last.setDate(last.getDate()-1);const md=x=>(x.getMonth()+1)+"/"+x.getDate()+"（"+WD[x.getDay()]+"）";return md(a)+(last>a?"〜"+md(last):"")+" 終日"}}
   const d=new Date(s.dateTime),t=x=>String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");
   return (d.getMonth()+1)+"/"+d.getDate()+"（"+WD[d.getDay()]+"） "+t(d)+(en.dateTime?"〜"+t(new Date(en.dateTime)):"")}
 function monthOf(e){const s=e.start||{},v=s.dateTime||s.date||"";const d=new Date(s.date?v+"T00:00:00":v);return d.getMonth()+1}
 function render(){
+  /* 絞り込みの欄の開け閉めは、画面の今の形に従う（押した直後でも取りこぼさない）。さがしたときだけ閉じる */
+  {const cur=document.getElementById("filt");if(S.closeF){S.filtOpen=false;S.closeF=false}else if(cur)S.filtOpen=cur.open}
   const y0=new Date().getFullYear(),years=[];for(let y=y0+1;y>=y0-6;y--)years.push(y);
   const td=new Date();
   let html='<button class="pri start" type="button" data-act="today"'+(S.busy?' disabled':'')+'>今日（'+(td.getMonth()+1)+'/'+td.getDate()+'）の月の予定を見る</button><div style="height:12px"></div>'+
@@ -142,12 +150,13 @@ function render(){
 main.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.act==="today"){goToday();return}
   if(b.dataset.cal&&S.cals){S.seen.add(b.dataset.cal)}
-  if(b.dataset.act==="go"){S.q=document.getElementById("q").value;search();return}
-  if("quick" in b.dataset){S.q=b.dataset.quick;search();return}
+  /* 12/20 社長：「さがす」・言葉のボタン・「今日」を押したら、絞り込みの欄をたたんで予定を広く見せる（押せば開く） */
+  if(b.dataset.act==="go"){S.q=document.getElementById("q").value;S.closeF=true;search();return}
+  if("quick" in b.dataset){S.q=b.dataset.quick;S.closeF=true;search();return}
   if(b.dataset.cal){const id=b.dataset.cal;S.off.has(id)?S.off.delete(id):S.off.add(id);savePref();if(S.res)search();else render();return}
 });
 main.addEventListener("change",e=>{if(e.target.id==="year"){S.year=Number(e.target.value);if(S.res)search()}if(e.target.id==="month"){S.month=Number(e.target.value);if(S.res)search()}});
-main.addEventListener("keydown",e=>{if(e.target.id==="q"&&e.key==="Enter"){e.preventDefault();S.q=e.target.value;search()}});
+main.addEventListener("keydown",e=>{if(e.target.id==="q"&&e.key==="Enter"){e.preventDefault();S.q=e.target.value;S.closeF=true;search()}});
 main.addEventListener("toggle",e=>{if(e.target.id==="filt")S.filtOpen=e.target.open},true);
 /* いちばん上へ（右下）。少し下に送ったら出す */
 const topBtn=document.createElement("button");topBtn.id="totop";topBtn.type="button";topBtn.textContent="↑ いちばん上へ";topBtn.hidden=true;document.body.appendChild(topBtn);
