@@ -36,6 +36,17 @@ ul.ev li{background:var(--surface);border:1px solid var(--line);border-radius:10
 .s{font-size:13px;color:var(--muted)}
 .today{border-color:var(--accent);border-width:2px}.tag{display:inline-block;background:var(--accent);color:var(--accent-fg);border-radius:99px;font-size:12px;padding:0 8px;margin-left:6px;vertical-align:middle}
 .start{width:100%;min-height:56px;font-size:18px}
+.filt{position:sticky;top:var(--hd,49px);z-index:1;background:var(--bg);padding-bottom:4px;margin:0 0 8px}
+.filt>details{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.filt>details>summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+.filt>details>summary::-webkit-details-marker{display:none}
+.filt>details>summary::after{content:"たたむ ▲";margin-left:auto;font-size:13px;color:var(--muted);font-weight:400;white-space:nowrap}
+.filt>details:not([open])>summary::after{content:"ひらく ▼"}
+.filt .sum{font-weight:400;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.filt .in{padding:0 12px 12px}
+.filt .row.cals{max-height:30vh;overflow-y:auto}
+#totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;border-radius:99px;min-height:48px;padding:6px 16px;background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#totop[hidden]{display:none}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 </style>
 </head>
@@ -53,9 +64,12 @@ const API="https://www.googleapis.com/calendar/v3/";
 const QUICK=["ゴルフ","温泉","神社","沖縄","会議"];
 /* 端末に残すのは「どのカレンダーを外したか」だけ（予定の中身は残さない） */
 const PREF_KEY="calsearch_pref_v1";
-const S={token:"",exp:0,cals:null,off:new Set(),year:new Date().getFullYear(),month:new Date().getMonth()+1,scrollToday:false,q:"",busy:false,err:"",res:null};
-try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");if(Array.isArray(p.off))S.off=new Set(p.off.map(String))}catch(e){}
-const savePref=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify({off:[...S.off]}))}catch(e){}};
+/* 12/20 社長（「1年分スクロールしないと選べないのは不便」→作って）：最初は「CPG HUB」の共有カレンダー（社員みんなの予定）を外した形で出す。
+   一度でも入れたり外したりしたカレンダーは、今までどおり端末に覚えた選びに従う（seen） */
+const OFF_FIRST=["CPG HUB"];
+const S={filtOpen:true,seen:new Set(),token:"",exp:0,cals:null,off:new Set(),year:new Date().getFullYear(),month:new Date().getMonth()+1,scrollToday:false,q:"",busy:false,err:"",res:null};
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");if(Array.isArray(p.off))S.off=new Set(p.off.map(String));if(Array.isArray(p.seen))S.seen=new Set(p.seen.map(String))}catch(e){}
+const savePref=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify({off:[...S.off],seen:[...S.seen]}))}catch(e){}};
 const h=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const WD="日月火水木金土";
 const main=document.getElementById("main");
@@ -78,6 +92,7 @@ async function loadCals(){
   const out=[];let pt="";do{const j=await api("users/me/calendarList?minAccessRole=owner&maxResults=250"+(pt?"&pageToken="+encodeURIComponent(pt):""));
     for(const c of j.items||[])if(c.accessRole==="owner"&&!c.deleted)out.push({id:c.id,name:c.summaryOverride||c.summary||c.id,color:c.backgroundColor||"#888",primary:!!c.primary});pt=j.nextPageToken||""}while(pt);
   out.sort((a,b)=>(b.primary-a.primary)||a.name.localeCompare(b.name,"ja"));S.cals=out;
+  let ch=false;for(const c of out)if(!S.seen.has(c.id)){S.seen.add(c.id);ch=true;if(OFF_FIRST.includes(c.name))S.off.add(c.id)}if(ch)savePref();
 }
 async function search(){
   if(S.busy)return;S.busy=true;S.err="";render();
@@ -106,13 +121,14 @@ function monthOf(e){const s=e.start||{},v=s.dateTime||s.date||"";const d=new Dat
 function render(){
   const y0=new Date().getFullYear(),years=[];for(let y=y0+1;y>=y0-6;y--)years.push(y);
   const td=new Date();
-  let html='<button class="pri start" type="button" data-act="today"'+(S.busy?' disabled':'')+'>今日（'+(td.getMonth()+1)+'/'+td.getDate()+'）の月の予定を見る</button><div style="height:12px"></div><div class="panel"><div class="row"><label for="year">年</label><select id="year">'+years.map(y=>'<option value="'+y+'"'+(y===S.year?' selected':'')+'>'+y+'年</option>').join("")+'</select>'+
+  let html='<button class="pri start" type="button" data-act="today"'+(S.busy?' disabled':'')+'>今日（'+(td.getMonth()+1)+'/'+td.getDate()+'）の月の予定を見る</button><div style="height:12px"></div>'+
+    '<div class="filt"><details id="filt"'+(S.filtOpen?' open':'')+'><summary>絞り込み<span class="sum">'+h(S.year+'年'+(S.month?S.month+'月':'')+(S.q?'・「'+S.q+'」':'')+(S.cals?'・カレンダー '+S.cals.filter(c=>!S.off.has(c.id)).length+'/'+S.cals.length:''))+'</span></summary><div class="in"><div class="row"><label for="year">年</label><select id="year">'+years.map(y=>'<option value="'+y+'"'+(y===S.year?' selected':'')+'>'+y+'年</option>').join("")+'</select>'+
     '<select id="month" aria-label="月"><option value="0"'+(S.month?'':' selected')+'>全部の月</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'"'+(S.month===i+1?' selected':'')+'>'+(i+1)+'月</option>').join("")+'</select>'+
     '<input id="q" type="search" placeholder="言葉（ゴルフ など）" value="'+h(S.q)+'" aria-label="さがす言葉" enterkeyhint="search">'+
     '<button class="pri" type="button" data-act="go"'+(S.busy?' disabled':'')+'>'+(S.busy?'さがしています…':'さがす')+'</button></div>'+
     '<div class="row" style="margin-top:8px">'+QUICK.map(w=>'<button class="chip" type="button" data-quick="'+h(w)+'" aria-pressed="'+(S.q===w)+'">'+h(w)+'</button>').join("")+(S.q?'<button class="chip" type="button" data-quick="">言葉なし</button>':'')+'</div>';
-  if(S.cals)html+='<p class="note">カレンダー（押すと入れる・外す）</p><div class="row">'+S.cals.map(c=>'<button class="chip" type="button" data-cal="'+h(c.id)+'" aria-pressed="'+!S.off.has(c.id)+'"><span class="dot" style="background:'+h(c.color)+'"></span>'+h(c.primary?"メイン":c.name)+'</button>').join("")+'</div>';
-  html+='<p class="note">見るだけです。予定はGoogleカレンダーからその場で読み、ここには残しません。</p></div>';
+  if(S.cals)html+='<p class="note">カレンダー（押すと入れる・外す）</p><div class="row cals">'+S.cals.map(c=>'<button class="chip" type="button" data-cal="'+h(c.id)+'" aria-pressed="'+!S.off.has(c.id)+'"><span class="dot" style="background:'+h(c.color)+'"></span>'+h(c.primary?"メイン":c.name)+'</button>').join("")+'</div>';
+  html+='<p class="note">見るだけです。予定はGoogleカレンダーからその場で読み、ここには残しません。</p></div></details></div>';
   if(S.err)html+='<div class="panel err" role="alert">'+h(S.err)+'</div>';
   if(S.res){const name=id=>{const c=S.cals.find(x=>x.id===id);return c?(c.primary?"メイン":c.name):""};
     html+='<p class="count" role="status">'+S.year+'年'+(S.month?S.month+'月':'')+(S.q?'・「'+h(S.q)+'」':'')+'：'+S.res.length+'件</p>';
@@ -125,12 +141,20 @@ function render(){
 }
 main.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.act==="today"){goToday();return}
+  if(b.dataset.cal&&S.cals){S.seen.add(b.dataset.cal)}
   if(b.dataset.act==="go"){S.q=document.getElementById("q").value;search();return}
   if("quick" in b.dataset){S.q=b.dataset.quick;search();return}
   if(b.dataset.cal){const id=b.dataset.cal;S.off.has(id)?S.off.delete(id):S.off.add(id);savePref();if(S.res)search();else render();return}
 });
 main.addEventListener("change",e=>{if(e.target.id==="year"){S.year=Number(e.target.value);if(S.res)search()}if(e.target.id==="month"){S.month=Number(e.target.value);if(S.res)search()}});
 main.addEventListener("keydown",e=>{if(e.target.id==="q"&&e.key==="Enter"){e.preventDefault();S.q=e.target.value;search()}});
+main.addEventListener("toggle",e=>{if(e.target.id==="filt")S.filtOpen=e.target.open},true);
+/* いちばん上へ（右下）。少し下に送ったら出す */
+const topBtn=document.createElement("button");topBtn.id="totop";topBtn.type="button";topBtn.textContent="↑ いちばん上へ";topBtn.hidden=true;document.body.appendChild(topBtn);
+topBtn.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+const onScroll=()=>{topBtn.hidden=window.scrollY<300};window.addEventListener("scroll",onScroll,{passive:true});
+/* 絞り込みは見出しのすぐ下に止める */
+const setHd=()=>document.documentElement.style.setProperty("--hd",document.querySelector("header").offsetHeight+"px");window.addEventListener("resize",setHd);setHd();
 render();
 </script>
 </body>
