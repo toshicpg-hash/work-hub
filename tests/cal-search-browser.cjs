@@ -28,8 +28,9 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
    return r.continue()});
   const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.setFixedTime(new Date('2026-12-20T00:00:00+09:00'));await p.goto(origin+'/cal.html');
-  assert.equal(await p.title(),'予定さがし');assert.match(await p.textContent('main'),/年と言葉を選んで「さがす」を押してください/);
-  await p.selectOption('#year','2026');await p.click('[data-quick="ゴルフ"]');await p.waitForFunction(()=>/件/.test(document.querySelector('.count')?.textContent||''));
+  assert.equal(await p.title(),'予定さがし');assert.match(await p.textContent('main'),/今日（12\/20）の月の予定を見る/);
+  assert.equal(await p.inputValue('#month'),'12','the month starts at this month');
+  await p.selectOption('#year','2026');await p.selectOption('#month','0');await p.click('[data-quick="ゴルフ"]');await p.waitForFunction(()=>/件/.test(document.querySelector('.count')?.textContent||''));
   let t=await p.textContent('main');
   assert.match(t,/2026年・「ゴルフ」：2件/);assert.match(t,/1月.*1\/5（月） 07:00〜08:00ゴルフ練習（見本）/s);assert.match(t,/5月.*5\/10（日） 終日見本ゴルフコンペGOLF・見本カントリー/s);
   assert.doesNotMatch(t,/社員の予定|取り消した予定/);
@@ -40,6 +41,10 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   assert.equal(await p.evaluate(()=>localStorage.getItem('calsearch_pref_v1')),JSON.stringify({off:['golf-cal@example.com']}),'only the hidden calendars are kept');
   await p.click('[data-cal="golf-cal@example.com"]');await p.click('[data-quick=""]');await p.waitForFunction(()=>/2026年：3件/.test(document.querySelector('.count')?.textContent||''));
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,'no horizontal overflow');
+  /* 12/20 社長「今日をスタートページに」：今日の月を出し、今日の予定に「今日」 */
+  await p.clock.setFixedTime(new Date('2026-05-10T09:00:00+09:00'));await p.reload();await p.click('[data-act=today]');
+  await p.waitForFunction(()=>/2026年5月：1件/.test(document.querySelector('.count')?.textContent||''));
+  assert.match(await p.textContent('li.today'),/5\/10（日） 終日今日見本ゴルフコンペ/);assert.equal(await p.inputValue('#month'),'5');
   if(width===400&&process.env.SHOT)await p.screenshot({path:process.env.SHOT,fullPage:true});
   assert.deepEqual(errors,[]);await ctx.close();
  });
