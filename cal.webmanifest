@@ -10,8 +10,8 @@
   "theme_color": "#0b6b72",
   "description": "社長専用・見るだけの予定さがし（Googleカレンダーを年・月・言葉で絞り込む）。",
   "icons": [
-    {"src": "./cal-icon-192.png?v=9610ed1034cc", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "./cal-icon-512.png?v=6629d7efee07", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "./cal-icon-maskable-512.png?v=e73b7863747f", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "./cal-icon-192.png?v=71367562f777", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./cal-icon-512.png?v=3d753d9af26f", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./cal-icon-maskable-512.png?v=e6a5fb358fdd", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
