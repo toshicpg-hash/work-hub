@@ -1,0 +1,47 @@
+/* v1.50.216 予定さがし（cal.html・社長専用・見るだけ）。Synthetic fixtures only（架空のカレンダーと予定）。Googleには実際に問い合わせない */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+let pw;try{pw=require('playwright')}catch{pw=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')}
+const root=path.resolve(__dirname,'..');
+const CALS=[{id:'me@example.com',summary:'me@example.com',primary:true,accessRole:'owner',backgroundColor:'#3366cc'},
+ {id:'golf-cal@example.com',summary:'GOLF',accessRole:'owner',backgroundColor:'#33aa55'},
+ {id:'staff-cal@example.com',summary:'見本 社員',accessRole:'reader',backgroundColor:'#999999'}];
+const EVENTS={'me@example.com':[{summary:'見本の会議',start:{dateTime:'2026-03-02T10:00:00+09:00'},end:{dateTime:'2026-03-02T11:00:00+09:00'}}],
+ 'golf-cal@example.com':[{summary:'見本ゴルフコンペ',location:'見本カントリー',start:{date:'2026-05-10'},end:{date:'2026-05-11'}},{summary:'ゴルフ練習（見本）',start:{dateTime:'2026-01-05T07:00:00+09:00'},end:{dateTime:'2026-01-05T08:00:00+09:00'}},{summary:'取り消した予定',status:'cancelled',start:{date:'2026-06-01'},end:{date:'2026-06-02'}}],
+ 'staff-cal@example.com':[{summary:'社員の予定（出してはいけない）',start:{date:'2026-04-01'},end:{date:'2026-04-02'}}]};
+const GIS="window.google={accounts:{oauth2:{initTokenClient(cfg){return {requestAccessToken(){setTimeout(()=>cfg.callback({access_token:'tok',expires_in:3600}),5)}}}}}};";
+let server,browser,origin;const results=[];
+async function check(name,fn){await fn();results.push(name);console.log('PASS',name)}
+(async()=>{
+ server=http.createServer((req,res)=>{const f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>{if(e)return res.writeHead(404).end();res.setHeader('content-type','text/html');res.end(b)})}).listen(0,'127.0.0.1');
+ await new Promise(r=>server.once('listening',r));origin='http://127.0.0.1:'+server.address().port;
+ browser=await pw.chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+ for(const width of [400,360])await check('年・言葉・カレンダーで絞り込み、本人が持ち主のカレンダーだけを見るだけで出す '+width+'px',async()=>{
+  const ctx=await browser.newContext({viewport:{width,height:900},timezoneId:'Asia/Tokyo',locale:'ja-JP'});const calls=[];
+  await ctx.route('**/*',async r=>{const u=new URL(r.request().url());const J=o=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});
+   if(u.hostname==='accounts.google.com')return r.fulfill({contentType:'text/javascript',body:GIS});
+   if(u.hostname==='www.googleapis.com'){calls.push([r.request().method(),u.pathname,u.search]);
+    if(u.pathname.endsWith('/users/me/calendarList'))return J({items:CALS.filter(c=>u.searchParams.get('minAccessRole')!=='owner'||c.accessRole==='owner')});
+    const m=u.pathname.match(/calendars\/([^/]+)\/events$/);if(m){const id=decodeURIComponent(m[1]),q=u.searchParams.get('q')||'',a=Date.parse(u.searchParams.get('timeMin')),z=Date.parse(u.searchParams.get('timeMax')),at=e=>Date.parse(e.start.dateTime||e.start.date+'T00:00:00+09:00');
+     return J({items:(EVENTS[id]||[]).filter(e=>(!q||(e.summary+(e.location||'')).includes(q))&&at(e)>=a&&at(e)<z)})}
+    return r.fulfill({status:404,body:'{}'})}
+   return r.continue()});
+  const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.clock.setFixedTime(new Date('2026-12-20T00:00:00+09:00'));await p.goto(origin+'/cal.html');
+  assert.equal(await p.title(),'予定さがし');assert.match(await p.textContent('main'),/年と言葉を選んで「さがす」を押してください/);
+  await p.selectOption('#year','2026');await p.click('[data-quick="ゴルフ"]');await p.waitForFunction(()=>/件/.test(document.querySelector('.count')?.textContent||''));
+  let t=await p.textContent('main');
+  assert.match(t,/2026年・「ゴルフ」：2件/);assert.match(t,/1月.*1\/5（月） 07:00〜08:00ゴルフ練習（見本）/s);assert.match(t,/5月.*5\/10（日） 終日見本ゴルフコンペGOLF・見本カントリー/s);
+  assert.doesNotMatch(t,/社員の予定|取り消した予定/);
+  assert.ok(!calls.some(c=>c[1].includes('staff-cal')),'staff calendars are never read');assert.ok(calls.every(c=>c[0]==='GET'),'read only');
+  /* カレンダーを外すと、その分は読まない・出さない */
+  await p.click('[data-cal="golf-cal@example.com"]');await p.waitForFunction(()=>/：0件/.test(document.querySelector('.count')?.textContent||''));
+  assert.match(await p.textContent('main'),/当てはまる予定はありません/);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('calsearch_pref_v1')),JSON.stringify({off:['golf-cal@example.com']}),'only the hidden calendars are kept');
+  await p.click('[data-cal="golf-cal@example.com"]');await p.click('[data-quick=""]');await p.waitForFunction(()=>/2026年：3件/.test(document.querySelector('.count')?.textContent||''));
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,'no horizontal overflow');
+  if(width===400&&process.env.SHOT)await p.screenshot({path:process.env.SHOT,fullPage:true});
+  assert.deepEqual(errors,[]);await ctx.close();
+ });
+ await browser.close();server.close();console.log('ALL PASS',results.length);
+})().catch(async e=>{console.error(e);try{await browser?.close()}catch{}server?.close();process.exit(1)});
