@@ -34,7 +34,7 @@ async function main(){
   const {c,p,errors}=await page(width,staffSetup);
   const t=await banner(p);assert.match(t,/新しいタスクリクエストが届いています1件今日届いた会議資料の確認（テスト）（押すと指示一覧で見られます）/);
   assert.doesNotMatch(t,/前に届いた|済んだ/);
-  const firstTop=await p.evaluate(()=>{const b=document.getElementById('home-newreq'),s=document.getElementById('home-sync');return !!b&&!!s&&(b.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)>0});assert.ok(firstTop,'above the sync button');
+  const firstTop=await p.evaluate(()=>{const b=document.getElementById('home-newreq'),s=document.getElementById('home-sync');return !!b&&!!s&&(s.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)>0});assert.ok(firstTop,'v1.50.218 just below the sync button (the sync button stays first)');
   if(width===400&&process.env.SHOT){await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:process.env.SHOT})}
   await p.click('#home-newreq');await p.waitForFunction(()=>/指示一覧/.test(document.querySelector('main h2')?.textContent||''));
   const news=await p.evaluate(()=>[...document.querySelectorAll('.req-new')].filter(x=>x.offsetParent).map(x=>x.parentElement.textContent));
