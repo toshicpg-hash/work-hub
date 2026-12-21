@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3a40">
 <meta name="referrer" content="no-referrer">
-<title>CPG HUB</title>
-<meta name="application-name" content="CPG HUB">
+<title>PG HUB</title>
+<meta name="application-name" content="PG HUB">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./work-hub-icon-192.png?v=9f230a65fac4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=179722669fe6">
@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.222" title="使い方マニュアルを開く">v1.50.222・12/22更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.223" title="使い方マニュアルを開く">v1.50.223・12/22更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -802,7 +802,7 @@ let upgraded=false;
 if(!DB||!Array.isArray(DB.cases))DB=emptyDB();
 else{upgraded=DB.schemaVersion!==SCHEMA_VERSION;upgrade(DB)}
 /* The failure toast is deferred so it replaces the success toast the same handler shows after save() */
-const save=()=>{if(caseSaveGuard())return false;if(loadBlocked){manualStorageNotice("この端末の前の記録を読めず、控えにも移せなかったため、上書きしないように保存を止めています。何も操作せず、管理者に知らせてください。");return false}try{if(localStorage.getItem(KEY)!==dbPersistedRaw){manualStorageNotice("別のCPG HUB画面で記録が更新されました。古い内容で上書きしないため保存を止めています。入力を控え、ほかの画面を閉じて再読み込みしてください。");return false}const next=JSON.stringify(DB);localStorage.setItem(KEY,next);if(localStorage.getItem(KEY)!==next){manualStorageNotice("保存後の内容を確認できません。再保存せず、入力を控えて最新の記録を確認してください。");return false}dbPersistedRaw=next;try{localStorage.setItem(META_KEY,JSON.stringify({savedAt:new Date().toISOString(),bytes:next.length,admin:!!(DB.settings&&DB.settings.data&&DB.settings.data.admin),sheet:!!(DB.settings&&DB.settings.data&&DB.settings.data.sheetId),cases:DB.cases.length,persisted:storagePersist}))}catch(e){}return true}catch(e){setTimeout(()=>toast("保存できませんでした。端末の空き容量やブラウザの設定を確認してください",6000),0);return false}};
+const save=()=>{if(caseSaveGuard())return false;if(loadBlocked){manualStorageNotice("この端末の前の記録を読めず、控えにも移せなかったため、上書きしないように保存を止めています。何も操作せず、管理者に知らせてください。");return false}try{if(localStorage.getItem(KEY)!==dbPersistedRaw){manualStorageNotice("別のPG HUB画面で記録が更新されました。古い内容で上書きしないため保存を止めています。入力を控え、ほかの画面を閉じて再読み込みしてください。");return false}const next=JSON.stringify(DB);localStorage.setItem(KEY,next);if(localStorage.getItem(KEY)!==next){manualStorageNotice("保存後の内容を確認できません。再保存せず、入力を控えて最新の記録を確認してください。");return false}dbPersistedRaw=next;try{localStorage.setItem(META_KEY,JSON.stringify({savedAt:new Date().toISOString(),bytes:next.length,admin:!!(DB.settings&&DB.settings.data&&DB.settings.data.admin),sheet:!!(DB.settings&&DB.settings.data&&DB.settings.data.sheetId),cases:DB.cases.length,persisted:storagePersist}))}catch(e){}return true}catch(e){setTimeout(()=>toast("保存できませんでした。端末の空き容量やブラウザの設定を確認してください",6000),0);return false}};
 if(upgraded)save();
 const photos={};
 const ui={view:"home",caseId:null,q:"",type:"all",showEnded:false,tTantou:"all",tPeriod:"week",csv:false,calMonth:todayS().slice(0,7),calDay:todayS(),calView:"week"};
@@ -1408,7 +1408,7 @@ function loadProblemBanner(){
        Googleとの同期の控え（workhub_gcal_last_v1 など）は、記録が消えたあとでも、ログインや同期をすると新しく作られるので、決め手にしない */
     '<p class="note" style="margin:0">'+(p.meta&&p.meta.savedAt?'記録を保存したときのメモは残っているので、ブラウザのデータ全体が消えたのではなく、この端末の記録だけが見つからない状態です。'
       :p.keys.length?'Googleとの同期の控えなどは残っています（'+p.keys.length+'件）。ただし、この控えは記録が消えたあとでも、ログインや同期をすると新しく作られるため、ブラウザのデータ全体が消えたのかどうかは、ここからは分かりません。'
-      :'ほかのCPG HUBのデータも残っていません。')+'</p>';
+      :'ほかのPG HUBのデータも残っていません。')+'</p>';
   return '<section class="sec" id="load-problem"><div class="banner" role="alert" style="display:flex;flex-direction:column;gap:6px">'+body+
     '<p class="note" style="margin:0">初期設定のボタンや同期は押さずに、管理者に知らせてください。</p>'+
     '<p class="note" style="margin:0">社長の方へ：この端末を社長の端末にするときは、「Googleとまとめて同期」を押して社長のアカウントでログインしてください。社長の端末にする案内に変わります（記録シートにつないでいない端末の同期は、シートに何も書きません）。</p></div></section>';
@@ -1734,7 +1734,7 @@ function gcalPreview(c){
 /* 「経理に入金確認を依頼」: a message listing unpaid cases (ID, property, room, 請求先, amounts, dates only — never memo or symptom) to send by LINE or mail */
 const acctList=()=>DB.cases.filter(unpaid).sort((a,b)=>lateDays(b)-lateDays(a)||(a.payDue||"").localeCompare(b.payDue||""));
 function acctText(list){
-  return ['入金確認のお願い（'+md(todayS())+' CPG HUB）','請求済みで、入金がまだ確認できていない案件です。入金があれば、受付番号と入金日・入金額を教えてください。',
+  return ['入金確認のお願い（'+md(todayS())+' PG HUB）','請求済みで、入金がまだ確認できていない案件です。入金があれば、受付番号と入金日・入金額を教えてください。',
     ...list.map((c,i)=>{const paid=paidSum(c),late=lateDays(c);return [
       '',(i+1)+'. '+c.id+' '+c.property+' '+c.room,
       '　請求先：'+c.billTo,
@@ -2213,7 +2213,7 @@ function manualTodoClose(){if(manualTodoSaving)return;if(manualTodoSession){cons
 function manualTodoDownload(draft){if(!manualTodoSession)return;try{const value=draft?{format:"workhub-manual-todo-draft-v1",id:manualTodoSession.id,fields:manualTodoInputs(),original:manualTodoSession.before,at:new Date().toISOString()}:{format:"workhub-manual-todo-before-v1",id:manualTodoSession.id,before:manualTodoSession.before,beforeRaw:manualTodoSession.beforeRaw,at:new Date().toISOString()};const blob=new Blob([JSON.stringify(value,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="CPG-HUB-ToDo-"+(draft?"draft-":"before-")+new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"})+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch{document.getElementById("manualTodoStatus").textContent="控えファイルを保存できませんでした。入力内容は残しています。空き容量やダウンロードの設定を確認してください。";}}
 async function manualTodoSave(){if(manualTodoSaving||!manualTodoSession)return;if(manualTodoBusy()){document.getElementById("manualTodoStatus").textContent="同期などの処理中です。終了してから保存してください。入力は残しています。";return}const input=manualTodoInputs(),session=manualTodoSession;manualTodoSaving=true;const button=document.getElementById("manualTodoSave"),status=document.getElementById("manualTodoStatus");button.disabled=true;status.textContent="最新の記録と編集前の控えを照合しています…";try{const commit=()=>{if(manualTodoBusy())throw Error("ほかの処理中のため保存していません。入力は残しています。");return lockedAdopt(manualTodoApi().commit(localStorage,KEY,session,input,{operationId:crypto.randomUUID(),at:new Date().toISOString()}));};const result=navigator.locks?.request?await navigator.locks.request(KEY+":manual-todo-edit",commit):commit();if(manualTodoSession!==session)throw Error("編集画面が変わりました。最新の記録を確認してください。");document.getElementById("manualTodoStorageNotice").hidden=true;manualTodoSession=null;document.getElementById("manualTodoEditor").close();render();toast(result.changed?(result.proofSaved?"同じToDoを更新し、保存内容を読み戻して確認しました。完了状態は保持しています。":"ToDoの保存・読み戻しは確認済みです。履歴の確認記録だけ保存できませんでした。編集前の控えは残っています。") :"変更はありません。元の記録を保持しています。",6500);}catch(error){status.textContent=error.message;if(error.mayHaveSaved)status.textContent+=" 入力を控えてから画面を閉じ、再読み込みで確認してください。";manualTodoHistoryRender();}finally{manualTodoSaving=false;button.disabled=false;}}
 document.getElementById("manualTodoEditor").addEventListener("cancel",e=>{e.preventDefault();manualTodoClose();});
-window.addEventListener?.("storage",e=>{if(e.key!==KEY)return;manualStorageNotice("別のCPG HUB画面で記録が更新されました。入力を控え、最新の記録を確認してください。");if(manualTodoSession)document.getElementById("manualTodoStatus").textContent="別の画面で更新がありました。入力は残しています。保存時にこのToDoの最新状態を照合します。";});
+window.addEventListener?.("storage",e=>{if(e.key!==KEY)return;manualStorageNotice("別のPG HUB画面で記録が更新されました。入力を控え、最新の記録を確認してください。");if(manualTodoSession)document.getElementById("manualTodoStatus").textContent="別の画面で更新がありました。入力は残しています。保存時にこのToDoの最新状態を照合します。";});
 
 
 /* Owner-device correction of the case identity only; financial and progress fields stay intact. */
@@ -6191,7 +6191,7 @@ function calShareBox(){
  if(c.stage==="confirm")body=c.targets.length?'<p style="margin:0"><b>次の人に、あなたの予定を共有します。</b>よければ「この人たちに共有する」を押してください（Googleから、カレンダーの共有の許可を求められます）。</p><ul class="cs-list">'+c.targets.map(t=>'<li><b>'+h(t.name)+'</b>（'+h(t.role)+'）<br><span class="note">'+h(t.email)+'</span>　見るだけ</li>').join("")+'</ul><div class="row"><button class="btn pri" type="button" data-act="csrun"'+busy+'>この人たちに共有する</button><button class="btn" type="button" data-act="cscancel"'+busy+'>やめる</button></div>':
   '<p style="margin:0">共有する相手がいません（社長の端末で決めた共有先が空です）。</p><div class="row"><button class="btn" type="button" data-act="cscancel">閉じる</button></div>';
  else if(c.stage==="done")body='<ul class="cs-list" role="status">'+c.results.map(x=>'<li class="'+(x.result==="失敗"||x.result==="結果を確認できません"?'ng':'ok')+'"><b>'+h(x.name)+'</b>：'+h(x.result)+(x.why?'（'+h(x.why)+'）':'')+'<br><span class="note">'+h(x.email)+'</span></li>').join("")+'</ul>'+
-  '<p class="note" style="margin:0">共有された人の側でも、Googleカレンダーにあなたのカレンダーを追加し、CPG HUB の「Googleカレンダー連携」でチェックして、「仕事用カレンダーの対応設定」をしてもらう必要があります（社長向けマニュアルの「社員を追加する」）。</p>'+(c.recErr?'<p class="note" style="margin:0;color:var(--red)">記録シートに共有の記録を書けませんでした（'+h(c.recErr)+'）。共有はできています。次の同期のあとに、もう一度押してください。</p>':'')+'<div class="row"><button class="btn" type="button" data-act="cscancel">閉じる</button></div>';
+  '<p class="note" style="margin:0">共有された人の側でも、Googleカレンダーにあなたのカレンダーを追加し、PG HUB の「Googleカレンダー連携」でチェックして、「仕事用カレンダーの対応設定」をしてもらう必要があります（社長向けマニュアルの「社員を追加する」）。</p>'+(c.recErr?'<p class="note" style="margin:0;color:var(--red)">記録シートに共有の記録を書けませんでした（'+h(c.recErr)+'）。共有はできています。次の同期のあとに、もう一度押してください。</p>':'')+'<div class="row"><button class="btn" type="button" data-act="cscancel">閉じる</button></div>';
  else body=(c.err?'<p role="alert" style="margin:0;color:var(--red)">'+h(c.err)+'</p>':'')+'<div class="row"><button class="btn pri" type="button" data-act="csload"'+busy+'>'+(c.busy?'読み込み中…':'予定を共有する相手を確かめる')+'</button></div>';
  return '<div class="cs-box">'+head+body+lastL+'</div>';
 }
@@ -7738,6 +7738,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.223",text:"アプリの名前を「CPG HUB」から「PG HUB」に変えました。使い方と記録はそのままです。Googleドライブのファイルと共有カレンダーの名前は「CPG HUB」のままです。iPhoneのホーム画面の名前は、追加し直すと変わります。"},
  {v:"1.50.222",text:"社長の端末から出すタスクリクエストに「毎月くり返す」を付けられるようにしました。毎月、期限と同じ日までの分が、期限の3日前に自動で届きます（社長が「くり返しをやめる」を押すまで）。"},
  {v:"1.50.221",text:"売上報告の「この月の確認（月に1回）」：確定する前に押したGMの端末で、確定後にもう一度押すボタンが出なかったのを直しました。開き直して、もう一度押してください。"},
  {v:"1.50.220",text:"「2台で使う（スマホとPC）」の試用の前に、心配なところを直しました。2台で同じ番号が付かないように、端末ごとに番号を取っておきます。もう1台で撮った領収書の写真も見られます。開いたときは「入力の前に同期を」と出ます。2台目として加わるときは、その端末の記録をもう1台の記録で置き換えます。"},

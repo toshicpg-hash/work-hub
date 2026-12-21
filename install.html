@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3a40">
 <meta name="referrer" content="no-referrer">
-<title>CPG HUBをインストール</title>
+<title>PG HUBをインストール</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./work-hub-icon-192.png?v=9f230a65fac4">
 <style>
@@ -22,11 +22,11 @@ a{border:1px solid var(--line);color:var(--accent);text-decoration:none;margin-t
 <body>
 <main>
 <img src="./work-hub-icon-192.png?v=9f230a65fac4" alt="" width="96" height="96">
-<h1>CPG HUBをインストール</h1>
-<p>ホーム画面の専用アイコンからCPG HUBを開けるようにします。AndroidではChromeでこのページを開いてください。</p>
-<button id="installButton" type="button" disabled>CPG HUBをインストール</button>
+<h1>PG HUBをインストール</h1>
+<p>ホーム画面の専用アイコンからPG HUBを開けるようにします。AndroidではChromeでこのページを開いてください。</p>
+<button id="installButton" type="button" disabled>PG HUBをインストール</button>
 <p id="installStatus" role="status" aria-live="polite">ブラウザがインストールを開始できるか確認しています。</p>
-<a href="./">CPG HUBを開く</a>
+<a href="./">PG HUBを開く</a>
 <small>このページでは、保存済みのデータや設定を変更しません。</small>
 </main>
 <script>
@@ -38,7 +38,7 @@ a{border:1px solid var(--line);color:var(--accent);text-decoration:none;margin-t
   let offer = null, pending = false, installed = false;
   function render(message) {
     button.disabled = pending || installed || standalone.matches || !offer;
-    status.textContent = standalone.matches ? 'CPG HUBはアプリの画面で開いています。' : message;
+    status.textContent = standalone.matches ? 'PG HUBはアプリの画面で開いています。' : message;
   }
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
@@ -49,7 +49,7 @@ a{border:1px solid var(--line);color:var(--accent);text-decoration:none;margin-t
   window.addEventListener('appinstalled', () => {
     installed = true;
     offer = null;
-    render('ブラウザからインストール完了の通知が届きました。ホーム画面のCPG HUBを確認してください。');
+    render('ブラウザからインストール完了の通知が届きました。ホーム画面のPG HUBを確認してください。');
   });
   standalone.addEventListener('change', () => render(offer
     ? 'ボタンを押すと、Chromeのインストール確認が開きます。'
@@ -66,9 +66,9 @@ a{border:1px solid var(--line);color:var(--accent);text-decoration:none;margin-t
       const choice = await current.userChoice;
       message = choice && choice.outcome === 'accepted'
         ? 'インストールを受け付けました。完了通知を待っています。'
-        : 'インストールは見送りました。CPG HUBは引き続き利用できます。';
+        : 'インストールは見送りました。PG HUBは引き続き利用できます。';
     } catch (_) {
-      message = 'インストールを開始できませんでした。CPG HUBは引き続き利用できます。';
+      message = 'インストールを開始できませんでした。PG HUBは引き続き利用できます。';
     } finally {
       pending = false;
       if (!installed) render(offer
