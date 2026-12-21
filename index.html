@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.220" title="使い方マニュアルを開く">v1.50.220・12/21更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.221" title="使い方マニュアルを開く">v1.50.221・12/22更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -5322,6 +5322,14 @@ const salesMonOpen=key=>salesMonDone(key)&&!salesPrelim(key);
 function salesMonEarly(key,v){const m=String(v||"").trim().match(/^(\d{1,2})\/(\d{1,2})$/);if(!m||!salesMonDone(key))return false;
   const ky=Number(key.slice(0,4)),km=Number(key.slice(5)),mm=Number(m[1]),y=mm<km?ky+1:ky;
   return y+"-"+String(mm).padStart(2,"0")+"-"+String(Number(m[2])).padStart(2,"0")<=salesFixDate(key)}
+/* v1.50.221 社長（12/22「GMが直近押せないそうです」）：GMなどシートを開けない端末で月1回の確認を押すと、端末に「押した」印が残り、
+   その印がある間はボタンを出さない。前はこの印が消えず、確定前に押した人（12/17 の案2より前）は、確定後にもう一度押せなかった。
+   印でボタンを隠すのは、確定のあとに押して、まだシートに入っていない間だけにする（確定前に押した印・シートにもうその日付が入っている印は見ない） */
+function salesMonPend(pend,key,co,k,v){
+  const t=Number(pend[[key,co,"月",k].join("|")]);if(!t)return false;
+  const day=jstDay(new Date(t).toISOString());if(!day||day<=salesFixDate(key))return false;
+  return String(v??"").trim()!==day.slice(5,7)+"/"+day.slice(8,10);
+}
 const salesMonMd=iso=>{const j=jstDay(iso);return j?j.slice(5,7)+"/"+j.slice(8,10):""};
 async function salesMonPress(key,co,k){
   const S=ui.sales;if(!S)throw Error("先に読み込んでください");if(!salesMonDone(key))throw Error("月が分かりません");
@@ -5670,16 +5678,16 @@ function salesSec(){
       '<p class="note sales-kind" style="margin:0"><b>月に1回だけ押すボタンです。</b>'+Number(M.key.slice(5))+'月の数字をまとめて見たときに押します。'+(pchkMonth(M.key)?'上の「毎日の確認（確定前）」とは別で、こちらを押しても毎日の確認は付きません。':'')+'</p>'+
       '<div class="row" style="gap:6px">'+['boss','hq','gm'].map(k=>{const v=String(c[SMON_COL[k]]??"").trim(),e=v&&monEarly(k);return '<span class="sales-chip '+(v&&!e?'on':'off')+'">'+(k==="gm"?h(c["GMの名前"]||"GM"):SMON_LABEL[k])+' '+(v?(e?'':'✓ ')+h(v)+(e?'（確定前）':''):'未')+'</span>'}).join("")+'</div>'+
       (!monOpen?'<p class="note sales-mon-wait" style="margin:0">'+Number(M.key.slice(5))+'月の数字は'+md(salesFixDate(M.key))+'に確定します。月1回の確認は、確定のあとに押せます。</p>':['boss','hq','gm'].some(monEarly)?'<p class="note sales-mon-early red" style="margin:0">「（確定前）」の確認は、数字が確定する前に押したものです。確定した数字を見て、もう一度押してください。</p>':'')+
-      monWho.filter(k=>pend[[M.key,c.co,"月",k].join("|")]).map(k=>'<p class="note" style="margin:0">'+SMON_LABEL[k]+'の確認：押しました（社長の端末の同期で、シートに入ります）</p>').join("")+
+      monWho.filter(k=>salesMonPend(pend,M.key,c.co,k,c[SMON_COL[k]])).map(k=>'<p class="note" style="margin:0">'+SMON_LABEL[k]+'の確認：押しました（社長の端末の同期で、シートに入ります）</p>').join("")+
       (monWho.length?'<p class="note sales-chk-hint" style="margin:0">この月の会社の数字と、担当ごとの数字を見てから押してください。押した日が確認日に入ります（もう入っていても、見直したら押し直せます）。</p>':'')+
       /* v1.50.128 社長の指示：欄の中にもボタンを出す（会社名の行のボタンだけだと、ここを見ていて見逃す） */
-      (()=>{const b=monWho.filter(k=>!pend[[M.key,c.co,"月",k].join("|")]).map(k=>updX(salesMonBtn(M.key,c.co,k,busy))).join("");return b?(updB?updWhy:'')+'<div class="row in-box" style="gap:6px">'+b+'</div>':''})()+'</div>':'';
+      (()=>{const b=monWho.filter(k=>!salesMonPend(pend,M.key,c.co,k,c[SMON_COL[k]])).map(k=>updX(salesMonBtn(M.key,c.co,k,busy))).join("");return b?(updB?updWhy:'')+'<div class="row in-box" style="gap:6px">'+b+'</div>':''})()+'</div>':'';
     /* v1.50.120 社長の指示（C）：確認のボタンは、たたんだ欄の外（会社名の行のすぐ下）に出す。押しても欄は開け閉めしない
        v1.50.128 社長の指示：「社長の確認をした」では分かりにくい → 「10月分を確認済みにする（社長）」「今日の分を確認済みにする（社長）」 */
     const qb=[];
     dl.slice(0,3).forEach(x=>qb.push(dBtn(x)));if(dl.length>3)qb.push('<span class="note sales-dchk-more">ほか '+(dl.length-3)+' 件は「毎日の確認」の欄の中</span>');
     pTodo.forEach(k=>qb.push(pBtnX(k)));
-    monWho.filter(k=>!pend[[M.key,c.co,"月",k].join("|")]).forEach(k=>qb.push(updX(salesMonBtn(M.key,c.co,k,busy))));
+    monWho.filter(k=>!salesMonPend(pend,M.key,c.co,k,c[SMON_COL[k]])).forEach(k=>qb.push(updX(salesMonBtn(M.key,c.co,k,busy))));
     const quick=qb.length?'<span class="sales-quick">'+(updB?'<span class="sales-upd-why" role="status">'+updMsg+'</span>':'')+qb.join("")+'</span>':'';
     const dif=salesCoDiff(M,c.co),difOld=!salesPrelim(M.key);
     const difTag=dif?'<span class="sales-diff-tag'+(difOld?' old':'')+'">担当の合計と違います</span>':'';
@@ -7689,6 +7697,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.221",text:"売上報告の「この月の確認（月に1回）」：確定する前に押したGMの端末で、確定後にもう一度押すボタンが出なかったのを直しました。開き直して、もう一度押してください。"},
  {v:"1.50.220",text:"「2台で使う（スマホとPC）」の試用の前に、心配なところを直しました。2台で同じ番号が付かないように、端末ごとに番号を取っておきます。もう1台で撮った領収書の写真も見られます。開いたときは「入力の前に同期を」と出ます。2台目として加わるときは、その端末の記録をもう1台の記録で置き換えます。"},
  {v:"1.50.219",text:"「2台で使う（スマホとPC）」を試用できるようにしました（社長に頼まれた人だけ）。スマホとPCのどちらで入力しても、同期のときに2台の記録を合わせます。使い方はマニュアルの「2台で使うとき」。"},
  {v:"1.50.218",text:"「新しいタスクリクエストが届いています」の案内を、ホームの同期のボタンのすぐ下に出すようにしました。あわせて、スマホとPCの2台で入力できるようにする準備を始めました（まだ画面は変わりません）。"},
