@@ -1,0 +1,94 @@
+'use strict';
+/* 2台で使う：合わせる部分の単体テスト（データはすべて架空） */
+const test=require('node:test'),assert=require('node:assert/strict'),T=require('../two-device.js');
+const C=(id,extra)=>({id,type:'genjo',stage:'uketsuke',property:'見本ハイツ（架空）',room:'101',client:'見本不動産（架空）',tantou:'担当A',receivedAt:'2026-12-01T01:00:00.000Z',note:'',payments:[],payLog:[],...extra});
+const R=(id,extra)=>({id,date:'2026-12-01',payee:'見本商店（架空）',amount:1000,photos:[],drive:{},status:'未提出',createdAt:'2026-12-01T02:00:00.000Z',...extra});
+const D=(id,extra)=>({id,title:'見本の確認（架空）',due:'2026-12-25',tantou:'担当A',done:false,...extra});
+const db=(o={})=>({schemaVersion:2,seq:o.seq??3,rseq:o.rseq??2,settings:{data:{sheetId:'synthetic-sheet'},rcpt:{name:'担当A',noSeq:o.noSeq||{}}},cases:o.cases||[C('CP-0001'),C('CP-0002'),C('CP-0003')],receipts:o.receipts||[R('R-0001'),R('R-0002')],todos:o.todos||[D('T1'),{id:'o1',order:true,title:'見本のリクエスト（架空）'}]});
+const P=o=>T.pack(db(o));
+const ids=xs=>xs.map(x=>x.id).sort();
+
+test('pack keeps cases, receipts, hand-made ToDos and numbers, never task requests',()=>{
+  const p=P({noSeq:{'CP-20261201-':2}});
+  assert.equal(p.format,T.FORMAT);assert.deepEqual(ids(p.todos),['T1']);assert.equal(p.seq,3);assert.equal(p.rseq,2);assert.deepEqual(p.noSeq,{'CP-20261201-':2});
+});
+test('new records on each device are both kept',()=>{
+  const base=P(),l=P(),r=P();l.cases.push(C('CP-0004',{receivedAt:'2026-12-02T00:00:00.000Z'}));r.receipts.push(R('R-0003'));r.todos.push(D('T2'));
+  const m=T.merge(base,l,r);
+  assert.deepEqual(ids(m.data.cases),['CP-0001','CP-0002','CP-0003','CP-0004']);assert.deepEqual(ids(m.data.receipts),['R-0001','R-0002','R-0003']);assert.deepEqual(ids(m.data.todos),['T1','T2']);
+  assert.equal(m.conflicts.length,0);assert.equal(m.data.seq,4);assert.equal(m.data.rseq,3);
+});
+test('different fields edited on each device are both kept',()=>{
+  const base=P(),l=P(),r=P();l.cases[0].note='スマホで書いたメモ';r.cases[0].stage='mitsumori';r.cases[0].estAmount=50000;
+  const m=T.merge(base,l,r),c=m.data.cases.find(x=>x.id==='CP-0001');
+  assert.equal(c.note,'スマホで書いたメモ');assert.equal(c.stage,'mitsumori');assert.equal(c.estAmount,50000);assert.equal(m.conflicts.length,0);
+});
+test('same field changed differently: this device wins and it is reported',()=>{
+  const base=P(),l=P(),r=P();l.cases[1].room='201';r.cases[1].room='202';
+  const m=T.merge(base,l,r);
+  assert.equal(m.data.cases.find(x=>x.id==='CP-0002').room,'201');
+  assert.deepEqual(m.conflicts,[{path:['cases','CP-0002','room'],local:'201',remote:'202'}]);
+});
+test('payments added on both devices are both kept; one removed on a device is removed',()=>{
+  const p1={date:'2026-12-05',amount:1000,by:'見本'},p2={date:'2026-12-06',amount:2000,by:'見本'},p3={date:'2026-12-07',amount:3000,by:'見本'};
+  const base=P({cases:[C('CP-0001',{payments:[p1]})]}),l=P({cases:[C('CP-0001',{payments:[p1,p2]})]}),r=P({cases:[C('CP-0001',{payments:[p3]})]});
+  const m=T.merge(base,l,r);
+  assert.deepEqual(m.data.cases[0].payments,[p2,p3]);
+});
+test('done or cancelled on either device stays done, with its time',()=>{
+  const base=P(),l=P(),r=P();r.todos[0].done=true;r.todos[0].doneAt='2026-12-10T03:00:00.000Z';l.todos[0].title='見本の確認（架空・直した）';
+  const m=T.merge(base,l,r),t=m.data.todos.find(x=>x.id==='T1');
+  assert.equal(t.done,true);assert.equal(t.doneAt,'2026-12-10T03:00:00.000Z');assert.equal(t.title,'見本の確認（架空・直した）');
+  const b2=P(),l2=P(),r2=P();l2.todos[0].done=true;r2.todos[0].done=false;r2.todos[0].due='2026-12-31';
+  const m2=T.merge(b2,l2,r2);assert.equal(m2.data.todos[0].done,true);assert.equal(m2.data.todos[0].due,'2026-12-31');
+});
+test('a record deleted on one device is deleted, unless the other device edited it',()=>{
+  const base=P(),l=P(),r=P();l.cases=l.cases.filter(c=>c.id!=='CP-0003');r.receipts=r.receipts.filter(x=>x.id!=='R-0002');
+  const m=T.merge(base,l,r);
+  assert.deepEqual(ids(m.data.cases),['CP-0001','CP-0002']);assert.deepEqual(ids(m.data.receipts),['R-0001']);assert.equal(m.dropped.length,2);
+  const b2=P(),l2=P(),r2=P();l2.cases=l2.cases.filter(c=>c.id!=='CP-0003');r2.cases[2].note='PCで書いたメモ';
+  const m2=T.merge(b2,l2,r2);
+  assert.equal(m2.data.cases.find(c=>c.id==='CP-0003').note,'PCで書いたメモ');assert.equal(m2.kept.length,1);
+});
+test('the same number used for two different records: this device moves to a free number, with its receipts',()=>{
+  const base=P(),l=P(),r=P();
+  l.cases.push(C('CP-0004',{property:'見本コーポ（架空）',receivedAt:'2026-12-03T00:00:00.000Z'}));l.receipts.push(R('R-0003',{caseId:'CP-0004',createdAt:'2026-12-03T01:00:00.000Z'}));
+  r.cases.push(C('CP-0004',{property:'見本マンション（架空）',receivedAt:'2026-12-04T00:00:00.000Z'}));r.receipts.push(R('R-0003',{payee:'見本工具（架空）',createdAt:'2026-12-04T01:00:00.000Z'}));
+  const m=T.merge(base,l,r);
+  assert.deepEqual(m.renamed,[{kind:'cases',from:'CP-0004',to:'CP-0005'},{kind:'receipts',from:'R-0003',to:'R-0004'}]);
+  assert.equal(m.data.cases.find(c=>c.id==='CP-0004').property,'見本マンション（架空）');assert.equal(m.data.cases.find(c=>c.id==='CP-0005').property,'見本コーポ（架空）');
+  assert.equal(m.data.receipts.find(x=>x.id==='R-0004').caseId,'CP-0005');assert.equal(m.data.seq,5);assert.equal(m.data.rseq,4);
+});
+test('first time (no base): nothing is deleted and the same record is merged, not doubled',()=>{
+  const l=P(),r=P();l.cases=l.cases.slice(0,2);r.receipts=r.receipts.slice(0,1);l.cases[0].note='スマホのメモ';r.cases[0].note='PCのメモ';r.cases[1].stage='mitsumori';
+  const m=T.merge(null,l,r);
+  assert.deepEqual(ids(m.data.cases),['CP-0001','CP-0002','CP-0003']);assert.deepEqual(ids(m.data.receipts),['R-0001','R-0002']);
+  assert.equal(m.data.cases[0].note,'スマホのメモ');assert.equal(m.renamed.length,0);assert.equal(m.conflicts.length,2);
+});
+test('nested objects (photo links) are merged key by key',()=>{
+  const base=P(),l=P(),r=P();l.receipts[0].photos=['k1'];l.receipts[0].drive={k1:{id:'f1',link:'https://example.invalid/1'}};r.receipts[0].photos=['k2'];r.receipts[0].drive={k2:{id:'f2',link:'https://example.invalid/2'}};
+  const x=T.merge(base,l,r).data.receipts[0];
+  assert.deepEqual(x.photos,['k1','k2']);assert.deepEqual(Object.keys(x.drive).sort(),['k1','k2']);
+});
+test('numbers never go backwards and receipt-claim numbers take the larger count',()=>{
+  const l=P({seq:9,rseq:1,noSeq:{'CP-20261201-':2}}),r=P({seq:4,rseq:6,noSeq:{'CP-20261201-':3,'AT-20261202-':1}});
+  const d=T.merge(null,l,r).data;
+  assert.equal(d.seq,9);assert.equal(d.rseq,6);assert.deepEqual(d.noSeq,{'CP-20261201-':3,'AT-20261202-':1});
+});
+test('apply keeps task requests and settings of this device and never lowers numbers',()=>{
+  const d0=db({seq:12,noSeq:{'CP-20261201-':5}}),r=P();r.cases.push(C('CP-0004',{receivedAt:'2026-12-09T00:00:00.000Z'}));
+  const m=T.merge(T.pack(d0),T.pack(d0),r),n=T.apply(d0,m.data);
+  assert.deepEqual(ids(n.todos),['T1','o1']);assert.equal(n.settings.data.sheetId,'synthetic-sheet');assert.equal(n.seq,12);assert.equal(n.settings.rcpt.noSeq['CP-20261201-'],5);
+  assert.ok(n.cases.some(c=>c.id==='CP-0004'));assert.equal(d0.cases.length,3);
+});
+test('broken input stops without guessing',()=>{
+  const good=P();
+  assert.throws(()=>T.merge(null,good,{format:'other',cases:[],receipts:[],todos:[]}),{code:'FORMAT'});
+  const dup=P();dup.cases.push(C('CP-0001'));assert.throws(()=>T.merge(null,good,dup),{code:'DUPLICATE'});
+  assert.throws(()=>T.pack({cases:[]}),{code:'FORMAT'});
+});
+test('merging is stable: merging the result again changes nothing',()=>{
+  const base=P(),l=P(),r=P();l.cases[0].note='メモ';r.receipts.push(R('R-0003'));
+  const m=T.merge(base,l,r),again=T.merge(m.data,m.data,m.data);
+  assert.ok(T.same(m.data,again.data));assert.equal(again.conflicts.length,0);
+});

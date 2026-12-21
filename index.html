@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.216" title="使い方マニュアルを開く">v1.50.216・12/21更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.218" title="使い方マニュアルを開く">v1.50.218・12/21更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -616,6 +616,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 <script src="./staff-names.js?v=1.48.7"></script>
 <script src="./view-scope.js?v=1.50.196"></script>
 <script src="./calendar-view-scope.js?v=1.50.205"></script>
+<script src="./two-device.js?v=1.50.218"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
@@ -1412,7 +1413,7 @@ function loadProblemBanner(){
 }
 function vHome(){
  ui.reqNewSnap=null;
- if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+homeNewReqBanner()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
+ if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+homeNewReqBanner()+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
   const todos=genTodos(), t=todayS(), all=scopeCases(), tdAll=scopeTodos(); /* 社長の管理端末では、読み込んだ社員の分も含めた会社全体の数字 */
   const over=tdAll.filter(x=>x.due&&x.due<t), todayT=tdAll.filter(x=>x.due===t);
   const urgent=all.filter(c=>c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site"));
@@ -1420,7 +1421,7 @@ function vHome(){
   const rp=scopeHomeReceipts(['未提出','差戻し']), rsub=scopeHomeReceipts(['提出済']), rnotes=rcptNotices();
   const un=all.filter(unpaid), unSum=un.reduce((s,c)=>s+remainOf(c),0), unLate=un.filter(c=>lateDays(c)).length;
   const ord=scopeTodos().filter(x=>x.order), ordOver=ord.filter(x=>x.due&&x.due<t).length;
-  return loadProblemBanner()+adminGuide()+obPanel()+homeNewReqBanner()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+syncAllPanel()+
+  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+homeNewReqBanner()+syncAllPanel()+
   (hasExamples()?'<div class="banner"><b>試作です。</b>（架空）のサンプルを含みます。</div>':'')+
   '<section class="sec" id="home-summary"><div class="sec-h"><h2>今日のまとめ</h2></div><div class="tiles">'+
     ordTile()+ /* v1.50.60 今月の受注（今日まで） */
@@ -7540,6 +7541,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.218",text:"「新しいタスクリクエストが届いています」の案内を、ホームの同期のボタンのすぐ下に出すようにしました。あわせて、スマホとPCの2台で入力できるようにする準備を始めました（まだ画面は変わりません）。"},
  {v:"1.50.216",text:"自分あてに新しいタスクリクエストが届いたら、ホームのいちばん上に「新しいタスクリクエストが届いています（○件）」と出るようにしました。押すと指示一覧に移り、届いたものに「新」が付きます。"},
  {v:"1.50.215",text:"社長の端末の同期で、今月の受注の書き出しと社員の記録の読み込みのGoogleへの問い合わせを減らしました（タブの一覧の確かめを省く・書いたあとの読み直しを省く）。"},
  {v:"1.50.214",text:"Androidで精算書の「Excelと添付を送る」を押すと、Excelをスマホの「ダウンロード」に保存してから、領収書のPDF・写真を付けた送る画面を開くようにしました。送る先を選んだら、Excelを1つだけ「ダウンロード」から添付してください。"},
