@@ -303,6 +303,26 @@ async function main(){
     assert.match(at,/「（確定前）」の確認は、数字が確定する前に押したものです。確定した数字を見て、もう一度押してください。/);
     if(width===400&&process.env.SHOT){const el=A.p.locator('#stats-sales details.sales-card[data-sales-co="AT"] .sales-mon');await el.scrollIntoViewIfNeeded();await el.screenshot({path:process.env.SHOT})}
     const cpm=await A.p.textContent('#stats-sales details.sales-card[data-sales-co="CP"] .sales-mon');assert.match(cpm,/社長 ✓ 11\/09/,'11/09 is after the fix date: '+cpm);assert.doesNotMatch(cpm,/社長 11\/09（確定前）/);
+    /* v1.50.221 社長（12/22「GMが直近押せないそうです」）：確定前（11/04）に月1回を押したGM（シートを開けない端末）は、確定後にもう一度押せる */
+    {const gc=co10[hi].indexOf('GM確認日'),PK='workhub_saleschk_pending_v1';
+     const asGM=pend=>A.p.evaluate(([pend,PK])=>{const d=BB.db.settings.data;d.admin=false;d.viewEmail='gm-at@example.com';d.salesEditId=d.salesId;BB.ui.viewList=[{name:'見本 六郎',email:'gm-at@example.com',role:'GM',gmCo:'AT',sheetId:'recAT'}];
+       localStorage.setItem(PK,JSON.stringify({'2026-10|AT|月|gm':Date.parse(pend)}));BB.render()},[pend,PK]);
+     const asBoss=()=>A.p.evaluate(PK=>{const d=BB.db.settings.data;d.admin=true;d.salesEditId='';d.viewEmail='';BB.ui.viewList=[];localStorage.removeItem(PK);BB.render()},PK);
+     const reload=async()=>{await asBoss();await A.p.evaluate(()=>BB.salesLoad())};
+     const gmBtn=async()=>{await A.p.evaluate(()=>{BB.ui.salesMonth='2026-10';BB.ui.salesMonthPicked=true;BB.render();document.querySelectorAll('#stats-sales details.sales-card').forEach(d=>d.open=true)});return A.p.$$eval('#stats-sales [data-act=salesmon][data-co=AT][data-k=gm]',a=>a.length)};
+     const atMon=()=>A.p.textContent('#stats-sales details.sales-card[data-sales-co="AT"] .sales-mon');
+     co10[ai][gc]='11/04';await reload();await asGM('2026-11-04T01:00:00.000Z');
+     assert.ok(await gmBtn()>0,'pressed before the fix date: the GM can press again');
+     assert.match(await atMon(),/11\/04（確定前）/);assert.doesNotMatch(await atMon(),/GMの確認：押しました/);
+     /* 確定のあとに押して、まだシートに入っていない間は、今までどおり「押しました」でボタンを隠す（二重に押さない） */
+     await asGM('2026-11-08T01:00:00.000Z');
+     assert.equal(await gmBtn(),0,'pressed after the fix, not in the sheet yet: hidden');
+     assert.match(await atMon(),/GMの確認：押しました（社長の端末の同期で、シートに入ります）/);
+     /* シートにその日（11/08）が入ったら、印は見ない（見直したら、また押せる） */
+     co10[ai][gc]='11/08';await reload();await asGM('2026-11-08T01:00:00.000Z');
+     assert.ok(await gmBtn()>0,'in the sheet: can press again');assert.match(await atMon(),/✓ 11\/08/);
+     assert.ok(await overflow(A.p)<=0,'overflow (GM)');
+     co10[ai][gc]='';await reload();}
     co10[ai][hc]='';}
    assert.ok(await overflow(A.p)<=0,'overflow');
    /* シートを開けない人（GM）の分：記録シートの「売上の確認」（日＝月・役割＝gm_m）を、社長の同期で会社の行に入れる。終わった月を、その月のあとに押したものだけ */
