@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.221" title="使い方マニュアルを開く">v1.50.221・12/22更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">CPG HUB</span><a class="ver" href="./manual.html?v=1.50.222" title="使い方マニュアルを開く">v1.50.222・12/22更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -871,6 +871,8 @@ async function corpRun(){
     {const t=Date.now();ui.corp={data,at:Date.now(),timing:data.timing||null};roBuild(data);D().corpAt=new Date(ui.corp.at).toISOString();save();corpKeepSave();syncDiagSet("corpSave",Date.now()-t)}
     /* v1.50.26 社長の済みの印で、社員一覧にまだ保存できていないものがあれば保存する */
     if(D().admin&&bossDoneList().some(x=>!x.synced)){const t=Date.now();try{await bossDoneWrite()}catch(err){if(err.message==="signin")throw err}syncDiagSet("corpBoss",Date.now()-t)}
+    /* v1.50.222 毎月くり返すタスクリクエスト：次の月の分を足す（失敗しても読み込みは成功のまま） */
+    if(D().admin){try{const r=await adminOrderRepeatRun(data);if(r.length){ui.orepMsg=r;corpKeepSave();roBuild(data)}}catch(err){if(err.message==="signin")throw err}}
     /* v1.50.10 社長の端末：会社ごとの数字を書き出す（失敗しても読み込みは成功のまま。結果は数字の画面に出す） */
     /* v1.50.186 グループ全体のHUBの動きを新しくする（失敗は次の売上報告の同期で書き直すので、ここでは止めない） */
     if(D().admin&&D().numbers&&ui.salesRaw){try{await salesViewWriteAll()}catch(err){if(err.message==="signin")throw err}}
@@ -4419,7 +4421,38 @@ async function ordersSync(id){
   return {open:DB.todos.filter(t=>t.order&&!t.done).length,reported,removed};
 }
 /* 社長の端末：社員のシートの「指示」タブに1行足す（タブが無ければ作る） */
-async function adminOrderAdd(x,title,due){
+/* v1.50.222 毎月くり返すタスクリクエスト（社長 12/22「毎月こちらからお願いするか、繰り返しがあった方がいいか」→くり返しを作る）。
+   社長の端末で出すときに「毎月くり返す」を付けると、社員の記録シートの「指示」タブの8列目「くり返し」に「毎月25日|R-xxxxxx」と書く。
+   社長の端末で社員の記録を読み込んだとき（同期）、その流れ（R-…）のいちばん新しい行の次の月の分を、期限の3日前から1行足す。
+   同じ月の分が流れの中にもうあれば足さない（社長の端末が2台でも二重にしない）。「くり返しをやめる」で、いちばん新しい行を「停止|R-…」にする。社長の端末だけで動く */
+const OREP_COL="くり返し",OREP_LEAD=3;
+const orepParse=v=>{const m=String(v||"").match(/^(毎月(\d{1,2})日|停止)\|(R-[0-9a-z]+)$/);return m?{stop:m[1]==="停止",day:m[2]?Number(m[2]):0,sid:m[3]}:null};
+const orepDue=(ym,day)=>{const [y,mo]=ym.split("-").map(Number),last=new Date(y,mo,0).getDate();return ym+"-"+String(Math.min(day,last)).padStart(2,"0")};
+const orepNextYm=ym=>{const [y,mo]=ym.split("-").map(Number);return mo===12?(y+1)+"-01":y+"-"+String(mo+1).padStart(2,"0")};
+async function orepHeader(id){const h=((await sheetRead(id,["指示"]))["指示"]||[])[0]||[];if(String(h[7]||"")!==OREP_COL)await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1("指示")+"!H1")+"?valueInputOption=RAW",{method:"PUT",body:{values:[[OREP_COL]]}})}
+/* 流れごとの、いちばん新しい行（期限がいちばん後ろ） */
+function orepSeries(orders){
+  const m=new Map();for(const o of orders||[]){const r=orepParse(o[OREP_COL]);if(!r)continue;const d=cellDate(o["期限"]),cur=m.get(r.sid);if(!cur||d>cellDate(cur.o["期限"]))m.set(r.sid,{o,r})}
+  return [...m.values()];
+}
+async function adminOrderRepeatRun(data,today){
+  if(!D().admin)return [];const t=today||todayS(),out=[];
+  for(const x of data||[]){if(!x||!x.ok||!x.s||!x.s.sheetId||!Array.isArray(x.orders))continue;
+    for(const {o,r} of orepSeries(x.orders)){if(r.stop||!r.day)continue;const last=cellDate(o["期限"]);if(!/^\d{4}-\d{2}-\d{2}$/.test(last))continue;
+      const ym=orepNextYm(last.slice(0,7)),due=orepDue(ym,r.day);if(addDays(due,-OREP_LEAD)>t)continue;
+      if(x.orders.some(z=>{const q=orepParse(z[OREP_COL]);return q&&q.sid===r.sid&&cellDate(z["期限"]).slice(0,7)===ym}))continue;
+      try{await adminOrderAdd(x,String(o["内容"]||""),due,"毎月"+r.day+"日|"+r.sid);out.push({ok:true,text:dispName(x.s)+"さん：毎月のリクエスト（"+md(due)+"まで）を出しました"})}
+      catch(err){if(err.message==="signin")throw err;out.push({ok:false,text:dispName(x.s)+"さん：毎月のリクエストを出せませんでした（"+dMsg(err)+"）"})}}}
+  return out;
+}
+async function adminOrderRepeatStop(x,oid){
+  await gAuthorize(true);
+  const rows=(await sheetRead(x.s.sheetId,["指示"]))["指示"]||[],i=rows.findIndex((r,j)=>j>0&&String(r[0])===oid);if(i<0)throw new Error("noorder");
+  const r=orepParse(rows[i][7]);if(!r)throw new Error("norepeat");
+  await gReq(SHEETS+"/"+encodeURIComponent(x.s.sheetId)+"/values/"+encodeURIComponent(A1("指示")+"!H"+(i+1))+"?valueInputOption=RAW",{method:"PUT",body:{values:[["停止|"+r.sid]]}});
+  const o=(x.orders||[]).find(o=>o["指示ID"]===oid);if(o)o[OREP_COL]="停止|"+r.sid;
+}
+async function adminOrderAdd(x,title,due,repeat){
   await gAuthorize(true);
   const id=x.s.sheetId;
   if(!(await sheetTabNames(id)).includes("指示")){
@@ -4427,9 +4460,11 @@ async function adminOrderAdd(x,title,due){
     await sheetWrite(id,"指示",[ORDER_COLS]);corpTabsAdd(id,"指示");
   }
   let oid;do{oid="I-"+todayS().replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,8)}while((x.orders||[]).some(o=>o["指示ID"]===oid));
-  const row=[oid,title,due,todayS(),"未完了","",""];
+  if(repeat===true){const d=Number(String(due||"").slice(8,10));if(!d)throw Error("毎月くり返すときは、期限の日を入れてください");repeat="毎月"+d+"日|R-"+Math.random().toString(36).slice(2,8)}
+  if(repeat)await orepHeader(id);
+  const row=[oid,title,due,todayS(),"未完了","","",...(repeat?[repeat]:[])];
   await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1("指示")+"!A1")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:[row]}});
-  x.orders=(x.orders||[]).concat([Object.fromEntries(ORDER_COLS.map((k,i)=>[k,row[i]]))]);
+  x.orders=(x.orders||[]).concat([Object.fromEntries(ORDER_COLS.concat(repeat?[OREP_COL]:[]).map((k,i)=>[k,row[i]]))]);
 }
 async function adminOrderCancel(x,oid){
   await gAuthorize(true);
@@ -6628,11 +6663,12 @@ function reqCompose(){
       list.map(t=>'<label class="req-opt"><input type="checkbox" data-req-to="'+h(t.x.s.sheetId)+'"'+(sel.has(t.x.s.sheetId)?' checked':'')+'>'+personBadge(t.x.s.name,false,t.x.s.sheetId)+'</label>').join("")+'</div></details>'+
     '<label class="f">内容<input type="text" id="rq_title" maxlength="200" placeholder="例：〇〇の見積を今週中に出す" value="'+h(dr.title||"")+'"></label>'+
     '<div class="f"><span>期限</span><div class="row"><button class="btn xs" type="button" data-req-due="0">今日</button><button class="btn xs" type="button" data-req-due="1">明日</button><button class="btn xs" type="button" data-req-due="week">今週中</button><button class="btn xs" type="button" data-date-clear="rq_due">期限なし</button><input type="date" id="rq_due" value="'+h(dr.due||"")+'" style="flex:1 1 9em;min-width:0"></div></div>'+
+    (boxMe()&&boxMe().admin?'<label class="req-opt"><input type="checkbox" id="rq_rep"'+(dr.rep?' checked':'')+'>毎月くり返す（毎月、期限と同じ日まで。期限の3日前に次の月の分を出します）</label>':'')+
     '<div class="row"><button class="btn pri" type="button" data-act="reqsend"'+(ui.reqBusy?' disabled':'')+'>'+(ui.reqBusy?'送っています…':'リクエストする')+'</button></div>'+
     (ui.reqMsg&&ui.reqMsg.length?'<ul class="gres" role="status">'+ui.reqMsg.map(x=>'<li class="'+(x.ok?'ok':'ng')+'">'+(x.ok?'✓ ':'× ')+h(x.text)+'</li>').join("")+'</ul>':'')+
     '<p class="note" style="margin:0">相手が同期すると届きます。急ぎならLINEでも伝えてください。</p></div></details></section>';
 }
-const reqDraftSave=()=>{ui.reqDraft={title:val("rq_title"),due:val("rq_due")}};
+const reqDraftSave=()=>{const r=document.getElementById("rq_rep");ui.reqDraft={title:val("rq_title"),due:val("rq_due"),rep:!!(r&&r.checked)}};
 async function reqSend(){
   reqDraftSave();
   const title=String(ui.reqDraft.title||"").trim(),due=ui.reqDraft.due||"",list=reqTargets().filter(t=>ui.reqTo instanceof Set&&ui.reqTo.has(t.x.s.sheetId));
@@ -6640,7 +6676,8 @@ async function reqSend(){
   if(!title){ui.reqMsg=[{ok:false,text:"内容を入れてください"}];render();return}
   const m=boxMe();ui.reqBusy=true;ui.reqMsg=[];render();
   const out=[];
-  for(const t of list){try{if(m&&m.admin)await adminOrderAdd(t.x,title,due);else await boxOrderAdd(t.x,title,due);out.push({ok:true,text:dispName(t.x.s)+"さん：出しました"})}
+  const rp=!!(m&&m.admin&&ui.reqDraft.rep);if(rp&&!due){ui.reqMsg=[{ok:false,text:"毎月くり返すときは、期限の日を入れてください"}];render();return}
+  for(const t of list){try{if(m&&m.admin)await adminOrderAdd(t.x,title,due,rp);else await boxOrderAdd(t.x,title,due);out.push({ok:true,text:dispName(t.x.s)+"さん：出しました"})}
     catch(err){out.push({ok:false,text:dispName(t.x.s)+"さん：出せませんでした（"+(err.message==="readback"?"保存を確かめられませんでした。読み込み直して確かめてください":dMsg(err))+"）"})}}
   ui.reqBusy=false;ui.reqMsg=out;
   if(out.every(x=>x.ok)){ui.reqDraft=null;ui.reqTo=new Set();ui.reqToOpen=false}
@@ -6656,7 +6693,8 @@ function corpTodos(x,k){
   const oOver=open.filter(o=>dd(o["期限"])&&n(dd(o["期限"]))<0), done7=ords.filter(o=>o["状態"]==="完了"&&dd(o["完了日"])&&n(dd(o["完了日"]))>=-7).sort((a,b)=>dd(b["完了日"]).localeCompare(dd(a["完了日"])));
   const dueTxt=d=>!d?'期限なし':n(d)<0?(-n(d))+'日超過（'+md(d)+'）':n(d)===0?'今日まで':md(d)+'まで';
   const oli=o=>{const d=dd(o["期限"]),red=d&&n(d)<0,key=k+"|"+o["指示ID"];
-    return '<li'+(red?' style="color:var(--red)"':'')+'><div class="row"><span class="num"><b>'+dueTxt(d)+'</b></span><span>'+h(o["内容"])+'</span><span class="sp"></span>'+(D().admin?'<button class="btn sm" type="button" data-ocancel="'+h(key)+'">取り消す</button>':'')+'</div>'+
+    const rp=orepParse(o[OREP_COL]),rpLast=rp&&!rp.stop&&orepSeries(x.orders).some(z=>z.o===o);
+    return '<li'+(red?' style="color:var(--red)"':'')+'><div class="row"><span class="num"><b>'+dueTxt(d)+'</b></span><span>'+h(o["内容"])+'</span>'+(rp?'<span class="chip">'+(rp.stop?'くり返し停止':'毎月'+rp.day+'日')+'</span>':'')+'<span class="sp"></span>'+(D().admin?'<button class="btn sm" type="button" data-ocancel="'+h(key)+'">取り消す</button>'+(rpLast?'<button class="btn sm" type="button" data-orepstop="'+h(key)+'">くり返しをやめる</button>':''):'')+'</div>'+
       (ui.oCancel===key?'<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:8px"><span>このリクエストを取り消します。社員の次の同期で、社員のToDoから消えます。</span><div class="row"><button class="btn danger" type="button" data-act="ocanceldo">取り消す</button><button class="btn" type="button" data-act="ocancelno">やめる</button></div></div>':'')+'</li>'};
   const orders='<p class="fk" style="margin:6px 0 0">タスクリクエスト（代表から）</p>'+
     (open.length?'<p class="note" style="margin:2px 0 0">未完了 '+open.length+'件'+(oOver.length?'<b style="color:var(--red)">（期限切れ '+oOver.length+'件）</b>':'')+'</p><ul class="dl">'+open.map(oli).join("")+'</ul>':'<p class="note" style="margin:2px 0 0">未完了のリクエストはありません</p>')+
@@ -7073,6 +7111,9 @@ document.addEventListener("click",e=>{
   if(el.dataset.bbrestore){const x=(ui.bbList||[]).find(y=>y.id===el.dataset.bbrestore);if(x){ui.bbAsk={id:x.id,name:x.name};render()}return}
   if(el.dataset.bcancel){ui.bCancel=el.dataset.bcancel;render();showAlert();return}
   if(el.dataset.ocancel){ui.oCancel=el.dataset.ocancel;render();showAlert();return}
+  if(el.dataset.orepstop){const [k,oid]=String(el.dataset.orepstop).split("|"),x=ui.corp&&ui.corp.data&&ui.corp.data[Number(k)];if(!x)return;
+    if(!confirm("この毎月のリクエストのくり返しをやめますか？\n今出ている分はそのまま残ります（いらなければ「取り消す」）。"))return;
+    adminOrderRepeatStop(x,oid).then(()=>{corpKeepSave();ui.oMsg={k:Number(k),ok:true,text:"くり返しをやめました。来月からは出ません"}},err=>{ui.oMsg={k:Number(k),ok:false,text:err.message==="signin"?"Googleにログインできませんでした":"やめられませんでした（"+dMsg(err)+"）"}}).finally(render);return}
   if(el.dataset.reqDue!=null){const v=el.dataset.reqDue,t=todayS(),d=v==="week"?addDays(t,6-parseYmd(t).getDay()):addDays(t,Number(v));const i=document.getElementById("rq_due");if(i)i.value=d;reqDraftSave();return}
   if(el.dataset.done){const t=DB.todos.find(x=>x.id===el.dataset.done);if(t&&!t.done&&!t.cancelled&&!t.order&&!t.ro){t.done=true;save();render();toast("ToDoを完了にしました")}return}
   if(el.dataset.burden!=null&&c){const it=c.items[Number(el.dataset.burden)];if(it){it.burden=el.dataset.b;save();render()}return}
@@ -7697,6 +7738,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.222",text:"社長の端末から出すタスクリクエストに「毎月くり返す」を付けられるようにしました。毎月、期限と同じ日までの分が、期限の3日前に自動で届きます（社長が「くり返しをやめる」を押すまで）。"},
  {v:"1.50.221",text:"売上報告の「この月の確認（月に1回）」：確定する前に押したGMの端末で、確定後にもう一度押すボタンが出なかったのを直しました。開き直して、もう一度押してください。"},
  {v:"1.50.220",text:"「2台で使う（スマホとPC）」の試用の前に、心配なところを直しました。2台で同じ番号が付かないように、端末ごとに番号を取っておきます。もう1台で撮った領収書の写真も見られます。開いたときは「入力の前に同期を」と出ます。2台目として加わるときは、その端末の記録をもう1台の記録で置き換えます。"},
  {v:"1.50.219",text:"「2台で使う（スマホとPC）」を試用できるようにしました（社長に頼まれた人だけ）。スマホとPCのどちらで入力しても、同期のときに2台の記録を合わせます。使い方はマニュアルの「2台で使うとき」。"},
