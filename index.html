@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.225" title="使い方マニュアルを開く">v1.50.225・12/23更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.226" title="使い方マニュアルを開く">v1.50.226・12/23更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3011,6 +3011,9 @@ const planOwnerName=()=>D().admin?BOSS_LABEL:String((ownNameProfile()&&ownNamePr
 const planSharedCal=()=>gWritable().find(c=>c.name===GSHARED)||null;
 /* v1.50.83 「作業」は案件を選べる（営業の社員が、原状回復などの工程が多い案件の作業を自分でする日。社長の指示）。
    選ぶと内容に物件名・部屋、場所に物件名・部屋と住所を入れ、説明に受付番号を書く。案件の日程（現調・実施など）は変えない */
+/* v1.50.226 社長（12/23「作って」、AT社員の要望「直行を入れるとき案件を登録している所から選べるようにしてほしい」）：
+   案件から選べる種類を「作業」だけから「作業・直行・直帰・営業・打合せ」へ。選ぶと内容と場所が入り、説明に受付番号が入る。ほかの種類は今のまま */
+const PLAN_CASE_KINDS=["作業","直行","直帰","営業","打合せ"],planCaseKind=k=>PLAN_CASE_KINDS.includes(k);
 const planCases=()=>(DB.cases||[]).filter(c=>c&&c.id&&!ended(c)&&!c.cancelledAt).sort((a,b)=>String(b.id).localeCompare(String(a.id))).slice(0,80);
 const planCaseName=c=>[c.property,c.room].filter(Boolean).join(" ");
 /* v1.50.83 場所の候補（キーも料金もいらない形）：この端末で前に入れた場所・自分の案件の物件名と住所・会社（社長が社員一覧の「HUBの設定」の「会社の住所」に入れたもの） */
@@ -3036,7 +3039,7 @@ function planAddSec(){
     '<div style="display:flex;flex-direction:column;gap:8px">'+
     '<div class="sales-lab">種類を選ぶ</div><div class="picks plan-kinds" role="group" aria-label="予定の種類">'+PLAN_KINDS.map(([n])=>'<button class="pick'+(planRest(n)?' rest':'')+'" type="button" data-plan-kind="'+h(n)+'" aria-pressed="'+(n===k)+'">'+h(n)+'</button>').join("")+'</div>'+
     '<label class="f">内容'+(planRest(k)?'（書かなくてよい）':'')+'<input type="text" id="pl_text" maxlength="60" autocomplete="off" placeholder="'+h(planEx(k)[0])+'" value="'+h(f.text||"")+'"></label>'+
-    (k==="作業"?'<label class="f">案件（選ぶと内容と場所が入ります）<select id="pl_case" data-plan-case="1"><option value="">案件なし</option>'+planCases().map(c=>'<option value="'+h(c.id)+'"'+(c.id===f.caseId?' selected':'')+'>'+h(c.id+"　"+(planCaseName(c)||c.client||""))+'</option>').join("")+'</select></label>'+(f.caseId?jobPendingNote(planCases().find(c=>c.id===f.caseId)):''):'')+
+    (planCaseKind(k)?'<label class="f">案件（選ぶと内容と場所が入ります）<select id="pl_case" data-plan-case="1"><option value="">案件なし</option>'+planCases().map(c=>'<option value="'+h(c.id)+'"'+(c.id===f.caseId?' selected':'')+'>'+h(c.id+"　"+(planCaseName(c)||c.client||""))+'</option>').join("")+'</select></label>'+(f.caseId?jobPendingNote(planCases().find(c=>c.id===f.caseId)):''):'')+
     (planRest(k)?'':'<label class="f">場所（できるだけ住所つきで）<input type="text" id="pl_place" maxlength="100" autocomplete="off" list="pl_place_list" placeholder="'+h(planEx(k)[1])+'" value="'+h(f.place||"")+'"></label>'+
       (placesKey()?'<div id="pl_gsug" class="pl-gsug" role="listbox" aria-label="Googleの場所の候補" hidden></div>':'')+
       '<datalist id="pl_place_list">'+planPlaceOptions().map(o=>'<option value="'+h(o.v)+'"'+(o.l?' label="'+h(o.l)+'"':'')+'></option>').join("")+'</datalist>'+
@@ -3060,7 +3063,7 @@ async function planAdd(){
   const cal=planSharedCal();if(!cal)throw Error("「CPG HUB」カレンダーに書き込めません。Gmailに届いた「CPG HUB」の共有のお知らせから、カレンダーを追加してください");
   f.id=f.id||gRand();/* やり直しても2つにならないように、同じIDで送る */
   const when=all?{start:{date:f.date},end:{date:addDays(f.date,1)}}:{start:{dateTime:f.date+"T"+f.start+":00+09:00",timeZone:"Asia/Tokyo"},end:{dateTime:f.date+"T"+f.end+":00+09:00",timeZone:"Asia/Tokyo"}};
-  const body={id:f.id,summary:k+(f.text?"　"+f.text:""),description:["種類："+k,...(k==="作業"&&f.caseId?["受付番号："+f.caseId]:[]),"担当："+planOwnerName(),"（CPG HUBから登録）"].join("\n"),status:"confirmed",...(planRest(k)||!f.place?{}:{location:f.place}),...when,extendedProperties:{private:{cpgHubPlan:k,...(k==="作業"&&f.caseId?{cpgHubPlanCase:f.caseId}:{})}}};
+  const body={id:f.id,summary:k+(f.text?"　"+f.text:""),description:["種類："+k,...(planCaseKind(k)&&f.caseId?["受付番号："+f.caseId]:[]),"担当："+planOwnerName(),"（CPG HUBから登録）"].join("\n"),status:"confirmed",...(planRest(k)||!f.place?{}:{location:f.place}),...when,extendedProperties:{private:{cpgHubPlan:k,...(planCaseKind(k)&&f.caseId?{cpgHubPlanCase:f.caseId}:{})}}};
   try{await gApi("calendars/"+encodeURIComponent(cal.id)+"/events",{method:"POST",body})}catch(err){if(err.status!==409)throw err}
   return body.summary;
 }
@@ -7780,6 +7783,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.226",text:"「予定を入れる」で、種類が「直行」「直帰」「営業」「打合せ」のときも、案件から選べるようにしました（前は「作業」だけ）。選ぶと内容と場所が入ります。"},
  {v:"1.50.225",text:"予定の画面の「日」の表示で、その日の最初の現場の上に「＋直行」、最後の現場の下に「＋直帰」が出るようにしました。押して15分〜1時間を選ぶだけで、「直行」「直帰」の予定が入ります。"},
  {v:"1.50.224",text:"アプリのアイコンを、白地に「PG HUB」（家の屋根は黄・家は紺・チェックは赤、Pは青・Gは赤）に変えました。Androidは、しばらくするとホーム画面のアイコンも変わります。iPhoneは、ホーム画面に追加し直すと変わります。"},
  {v:"1.50.223",text:"アプリの名前を「CPG HUB」から「PG HUB」に変えました。使い方と記録はそのままです。Googleドライブのファイルと共有カレンダーの名前は「CPG HUB」のままです。iPhoneのホーム画面の名前は、追加し直すと変わります。"},
