@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.224" title="使い方マニュアルを開く">v1.50.224・12/22更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.225" title="使い方マニュアルを開く">v1.50.225・12/23更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3064,6 +3064,40 @@ async function planAdd(){
   try{await gApi("calendars/"+encodeURIComponent(cal.id)+"/events",{method:"POST",body})}catch(err){if(err.status!==409)throw err}
   return body.summary;
 }
+/* v1.50.225 直行・直帰をワンタップで（社長 12/23「直行の時は最初の予定が10時とか10時半で直行が入ってない」「直帰もわからない」→「作って」）。
+   予定の画面の日の表示で、自分のその日の最初の現場の上に「＋直行」、最後の現場の下に「＋直帰」を出す。押すと15分・30分・45分・1時間から選び、
+   「直行　（最初の予定の内容）」「直帰　（最後の予定の内容）」を、「予定を入れる」と同じ形で「CPG HUB」カレンダーに入れる（日報記録・朝のご報告が「直行」「直帰」の文字で拾う）。
+   会社での予定（在社・会議・来社、場所が「会社」）から始まる日・終わる日は出さない。その日にもう直行・直帰があれば出さない。日と種類で同じIDにして二重に入れない */
+const DIR_MINS=[15,30,45,60],DIR_OFFICE=/^(在社|会議|来社|公休|有休|休み|直行|直帰)/;
+const dirTimes=x=>{const m=String(x.time||"").match(/^(\d{2}:\d{2})〜(\d{2}:\d{2})$/);return m?{s:m[1],e:m[2]}:null};
+const dirKindStrip=t=>{const v=String(t||"").trim();for(const [n] of PLAN_KINDS)if(v.startsWith(n+"　"))return v.slice(n.length+1).trim();return v};
+const dirSite=x=>!DIR_OFFICE.test(String(x.title||"").normalize("NFKC").trim())&&String(x.loc||"").trim()!=="会社";
+const hmAdd=(t,m)=>{const [h,mi]=t.split(":").map(Number),v=h*60+mi+m;return v<0||v>=1440?"":String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0")};
+/* その日の自分の予定（時刻のあるもの）から、直行・直帰のもとになる予定を決める */
+function dirPlan(mine){
+  const timed=mine.map(x=>({x,t:dirTimes(x)})).filter(y=>y.t);
+  const has=k=>mine.some(x=>String(x.title||"").normalize("NFKC").trim().startsWith(k));
+  const body=timed.filter(y=>!/^(直行|直帰)/.test(String(y.x.title||"").normalize("NFKC").trim()));
+  if(!body.length)return {};
+  const first=body.slice().sort((a,b)=>a.t.s.localeCompare(b.t.s))[0],last=body.slice().sort((a,b)=>b.t.e.localeCompare(a.t.e))[0];
+  return {go:!has("直行")&&dirSite(first.x)?first:null,back:!has("直帰")&&dirSite(last.x)?last:null};
+}
+const dirId=(kind,date)=>{let h=0;for(const c of String(D().sheetId||"")+"|"+String(RS().name||""))h=(h*31+c.charCodeAt(0))>>>0;return "hubdir"+(kind==="直行"?"go":"bk")+date.replace(/-/g,"")+h.toString(32)};
+async function dirAdd(kind,date,base,mins){
+  const t=dirTimes(base);if(!t)throw Error("もとになる予定の時刻が分かりません");
+  const start=kind==="直行"?hmAdd(t.s,-mins):t.e,end=kind==="直行"?t.s:hmAdd(t.e,mins);
+  if(!start||!end||end<=start)throw Error(kind==="直行"?"日をまたぐ時刻になるため入れられません。予定を入れるから入れてください":"日をまたぐ時刻になるため入れられません。予定を入れるから入れてください");
+  await gAuthorize();if(!G.cals)await gLoadCalendars();
+  const cal=planSharedCal();if(!cal)throw Error("「CPG HUB」カレンダーに書き込めません。Gmailに届いた「CPG HUB」の共有のお知らせから、カレンダーを追加してください");
+  const text=dirKindStrip(base.title),loc=String(base.loc||"").trim();
+  const body={id:dirId(kind,date),summary:kind+(text?"　"+text:""),description:["種類："+kind,"担当："+planOwnerName(),"（CPG HUBから登録）"].join("\n"),status:"confirmed",...(loc?{location:loc}:{}),
+    start:{dateTime:date+"T"+start+":00+09:00",timeZone:"Asia/Tokyo"},end:{dateTime:date+"T"+end+":00+09:00",timeZone:"Asia/Tokyo"},extendedProperties:{private:{cpgHubPlan:kind}}};
+  try{await gApi("calendars/"+encodeURIComponent(cal.id)+"/events",{method:"POST",body})}catch(err){if(err.status!==409)throw err}
+  return {summary:body.summary,start,end};
+}
+const dirBtn=(kind,p)=>{const k=kind==="直行"?"go":"back",open=ui.dirOpen===k+"|"+ui.calDay,busy=ui.dirBusy?' disabled':'';
+  return '<div class="card dircard"><div class="row"><button class="btn sm" type="button" data-dir="'+k+'"'+busy+'>＋'+kind+'（'+(kind==="直行"?p.t.s+'の前':p.t.e+'のあと')+'）</button><span class="note" style="min-width:0;overflow-wrap:anywhere">'+h(dirKindStrip(p.x.title))+'</span></div>'+
+    (open?'<div class="row" role="group" aria-label="'+kind+'の時間">'+DIR_MINS.map(m=>'<button class="btn sm'+(m===30?' pri':'')+'" type="button" data-dirmin="'+m+'"'+busy+'>'+(m===60?'1時間':m+'分')+'</button>').join("")+'</div><p class="note" style="margin:0">'+(kind==="直行"?'家を出てから現場に着くまでの時間を選ぶと、すぐ入ります':'現場を出てから家に着くまでの時間を選ぶと、すぐ入ります')+'</p>':'')+'</div>'};
 /* v1.50.106 社長の予定で、件名が「来客」「来社」「会議」で始まるもの（「予定を入れる」の種類と同じ言葉）
    v1.50.194 社長（12/10「会議が入ってれば目立つように変えられるならそうしてもらおうかな」）：「会議」は件名のどこにあってもよい（例：「月例会議」）。来客・来社は今までどおり頭だけ */
 const bossKind=x=>{if(!x||!x.boss)return "";const t=String(x.title||"").normalize("NFKC").trim();return /^(来客|来社)/.test(t)?"来客":/会議/.test(t)?"会議":""};
@@ -3124,11 +3158,14 @@ function vCalBody(){
   }
   if(ui.calView==="day"){
     const sel=day(ui.calDay);
+    /* v1.50.225 直行・直帰：自分の予定だけ（社長の端末では出さない） */
+    const dirP=!D().admin&&D().sheetId&&gcalCovered(g,ui.calDay)?dirPlan(gday(ui.calDay).filter(x=>(x.person||calOwner.get(gIdKey(x.calId))||"")===D().sheetId)):{};ui.dirP=dirP;
+    const dirMsg=ui.dirMsg&&ui.dirMsg.day===ui.calDay?'<p role="status" style="margin:0;color:'+(ui.dirMsg.ok?'var(--green)':'var(--red)')+'">'+h(ui.dirMsg.text)+'</p>':'';
     const gRows=gday(ui.calDay).map(x=>'<div class="card gccard"><div class="row"><span class="ev '+evCls(x)+'" style="font-size:12px;padding:1px 6px">'+h(evLab(x))+'</span><span class="note num">'+h(x.time)+'</span></div>'+
       '<div class="ttl">'+h(x.title)+'</div>'+(x.loc?'<div class="row note"><span style="min-width:0;overflow-wrap:anywhere">'+h(x.loc)+'</span>'+(noMapPlace(x.loc)?'':'<a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(x.loc)+'">地図</a>')+'</div>':'')+'</div>').join("");
     return '<section class="sec">'+
       nav(1,'<span class="dtitle '+dayKind(ui.calDay)+'">'+mdw(ui.calDay)+'</span>'+(holidayName(ui.calDay)?' <span class="hol-name">'+holidayName(ui.calDay)+'</span>':''),"今日","前の日","次の日")+
-      gst+'<div class="list">'+unknown(ui.calDay)+gRows+sel.td.map(x=>'<button type="button" class="card" data-nav="todo">'+todoCardHeading(x,'<span class="chip">ToDo</span>')+'<span class="note">ToDo画面で確認する</span></button>').join("")+sel.sum+((gRows||sel.td.length||sel.sum||isUnknown(ui.calDay))?'':'<div class="empty">この日の予定とToDoはありません</div>')+'</div>'+note+'</section>';
+      gst+'<div class="list">'+unknown(ui.calDay)+dirMsg+(dirP.go?dirBtn("直行",dirP.go):'')+gRows+(dirP.back?dirBtn("直帰",dirP.back):'')+sel.td.map(x=>'<button type="button" class="card" data-nav="todo">'+todoCardHeading(x,'<span class="chip">ToDo</span>')+'<span class="note">ToDo画面で確認する</span></button>').join("")+sel.sum+((gRows||sel.td.length||sel.sum||isUnknown(ui.calDay))?'':'<div class="empty">この日の予定とToDoはありません</div>')+'</div>'+note+'</section>';
   }
   const [y,m]=ui.calMonth.split("-").map(Number);
   const first=new Date(y,m-1,1), start=new Date(y,m-1,1-first.getDay());
@@ -7080,6 +7117,11 @@ document.addEventListener("click",e=>{
     if(!save()){d.bossDone=d.bossDone.filter(x=>x.key!==key);return}
     render();toast("済みにしました");
     gAuthorize(true).then(()=>bossDoneWrite()).catch(err=>{if(err&&err.message==="signin")return;toast("社長のほかの端末にはまだ届いていません（次の同期でもう一度保存します）",6000)});return}
+  if(el.dataset.dir){const k=el.dataset.dir+"|"+ui.calDay;ui.dirOpen=ui.dirOpen===k?null:k;render();return}
+  if(el.dataset.dirmin){if(ui.dirBusy||!ui.dirOpen)return;const [k,date]=ui.dirOpen.split("|"),kind=k==="go"?"直行":"直帰",p=ui.dirP&&ui.dirP[k];if(!p||date!==ui.calDay)return;
+    ui.dirBusy=true;render();
+    dirAdd(kind,date,p.x,Number(el.dataset.dirmin)).then(r=>{ui.dirMsg={day:date,ok:true,text:"「"+r.summary+"」（"+r.start+"〜"+r.end+"）を「CPG HUB」に入れました"};ui.dirOpen=null;gResetReads();toast(kind+"を入れました")},
+      err=>{ui.dirMsg={day:date,ok:false,text:err.message==="signin"?"Googleにログインしてから押してください":err.message==="http"?"入れられませんでした（"+dMsg(err)+"）":err.message}}).finally(()=>{ui.dirBusy=false;render()});return}
   if(el.dataset.day){ui.calDay=el.dataset.day;ui.calMonth=ui.calDay.slice(0,7);ui.calView="day";render();return}
   if(el.dataset.cv){ui.calView=el.dataset.cv;render();calScrollToday();return}
   if(el.dataset.shift!=null){const now=el.dataset.shift==="today";ui.calDay=now?todayS():addDays(ui.calDay,el.dataset.shift);ui.calMonth=ui.calDay.slice(0,7);render();if(now)calScrollToday();return}
@@ -7738,6 +7780,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.225",text:"予定の画面の「日」の表示で、その日の最初の現場の上に「＋直行」、最後の現場の下に「＋直帰」が出るようにしました。押して15分〜1時間を選ぶだけで、「直行」「直帰」の予定が入ります。"},
  {v:"1.50.224",text:"アプリのアイコンを、白地に「PG HUB」（家の屋根は黄・家は紺・チェックは赤、Pは青・Gは赤）に変えました。Androidは、しばらくするとホーム画面のアイコンも変わります。iPhoneは、ホーム画面に追加し直すと変わります。"},
  {v:"1.50.223",text:"アプリの名前を「CPG HUB」から「PG HUB」に変えました。使い方と記録はそのままです。Googleドライブのファイルと共有カレンダーの名前は「CPG HUB」のままです。iPhoneのホーム画面の名前は、追加し直すと変わります。"},
  {v:"1.50.222",text:"社長の端末から出すタスクリクエストに「毎月くり返す」を付けられるようにしました。毎月、期限と同じ日までの分が、期限の3日前に自動で届きます（社長が「くり返しをやめる」を押すまで）。"},
