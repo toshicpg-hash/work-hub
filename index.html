@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.229" title="使い方マニュアルを開く">v1.50.229・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.230" title="使い方マニュアルを開く">v1.50.230・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -2119,7 +2119,7 @@ function vDetail(){
   '<div class="panel"><h3>写真</h3>'+
     (ph.length?'<div class="photos">'+ph.map(src=>'<img alt="現地写真" src="'+src+'">').join("")+'</div>':'<p class="note" style="margin:0">まだ写真がありません。</p>')+
     (ro?'':'<label class="btn sm" style="align-self:flex-start;display:inline-flex;align-items:center">写真を追加<input type="file" id="d_photo" accept="image/*" multiple hidden></label>')+
-    '<p class="note" style="margin:0">試作では写真は保存されず、画面を閉じると消えます。</p></div>'+
+    '<p class="note" style="margin:0;color:var(--red)"><b>ここには保存されません。</b>画面を閉じたり開き直したりすると消え、記録シートや2台目にも残りません。現場写真はスマホのカメラで撮ってください。</p></div>'+
   '<div class="row"><span class="sp"></span><button class="btn sm danger" type="button" data-act="cdel">この案件を削除</button></div>'+
   (ui.cdel===c.id?caseDeletePanel(c):'');
 }
@@ -7901,6 +7901,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.230",text:"案件の画面の「写真」に、ここには保存されないこと（画面を閉じると消える）をはっきり書きました。現場写真はスマホのカメラで撮ってください。使い方のページも、残るのは領収書の写真だけと分かるように直しました。"},
  {v:"1.50.229",text:"スマホとPCの2台で使っている人は、領収書の設定の「法人カードを使う」・精算日・提出先も2台でそろうようにしました。カードを登録してあれば、もう1台でも「法人カード」が出ます。"},
  {v:"1.50.228",text:"法人カードの登録を、スマホとPCの2台でそろえるようにしました（2台で使っている人）。どちらで入れた法人カードの領収書も、同じ締めの一覧に出ます。2台で別々に登録した同じカードは、「領収書」→「設定」の「まとめる」で1つにできます（勝手にはまとめません）。カード番号は入れません。"},
  {v:"1.50.227",text:"社長の端末の「会社の動き」で社員の案件を開くと、「元帳に合わせて進める」が出るようにしました。元帳では請求・入金まで進んでいるのにHUBで手前のままの案件を、本人の端末が次に同期したときに進めます（戻しません）。送る前に、HUBと元帳の金額を並べて確かめます。直したことは本人の案件の履歴とホームに出ます。"},
