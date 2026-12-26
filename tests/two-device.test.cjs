@@ -115,3 +115,21 @@ test('cards: an older backup without cards keeps this device cards; edits on eac
 test('cards: a broken card list is refused',()=>{
   const l=PK([K('K1'),K('K1')]);assert.throws(()=>T.merge(null,l,P()),/法人カード/);
 });
+/* v1.50.229 領収書の設定（「法人カードを使う」・精算日・提出先）も2台でそろえる */
+const PS=(set,cards=[])=>{const d=db();Object.assign(d.settings.rcpt,{useCard:false,payDays:{CP:4,CPY:2,AT:-1},to:{CP:'',CPY:'',AT:''}},set,{cards});return T.pack(d)};
+test('receipt settings: the first time, the side changed from the defaults wins; a turned-on card switch is kept',()=>{
+  const phone=PS({useCard:true,payDays:{CP:3,CPY:2,AT:-1},to:{CP:'見本 経理（架空）',CPY:'',AT:''}}),pc=PS({});
+  const m=T.merge(null,pc,phone),v=m.data.rcptSet;
+  assert.equal(v.useCard,true);assert.deepEqual(v.payDays,{CP:3,CPY:2,AT:-1});assert.equal(v.to.CP,'見本 経理（架空）');assert.equal(m.conflicts.length,0);
+  const next=T.apply(db(),m.data);assert.equal(next.settings.rcpt.useCard,true);assert.equal(next.settings.rcpt.payDays.CP,3);assert.equal(next.settings.rcpt.to.CP,'見本 経理（架空）');
+});
+test('receipt settings: later changes follow the base; both changed differently keeps this device and reports it',()=>{
+  const base=PS({useCard:true}),l=PS({useCard:false}),r=PS({useCard:true,payDays:{CP:4,CPY:3,AT:-1}});
+  const v=T.merge(base,l,r).data.rcptSet;assert.equal(v.useCard,false);assert.equal(v.payDays.CPY,3);
+  const m=T.merge(base,PS({useCard:true,payDays:{CP:1,CPY:2,AT:-1}}),PS({useCard:true,payDays:{CP:5,CPY:2,AT:-1}}));
+  assert.equal(m.data.rcptSet.payDays.CP,1);assert.deepEqual(m.conflicts.map(c=>c.path),[['設定','領収書の設定','精算日（CP）']]);
+});
+test('receipt settings: registered cards turn the card switch on; an older backup without settings keeps this device',()=>{
+  const m=T.merge(PS({}),PS({}),PS({},[K('K1')]));assert.equal(m.data.rcptSet.useCard,true);
+  const old=P();delete old.rcptSet;const v=T.merge(null,PS({payDays:{CP:2,CPY:2,AT:-1}}),old).data.rcptSet;assert.equal(v.payDays.CP,2);
+});

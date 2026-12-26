@@ -10,10 +10,16 @@ function canonical(v){if(Array.isArray(v))return '['+v.map(canonical).join(',')+
 const same=(a,b)=>canonical(a)===canonical(b);
 function fail(code,message){const e=new Error(message);e.code=code;throw e;}
 /* 控えファイルに入れるもの：案件・立替・手入力のToDo・番号。タスクリクエスト（指示・指示箱）は記録シートから読むので入れない */
+/* v1.50.229 領収書の設定のうち、2台でそろえるもの：「法人カードを使う」・精算日・提出先 */
+const RSET_CO=['CP','CPY','AT'];
+function rcptSetOf(s){const o={useCard:s.useCard===true,payDays:{},to:{}};for(const co of RSET_CO){if(object(s.payDays)&&s.payDays[co]!==undefined)o.payDays[co]=Number(s.payDays[co]);if(object(s.to)&&s.to[co]!==undefined)o.to[co]=String(s.to[co]??'');}return o;}
+/* 初期値（index.html の RSET_DEFAULTS と同じ） */
+const RSET_DEF={useCard:false,payDays:{CP:4,CPY:2,AT:-1},to:{CP:'',CPY:'',AT:''}};
+const RSET_LABEL={useCard:'法人カードを使う',payDays:'精算日',to:'提出先'};
 function pack(db){
   if(!object(db)||!Array.isArray(db.cases)||!Array.isArray(db.receipts)||!Array.isArray(db.todos))fail('FORMAT','端末の記録の形を確かめられません。');
   const s=object(db.settings)&&object(db.settings.rcpt)?db.settings.rcpt:{};
-  return {format:FORMAT,cases:clone(db.cases),receipts:clone(db.receipts),todos:clone(db.todos.filter(t=>object(t)&&!t.order)),seq:Number(db.seq)||0,rseq:Number(db.rseq)||0,noSeq:clone(object(s.noSeq)?s.noSeq:{}),cards:clone((Array.isArray(s.cards)?s.cards:[]).filter(k=>object(k)&&typeof k.id==='string'&&k.id))};
+  return {format:FORMAT,cases:clone(db.cases),receipts:clone(db.receipts),todos:clone(db.todos.filter(t=>object(t)&&!t.order)),seq:Number(db.seq)||0,rseq:Number(db.rseq)||0,noSeq:clone(object(s.noSeq)?s.noSeq:{}),cards:clone((Array.isArray(s.cards)?s.cards:[]).filter(k=>object(k)&&typeof k.id==='string'&&k.id)),rcptSet:rcptSetOf(s)};
 }
 function check(data,label){
   if(!object(data)||data.format!==FORMAT||KINDS.some(k=>!Array.isArray(data[k])))fail('FORMAT',label+'の形が違います。');
@@ -99,6 +105,15 @@ function merge(base,local,remote){
      list.push(clone(one));
    }
    out.cards=list;}
+  /* v1.50.229 領収書の設定：項目ごとに「前回から変わった方」を残す。前の控えに設定がない（古い版）ときは、「法人カードを使う」はどちらかがオンならオン、
+     初期値（RSET_DEF）を前回の値とみなし、変えた方を残す（両方とも初期値から変えていて違うときは、この端末の値を残して知らせる）。カードが登録されていれば、オンにする */
+  {const ls=object(local.rcptSet)?local.rcptSet:null,rs=object(remote.rcptSet)?remote.rcptSet:null,bs=base&&object(base.rcptSet)?base.rcptSet:null;
+   if(ls||rs){let v;
+     if(ls&&rs){const before=conflicts.length;v=mergeFields(bs||RSET_DEF,ls,rs,['rcptSet'],conflicts);
+       for(const c of conflicts.slice(before)){const k=c.path[1];c.path=['設定','領収書の設定',RSET_LABEL[k]+(c.path[2]?'（'+c.path[2]+'）':'')];}}
+     else v=clone(ls||rs);
+     if(out.cards.length)v.useCard=true;
+     out.rcptSet=v;}}
   const maxNum=(xs,re)=>Math.max(0,...xs.filter(x=>re.test(x.id)).map(x=>numParts(x.id).n));
   out.seq=Math.max(Number(local.seq)||0,Number(remote.seq)||0,maxNum(out.cases,/^(U|[A-Z]{2,3})-\d+$/));
   out.rseq=Math.max(Number(local.rseq)||0,Number(remote.rseq)||0,maxNum(out.receipts,/^R-\d+$/));
@@ -111,6 +126,9 @@ function apply(db,data){
   check(data,'合わせた記録');
   const next=clone(db);next.cases=clone(data.cases);next.receipts=clone(data.receipts);
   if(Array.isArray(data.cards)&&object(next.settings)&&object(next.settings.rcpt))next.settings.rcpt.cards=clone(data.cards);
+  if(object(data.rcptSet)&&object(next.settings)&&object(next.settings.rcpt)){const n=next.settings.rcpt,v=data.rcptSet;
+    if(typeof v.useCard==='boolean')n.useCard=v.useCard;
+    for(const k of ['payDays','to'])if(object(v[k])){n[k]=object(n[k])?n[k]:{};for(const co of RSET_CO)if(v[k][co]!==undefined)n[k][co]=k==='payDays'?Number(v[k][co]):String(v[k][co]);}}
   next.todos=clone(data.todos).concat(clone((db.todos||[]).filter(t=>object(t)&&t.order)));
   next.seq=Math.max(Number(db.seq)||0,data.seq);next.rseq=Math.max(Number(db.rseq)||0,data.rseq);
   if(object(next.settings)&&object(next.settings.rcpt)){const n=next.settings.rcpt.noSeq=object(next.settings.rcpt.noSeq)?next.settings.rcpt.noSeq:{};for(const [k,v] of Object.entries(data.noSeq||{}))n[k]=Math.max(Number(n[k])||0,v);}
