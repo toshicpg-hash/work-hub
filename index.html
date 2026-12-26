@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.227" title="使い方マニュアルを開く">v1.50.227・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.228" title="使い方マニュアルを開く">v1.50.228・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3722,6 +3722,19 @@ function rMakeClaim(co,ids){
 const monthClose=(y,m,day)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,day?Math.min(day,last):last)};
 function closeDateOf(date,day){const d=parseYmd(date),c=monthClose(d.getFullYear(),d.getMonth(),day);return ymd(d>c?monthClose(d.getFullYear(),d.getMonth()+1,day):c)}
 function periodFrom(close,day){const c=parseYmd(close),p=monthClose(c.getFullYear(),c.getMonth()-1,day);return addDays(ymd(p),1)}
+/* v1.50.228 同じカードが2つに分かれたとき（2台で別々に登録した、など）に、本人が選んで1つにまとめる。勝手にはまとめない */
+const cardKey=k=>k.company+"|"+String(k.name||"").normalize("NFKC").toLowerCase().replace(/[\s\u3000]+/g,"");
+function cardDups(){const m=new Map();for(const k of RS().cards){const key=cardKey(k);(m.get(key)||m.set(key,[]).get(key)).push(k)}return [...m.values()].filter(l=>l.length>1)}
+function cardDupNote(inTab){const d=cardDups();if(!d.length)return "";
+  return '<div class="banner" role="status"><b>同じ名前のカードが2つ以上あります</b>：'+d.map(l=>h(l[0].name)+'（'+l[0].company+'・'+l.length+'つ）').join("、")+'。'+(inTab?'「設定」の法人カードで':'下の')+'「まとめる」を押して、1つにしてください。まとめるまでは、締めの一覧が分かれて出ます。</div>'}
+function cardMergePanel(k){
+  const others=RS().cards.filter(x=>x.id!==k.id&&x.company===k.company),to=others.find(x=>x.id===ui.cardMerge.to)||others.find(x=>cardKey(x)===cardKey(k))||others[0];if(!to)return "";
+  const n=DB.receipts.filter(r=>r.cardId===k.id).length,cl=DB.receipts.filter(r=>r.cardId===k.id&&r.closeNo).length,dd=(k.closeDay||0)!==(to.closeDay||0);
+  return '<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:8px"><b>「'+h(k.name)+'」を、ほかのカードにまとめますか？</b>'+
+    '<label class="f">まとめる先<select id="cm_to">'+others.map(x=>'<option value="'+h(x.id)+'"'+(x.id===to.id?' selected':'')+'>'+h(x.name)+'（'+(x.closeDay?'毎月'+x.closeDay+'日締め':'末日締め')+'）</option>').join("")+'</select></label>'+
+    '<span>このカードの領収書 '+n+'件'+(cl?'（うち締め済み '+cl+'件）':'')+'を「'+h(to.name)+'」に移し、このカードの登録を消します。領収書は消えません。</span>'+
+    (dd?'<span style="color:var(--red)">締め日が違います。まとめると「'+h(to.name)+'」の締め日（'+(to.closeDay?'毎月'+to.closeDay+'日':'末日')+'）で数えます。</span>':'')+
+    '<div class="row"><button class="btn pri sm" type="button" data-act="cardmergego">まとめる</button><button class="btn sm" type="button" data-act="cardmergeno">やめる</button></div></div>'}
 function cardPeriods(k){
   const m=new Map();
   for(const r of DB.receipts)if(r.method==="法人カード"&&r.cardId===k.id&&r.date){const close=closeDateOf(r.date,k.closeDay);(m.get(close)||m.set(close,[]).get(close)).push(r)}
@@ -3840,6 +3853,7 @@ function vRcptBody(){
           '<div class="row"><button class="btn pri sm" type="button" data-cshare="'+h(k.id)+'|'+p.close+'">締めの表を作って送る</button>'+(p.closed?'<button class="btn sm" type="button" data-cunclose="'+h(k.id)+'|'+p.close+'">締めを取り消す</button>':'<button class="btn sm" type="button" data-cclose="'+h(k.id)+'|'+p.close+'">締め済みにする</button>')+'</div></div>').join("")
           :'<p class="note" style="margin:0">このカードの領収書はまだありません。</p>')+'</div>'}).join("")
       :'<div class="empty">カードが登録されていません。「設定」で登録してください。</div>');
+    if(S.cards.length)body=cardDupNote(true)+body;
   }else{
     const opt=co=>'<select id="rs_pd_'+co+'">'+[[-1,"決まった日なし"],...WD.split("").map((w,i)=>[i,w+"曜日"])].map(([v,l])=>'<option value="'+v+'"'+(Number(S.payDays[co])===v?' selected':'')+'>'+l+'</option>').join("")+'</select>';
     body='<form id="rsetForm" class="panel"><h3>領収書の設定</h3>'+
@@ -3849,7 +3863,7 @@ function vRcptBody(){
       '<label class="row"><input type="checkbox" id="rs_card"'+(S.useCard?' checked':'')+'> 法人カードを使う（使う人だけONにしてください）</label>'+
       '<div class="row"><button class="btn pri" type="submit">保存する</button></div></form>'+
       (S.useCard?'<div class="panel"><h3>法人カード</h3>'+
-        (S.cards.length?'<ul class="dl">'+S.cards.map(k=>'<li class="row"><span>'+h(k.name)+'（'+k.company+'・'+(k.closeDay?'毎月'+k.closeDay+'日締め':'末日締め')+'）</span><span class="sp"></span><button class="btn sm danger" type="button" data-carddel="'+h(k.id)+'">削除</button></li>').join("")+'</ul>':'<p class="note" style="margin:0">まだ登録されていません。</p>')+
+        cardDupNote()+(S.cards.length?'<ul class="dl">'+S.cards.map(k=>'<li class="row" style="flex-wrap:nowrap;gap:6px"><span style="flex:1;min-width:0">'+h(k.name)+'（'+k.company+'・'+(k.closeDay?'毎月'+k.closeDay+'日締め':'末日締め')+'）</span>'+(S.cards.some(x=>x.id!==k.id&&x.company===k.company)?'<button class="btn sm" type="button" data-cardmerge="'+h(k.id)+'">まとめる</button>':'')+'<button class="btn sm danger" type="button" data-carddel="'+h(k.id)+'">削除</button></li>'+(ui.cardMerge&&ui.cardMerge.from===k.id?'<li style="list-style:none">'+cardMergePanel(k)+'</li>':'')).join("")+'</ul>':'<p class="note" style="margin:0">まだ登録されていません。</p>')+
         '<div class="form"><label class="f">会社<select id="rc_co">'+COMPANIES.map(co=>'<option>'+co+'</option>').join("")+'</select></label>'+
         '<label class="f">締め日<select id="rc_day"><option value="0">末日</option>'+Array.from({length:31},(_,i)=>'<option value="'+(i+1)+'">毎月'+(i+1)+'日</option>').join("")+'</select></label>'+
         '<label class="f full">カード名<input type="text" id="rc_name" placeholder="例：CP 法人カード"></label></div>'+
@@ -4168,7 +4182,10 @@ const CASE_COLS=["受付番号","種類","段階","物件","部屋","依頼元",
 const PAY_COLS=["受付番号","物件","部屋","担当","日付","種類","金額","区分"];
 const TODO_COLS=["内容","期限","担当","受付番号","物件","部屋","種類","状態"];
 const todoState=(due,day=todayS())=>{if(!due)return "期限なし";const n=diffDays(due,day);return n<0?"期限切れ":n===0?"今日":"今後"};
-const RC_COLS=["受付ID","日付","支払先","内容","区分","金額","会社","現場","仕事番号","状態","精算書番号","写真リンク","支払い方法","提出者"];
+const RC_COLS=["受付ID","日付","支払先","内容","区分","金額","会社","現場","仕事番号","状態","精算書番号","写真リンク","支払い方法","提出者","カード"];
+/* v1.50.228 法人カードの登録（名前・会社・締め日だけ。カード番号は持たない）を記録シートにも置く。端末を替えて記録を戻すときにカードも戻す */
+const CARD_TAB="法人カード",CARD_COLS=["カードID","会社","カード名","締め日"];
+const cardRows=()=>[CARD_COLS,...RS().cards.filter(k=>!exCard(k)).map(k=>[k.id,k.company,k.name,k.closeDay?"毎月"+k.closeDay+"日":"末日"])];
 /* 最終の動き（v1.46.3）：実際に起きたことの日付のうち、今日以前で一番新しい日。予定日・入金予定日など、これからの予定は含めない */
 const jstDay=iso=>{const t=iso?new Date(iso).getTime():NaN;return isNaN(t)?"":new Date(t+9*3600e3).toISOString().slice(0,10)};
 function lastMove(c){const t=todayS();return [jstDay(c.cancelledAt),c.receivedAt?ymd(new Date(c.receivedAt)):"",c.siteDate,c.estSentDate,c.orderDate,c.holdDate,c.lossDate,c.handedDate,c.builtDate,c.billDate,c.paidDate,...(c.payments||[]).map(x=>x.date),...(c.payLog||[]).map(x=>x.at)].map(d=>String(d||"").slice(0,10)).filter(d=>d&&d<=t).sort().pop()||""}
@@ -4193,7 +4210,7 @@ function dataRows(){
     for(const x of c.payments||[])pay.push([...base,x.date,"入金",Number(x.amount)||0,x.by||""]);
   }
   const S=RS();
-  const rc=[RC_COLS,...DB.receipts.filter(r=>!fake(r.payee)).map(r=>[r.id,r.date,r.payee,r.item,r.cat,Number(r.amount)||0,r.company,receiptSiteLabel(r),r.jobNo,r.method==="立替"?r.status:(r.closeNo?"締め済み":"締め前"),r.claimNo||r.closeNo,r.photos.map(k=>(r.drive||{})[k]&&r.drive[k].link).filter(Boolean).join(" ")||r.restoredLinks||"",r.method,S.name])];
+  const rc=[RC_COLS,...DB.receipts.filter(r=>!fake(r.payee)).map(r=>[r.id,r.date,r.payee,r.item,r.cat,Number(r.amount)||0,r.company,receiptSiteLabel(r),r.jobNo,r.method==="立替"?r.status:(r.closeNo?"締め済み":"締め前"),r.claimNo||r.closeNo,r.photos.map(k=>(r.drive||{})[k]&&r.drive[k].link).filter(Boolean).join(" ")||r.restoredLinks||"",r.method,S.name,r.method==="法人カード"?(cardOf(r.cardId)||{}).name||"":""])];
   /* ToDo: what genTodos() shows on this device (case ToDos and hand-added ones; done ones are not in it). Receipt notices and the examples are left out */
   const todo=[TODO_COLS,...genTodos().filter(t=>t.auto||t.manual||t.boxRequest).flatMap(t=>{
     const c=t.caseId&&DB.cases.find(x=>x.id===t.caseId);
@@ -4287,6 +4304,8 @@ async function dataSync(step){
   const tabsOut=[["案件",d.cases],["入金",d.pay],["立替",d.rc],["ToDo",d.todo]];
   const res=await Promise.allSettled(tabsOut.map(([tab,rows])=>sheetWrite(id,tab,rows,g.rows[tab])));
   tabsOut.forEach(([tab,rows],i)=>{if(res[i].status==="fulfilled")step("記録シート「"+tab+"」",true,(rows.length-1)+"行");else step("記録シート「"+tab+"」",false,dMsg(res[i].reason))});
+  if(tabsKnown&&(RS().cards.some(k=>!exCard(k))||tabs.includes(CARD_TAB))){try{if(!tabs.includes(CARD_TAB)){await addTab(id,CARD_TAB);tabs=tabs.concat(CARD_TAB);ownTabsNew.add(CARD_TAB)}const rows=cardRows();await sheetWrite(id,CARD_TAB,rows);step("記録シート「"+CARD_TAB+"」",true,(rows.length-1)+"枚")}
+    catch(err){if(err.message==="signin")throw err;step("記録シート「"+CARD_TAB+"」",false,dMsg(err))}}
   /* v1.50.34 記録シートに書けない（403）ときは、ログイン中のアカウントを出す。読めるのに書けないのは、ほとんどが別の人（閲覧だけの人）のアカウントでログインしているとき */
   if(res.some(x=>x.status==="rejected"&&x.reason&&x.reason.status===403)){const who=await gWho();ui.wrongAccount={id,email:who};
     step("ログイン中のGoogleアカウント",false,(who||"（確かめられませんでした）")+"：このアカウントでは記録シートに書き込めません。社長が共有した本人のGmailでログインし直してください（「別のGoogleアカウントでログインし直す」を押して、本人のアカウントを選ぶ）。"+
@@ -4438,12 +4457,15 @@ async function sharedRestore(){
   const g=ui.sheetGuard,id=D().sheetId;
   if(!g||g.id!==id)throw Error("つないでいる記録シートが変わりました。もう一度同期してください。");
   await gAuthorize(true);
-  const have=await sheetTabNames(id),got=await sheetRead(id,["案件","入金","立替","ToDo"].filter(t=>have.includes(t)));
+  const have=await sheetTabNames(id),got=await sheetRead(id,["案件","入金","立替","ToDo",CARD_TAB].filter(t=>have.includes(t)));
   if(D().sheetId!==id||ui.sheetGuard!==g)throw Error("つないでいる記録シートが変わりました。もう一度同期してください。");
   const raw=localStorage.getItem(KEY);if(raw!==dbPersistedRaw)throw Error("別の画面で記録が更新されています。再読み込みしてから、もう一度取り込んでください。");
   const next=upgrade(JSON.parse(JSON.stringify(DB))), str=v=>String(v??"").trim();
   const sc=sheetObjs(got["案件"]).filter(r=>str(r["受付番号"])), sp=sheetObjs(got["入金"]).filter(r=>str(r["受付番号"])), sr=sheetObjs(got["立替"]).filter(r=>str(r["受付ID"])), st=sheetObjs(got["ToDo"]).filter(r=>str(r["内容"])&&str(r["種類"])==="手入力");
   const added={cases:[],receipts:[],todos:[]};
+  /* v1.50.228 法人カード：この端末にないカードを戻す（同じ番号があれば戻さない） */
+  for(const r of sheetObjs(got[CARD_TAB]||[])){const kid=str(r["カードID"]),name=str(r["カード名"]),co=str(r["会社"]);if(!kid||!name||!COMPANIES.includes(co)||next.settings.rcpt.cards.some(k=>k.id===kid))continue;
+    const m=str(r["締め日"]).normalize("NFKC").match(/(\d+)/);next.settings.rcpt.cards.push({id:kid,company:co,name,closeDay:m?Number(m[1]):0});next.settings.rcpt.useCard=true}
   /* 練習用の例（架空）と同じ番号が共有にあるときは、例を本物と取り違えないよう止める */
   if(sc.some(r=>next.cases.some(c=>c.id===str(r["受付番号"])&&(fake(c.client)||fake(c.property))))||sr.some(r=>next.receipts.some(x=>x.id===str(r["受付ID"])&&fake(x.payee))))
     throw Error("練習用の例（架空）と同じ番号の記録が共有の記録シートにあります。先に「数字」の「練習用の例（架空）を消す」を押してから、もう一度取り込んでください（この端末も共有の記録シートも変えていません）。");
@@ -4463,7 +4485,7 @@ async function sharedRestore(){
     next.cases.push(c);added.cases.push(no);}
   for(const r of sr){const rid=str(r["受付ID"]);if(next.receipts.some(x=>x.id===rid))continue;
     const method=str(r["支払い方法"])||"立替",state=str(r["状態"]),no=str(r["精算書番号"]);
-    next.receipts.push(Object.assign(RECEIPT_DEFAULTS(),{id:rid,date:str(r["日付"]).slice(0,10),payee:str(r["支払先"]),item:str(r["内容"]),cat:str(r["区分"]),amount:str(r["金額"])===""?null:Number(r["金額"]),company:str(r["会社"]),site:str(r["現場"]),jobNo:str(r["仕事番号"]),method,
+    next.receipts.push(Object.assign(RECEIPT_DEFAULTS(),{id:rid,date:str(r["日付"]).slice(0,10),payee:str(r["支払先"]),item:str(r["内容"]),cat:str(r["区分"]),amount:str(r["金額"])===""?null:Number(r["金額"]),company:str(r["会社"]),site:str(r["現場"]),jobNo:str(r["仕事番号"]),method,cardId:method==="法人カード"?((next.settings.rcpt.cards.filter(k=>k.company===str(r["会社"])&&k.name===str(r["カード"])))[0]||{}).id||"":"",
       status:method==="立替"?state:"未提出",claimNo:method==="立替"||state!=="締め済み"?no:"",closeNo:method!=="立替"&&state==="締め済み"?no:"",everSub:method==="立替"&&state!=="未提出",restoredLinks:str(r["写真リンク"])}));
     added.receipts.push(rid);}
   st.forEach((r,i)=>{const title=str(r["内容"]),due=str(r["期限"]).slice(0,10),tantou=str(r["担当"]);
@@ -7194,6 +7216,10 @@ document.addEventListener("click",e=>{
   if(el.dataset.cshare){const [id,close]=el.dataset.cshare.split("|");rSendCard(id,close);return}
   if(el.dataset.cclose||el.dataset.cunclose){const [id,close]=(el.dataset.cclose||el.dataset.cunclose).split("|"),k=cardOf(id),pp=k&&cardPeriods(k).find(x=>x.close===close);
     if(pp){pp.list.forEach(r=>r.closeNo=el.dataset.cclose?pp.no:"");save();render();toast(el.dataset.cclose?"締め済みにしました":"締めを取り消しました")}return}
+  if(el.dataset.cardmerge){ui.cardMerge={from:el.dataset.cardmerge};render();return}
+  if(el.dataset.act==="cardmergeno"){ui.cardMerge=null;render();return}
+  if(el.dataset.act==="cardmergego"){const from=ui.cardMerge&&cardOf(ui.cardMerge.from),to=cardOf(val("cm_to"));if(!from||!to||to.id===from.id||to.company!==from.company){ui.cardMerge=null;render();return}
+    let n=0;for(const r of DB.receipts)if(r.cardId===from.id){r.cardId=to.id;n++}RS().cards=RS().cards.filter(k=>k.id!==from.id);ui.cardMerge=null;save();render();toast("「"+to.name+"」にまとめました（領収書 "+n+"件）");return}
   if(el.dataset.carddel){const id=el.dataset.carddel;if(DB.receipts.some(r=>r.cardId===id)){toast("このカードの領収書があるため削除できません");return}RS().cards=RS().cards.filter(k=>k.id!==id);save();render();return}
   if(el.dataset.rdelph){(ui.rDel=ui.rDel||[]).push(el.dataset.rdelph);rPhotoPreview();return}
   if(el.dataset.rnewx!=null){const x=ui.rNew.splice(Number(el.dataset.rnewx),1)[0];if(x)URL.revokeObjectURL(x.url);rPhotoPreview();return}
@@ -7781,6 +7807,7 @@ document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("filters"))ui.filtersOpen=d.open},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.id==="plan-add")ui.planOpen=d.open},true);
 /* v1.50.83 「作業」で案件を選んだら、内容に物件名・部屋、場所に物件名・部屋と住所を入れる */
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="cm_to"&&ui.cardMerge){ui.cardMerge.to=t.value;render();}});
 document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="pl_case")return;planRead();const c=planCases().find(x=>x.id===t.value);
   if(c){const n=planCaseName(c);if(n)ui.plan.text=n;ui.plan.place=(n?n+(c.addr?"　":""):"")+(c.addr||"")}render()});
 /* v1.50.54 会社のカードの開け閉めを覚える（描き直しても閉じない） */
@@ -7874,6 +7901,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.228",text:"法人カードの登録を、スマホとPCの2台でそろえるようにしました（2台で使っている人）。どちらで入れた法人カードの領収書も、同じ締めの一覧に出ます。2台で別々に登録した同じカードは、「領収書」→「設定」の「まとめる」で1つにできます（勝手にはまとめません）。カード番号は入れません。"},
  {v:"1.50.227",text:"社長の端末の「会社の動き」で社員の案件を開くと、「元帳に合わせて進める」が出るようにしました。元帳では請求・入金まで進んでいるのにHUBで手前のままの案件を、本人の端末が次に同期したときに進めます（戻しません）。送る前に、HUBと元帳の金額を並べて確かめます。直したことは本人の案件の履歴とホームに出ます。"},
  {v:"1.50.226",text:"「予定を入れる」で、種類が「直行」「直帰」「営業」「打合せ」のときも、案件から選べるようにしました（前は「作業」だけ）。選ぶと内容と場所が入ります。"},
  {v:"1.50.225",text:"予定の画面の「日」の表示で、その日の最初の現場の上に「＋直行」、最後の現場の下に「＋直帰」が出るようにしました。押して15分〜1時間を選ぶだけで、「直行」「直帰」の予定が入ります。"},

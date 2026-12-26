@@ -13,11 +13,12 @@ function fail(code,message){const e=new Error(message);e.code=code;throw e;}
 function pack(db){
   if(!object(db)||!Array.isArray(db.cases)||!Array.isArray(db.receipts)||!Array.isArray(db.todos))fail('FORMAT','端末の記録の形を確かめられません。');
   const s=object(db.settings)&&object(db.settings.rcpt)?db.settings.rcpt:{};
-  return {format:FORMAT,cases:clone(db.cases),receipts:clone(db.receipts),todos:clone(db.todos.filter(t=>object(t)&&!t.order)),seq:Number(db.seq)||0,rseq:Number(db.rseq)||0,noSeq:clone(object(s.noSeq)?s.noSeq:{})};
+  return {format:FORMAT,cases:clone(db.cases),receipts:clone(db.receipts),todos:clone(db.todos.filter(t=>object(t)&&!t.order)),seq:Number(db.seq)||0,rseq:Number(db.rseq)||0,noSeq:clone(object(s.noSeq)?s.noSeq:{}),cards:clone((Array.isArray(s.cards)?s.cards:[]).filter(k=>object(k)&&typeof k.id==='string'&&k.id))};
 }
 function check(data,label){
   if(!object(data)||data.format!==FORMAT||KINDS.some(k=>!Array.isArray(data[k])))fail('FORMAT',label+'の形が違います。');
   for(const k of KINDS){const ids=new Set();for(const x of data[k]){if(!object(x)||typeof x.id!=='string'||!x.id)fail('FORMAT',label+'に番号のない記録があります。');if(ids.has(x.id))fail('DUPLICATE',label+'に同じ番号の記録が2つあります（'+x.id+'）。');ids.add(x.id);}}
+  if(data.cards!==undefined){if(!Array.isArray(data.cards))fail('FORMAT',label+'の法人カードの形が違います。');const ids=new Set();for(const k of data.cards){if(!object(k)||typeof k.id!=='string'||!k.id||ids.has(k.id))fail('FORMAT',label+'の法人カードの番号を確かめられません。');ids.add(k.id);}}
   return data;
 }
 /* 配列（入金・記録の履歴・写真など）：両方で足したものは両方残し、どちらかで消したもの（前回はあった）は消す */
@@ -85,6 +86,19 @@ function merge(base,local,remote){
     }
     out[kind]=list;
   }
+  /* v1.50.228 法人カードの登録（名前・会社・締め日。カード番号は持たない）も2台で合わせる。前の控えにカードがない（古い版）ときは、はじめて合わせるのと同じく両方残す。
+     どこかの領収書が使っているカードは、片方で消されていても残す */
+  {const bc=base&&Array.isArray(base.cards)?base.cards:null,lc=Array.isArray(local.cards)?local.cards:[],rc=Array.isArray(remote.cards)?remote.cards:[];
+   const bm=new Map((bc||[]).map(x=>[x.id,x])),lm=new Map(lc.map(x=>[x.id,x])),rm=new Map(rc.map(x=>[x.id,x])),used=new Set(out.receipts.map(r=>r.cardId).filter(Boolean)),list=[];
+   for(const id of new Set([...lm.keys(),...rm.keys()])){
+     const b=bm.has(id)?bm.get(id):null,l=lm.get(id),r=rm.get(id);
+     if(l&&r){list.push(mergeFields(bc===null?null:b||{},l,r,['cards',id],conflicts));continue;}
+     const one=l||r;
+     if(b&&bc!==null&&same(one,b)&&!used.has(id)){dropped.push({kind:'cards',id,by:l?'remote':'local'});continue;}
+     if(b&&bc!==null)kept.push({kind:'cards',id,why:used.has(id)?'消されたカードに、もう1台の領収書があるので残しました':'消されたカードが、もう1台で直されていたので残しました'});
+     list.push(clone(one));
+   }
+   out.cards=list;}
   const maxNum=(xs,re)=>Math.max(0,...xs.filter(x=>re.test(x.id)).map(x=>numParts(x.id).n));
   out.seq=Math.max(Number(local.seq)||0,Number(remote.seq)||0,maxNum(out.cases,/^(U|[A-Z]{2,3})-\d+$/));
   out.rseq=Math.max(Number(local.rseq)||0,Number(remote.rseq)||0,maxNum(out.receipts,/^R-\d+$/));
@@ -96,6 +110,7 @@ function merge(base,local,remote){
 function apply(db,data){
   check(data,'合わせた記録');
   const next=clone(db);next.cases=clone(data.cases);next.receipts=clone(data.receipts);
+  if(Array.isArray(data.cards)&&object(next.settings)&&object(next.settings.rcpt))next.settings.rcpt.cards=clone(data.cards);
   next.todos=clone(data.todos).concat(clone((db.todos||[]).filter(t=>object(t)&&t.order)));
   next.seq=Math.max(Number(db.seq)||0,data.seq);next.rseq=Math.max(Number(db.rseq)||0,data.rseq);
   if(object(next.settings)&&object(next.settings.rcpt)){const n=next.settings.rcpt.noSeq=object(next.settings.rcpt.noSeq)?next.settings.rcpt.noSeq:{};for(const [k,v] of Object.entries(data.noSeq||{}))n[k]=Math.max(Number(n[k])||0,v);}
