@@ -92,3 +92,26 @@ test('merging is stable: merging the result again changes nothing',()=>{
   const m=T.merge(base,l,r),again=T.merge(m.data,m.data,m.data);
   assert.ok(T.same(m.data,again.data));assert.equal(again.conflicts.length,0);
 });
+/* v1.50.228 法人カードの登録（名前・会社・締め日だけ）も2台で合わせる */
+const K=(id,extra)=>({id,company:'CP',name:'見本カード（架空）',closeDay:0,...extra});
+const PK=(cards,o={})=>{const d=db(o);d.settings.rcpt.cards=cards;return T.pack(d)};
+test('cards: a card registered on the phone appears on the PC, and apply puts it in the settings',()=>{
+  const base=PK([]),l=PK([]),r=PK([K('Kphone')]);
+  const m=T.merge(base,l,r);assert.deepEqual(ids(m.data.cards),['Kphone']);
+  const next=T.apply(db(),m.data);assert.deepEqual(next.settings.rcpt.cards.map(k=>k.id),['Kphone']);
+});
+test('cards: a card deleted on one device is dropped, but kept when a receipt on the other device uses it',()=>{
+  const base=PK([K('K1'),K('K2')]),l=PK([K('K2')]),r=PK([K('K1'),K('K2')]);
+  assert.deepEqual(ids(T.merge(base,l,r).data.cards),['K2']);
+  const r2=PK([K('K1'),K('K2')],{receipts:[R('R-0001'),R('R-0002'),R('R-0009',{method:'法人カード',cardId:'K1',createdAt:'2026-12-03T00:00:00.000Z'})]});
+  const m=T.merge(base,l,r2);assert.deepEqual(ids(m.data.cards),['K1','K2']);assert.ok(m.kept.some(x=>x.kind==='cards'&&x.id==='K1'));
+});
+test('cards: an older backup without cards keeps this device cards; edits on each side are merged',()=>{
+  const old=P(),l=PK([K('K1')]);delete old.cards;
+  assert.deepEqual(ids(T.merge(null,l,old).data.cards),['K1']);
+  const base=PK([K('K1')]),a=PK([K('K1',{name:'見本カード2（架空）'})]),b=PK([K('K1',{closeDay:15})]);
+  const k=T.merge(base,a,b).data.cards[0];assert.equal(k.name,'見本カード2（架空）');assert.equal(k.closeDay,15);
+});
+test('cards: a broken card list is refused',()=>{
+  const l=PK([K('K1'),K('K1')]);assert.throws(()=>T.merge(null,l,P()),/法人カード/);
+});
