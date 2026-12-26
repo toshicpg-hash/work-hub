@@ -104,6 +104,13 @@ async function main(){
   await pc.p.evaluate(id=>{TD.db.cases.find(x=>x.id===id).room='302';TD.save()},A);const st=await sync(pc.p);
   assert.equal((await caseOf(pc.p,A)).room,'302');assert.ok(st.some(x=>new RegExp('この端末の内容を残しました：'+A+'の部屋').test(x[2]||'')),JSON.stringify(st));
  });
+ await check('v1.50.229 スマホで「法人カードを使う」・精算日・提出先・カードを入れると、PCの同期で同じになり「法人カード」タブが出る',async()=>{
+  await phone.p.evaluate(()=>{const S=TD.db.settings.rcpt;S.useCard=true;S.payDays.CP=3;S.to.CPY='見本 経理（架空）';S.cards=[{id:'Ksp1',company:'CP',name:'見本カード（架空）',closeDay:0}];TD.save()});
+  await sync(phone.p);await sync(pc.p);
+  const v=await pc.p.evaluate(()=>{const S=TD.db.settings.rcpt;return [S.useCard,S.payDays.CP,S.to.CPY,S.cards.map(k=>k.name)]});
+  assert.deepEqual(v,[true,3,'見本 経理（架空）',['見本カード（架空）']]);
+  await pc.p.evaluate(()=>{TD.go('rcpt');TD.render()});assert.ok(await pc.p.locator('[data-rtab="card"]').count()>0,'card tab shows on the PC');
+ });
  await check('スマホで消した立替は、PCの同期で消える',async()=>{
   await phone.p.evaluate(()=>{TD.db.receipts=TD.db.receipts.filter(r=>r.id!=='R-0001');TD.save()});await sync(phone.p);await sync(pc.p);
   assert.equal(await ids(pc.p,'receipts'),'R-0002,R-0090,R-0091');
