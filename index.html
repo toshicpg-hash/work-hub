@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.226" title="使い方マニュアルを開く">v1.50.226・12/23更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.227" title="使い方マニュアルを開く">v1.50.227・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -1415,7 +1415,7 @@ function loadProblemBanner(){
 }
 function vHome(){
  ui.reqNewSnap=null;
- if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+homeNewReqBanner()+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
+ if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+lfNotice()+homeNewReqBanner()+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
   const todos=genTodos(), t=todayS(), all=scopeCases(), tdAll=scopeTodos(); /* 社長の管理端末では、読み込んだ社員の分も含めた会社全体の数字 */
   const over=tdAll.filter(x=>x.due&&x.due<t), todayT=tdAll.filter(x=>x.due===t);
   const urgent=all.filter(c=>c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site"));
@@ -1423,7 +1423,7 @@ function vHome(){
   const rp=scopeHomeReceipts(['未提出','差戻し']), rsub=scopeHomeReceipts(['提出済']), rnotes=rcptNotices();
   const un=all.filter(unpaid), unSum=un.reduce((s,c)=>s+remainOf(c),0), unLate=un.filter(c=>lateDays(c)).length;
   const ord=scopeTodos().filter(x=>x.order), ordOver=ord.filter(x=>x.due&&x.due<t).length;
-  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+homeNewReqBanner()+syncAllPanel()+
+  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+lfNotice()+homeNewReqBanner()+syncAllPanel()+
   (hasExamples()?'<div class="banner"><b>試作です。</b>（架空）のサンプルを含みます。</div>':'')+
   '<section class="sec" id="home-summary"><div class="sec-h"><h2>今日のまとめ</h2></div><div class="tiles">'+
     ordTile()+ /* v1.50.60 今月の受注（今日まで） */
@@ -1892,7 +1892,7 @@ const caseFixOne=c=>!!(c&&!c.ro&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.
 const unhandable=c=>caseFixOne(c)&&!c.cancelledAt&&UNHAND_STAGES.includes(c.stage)&&!!c.orderDate&&!c.builtDate&&!c.billDate&&!(c.payments||[]).length;
 const jobFixable=c=>caseFixOne(c)&&!isEizen(c)&&!c.cancelledAt&&JOBFIX_STAGES.includes(c.stage);
 const unhandTo=c=>c.estSentDate?"quoted":c.siteDate?"site":"new";
-const caseFixKind={unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更",ordin:"受注額を入力",ordfix:"受注額を変更"};
+const caseFixKind={ledger:"元帳に合わせて進める",unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更",ordin:"受注額を入力",ordfix:"受注額を変更"};
 /* v1.50.198 社長の指示（12/11、社員の要望・クロの意見）：受付のあとで依頼元（区分も）・物件名・号室を直す。担当（v1.50.197）と同じく、受け付けた本人の端末だけ・理由は必ず。
    理由は「打ち間違い」「依頼元の変更」「その他（書く）」から選ぶ。前と後（区分も）を直しの記録と「入金」タブ（依頼元・物件名を変更）に残す。
    確定した月（施工完了の月の売上が確定済み）の案件は「確定後の直し」と記録に出す。売上・件数は変えない（案件は受付番号で結ばれている）。
@@ -2294,6 +2294,87 @@ document.getElementById("manualTodoCancelEditor").addEventListener("cancel",e=>{
 window.addEventListener?.("storage",e=>{if(e.key===KEY&&manualTodoCancelSession)document.getElementById("manualTodoCancelStatus").textContent="別の画面で更新がありました。入力は残しています。保存前に最新状態を照合します。";});
 
 /* 社員の案件の詳細（見るだけ。編集・削除・登録のボタンは出さない） */
+/* v1.50.227 元帳に合わせて進める（社長 12/26「このボタンは今後のために作っておいた方がいい」）。
+   元帳では請求・入金まで進んでいるのに、HUBの案件が手前の段階のままのとき、社長の端末から「段階の直し」を送る。
+   社員の記録シートの記録は本人の端末の写しなので、社長の端末からは書き換えない。本人の記録シートのタブ「段階の直し」に1行足し、
+   本人の端末が次の同期で読んで、案件が手前の段階のときだけ進める（戻さない）。直したことは案件の履歴とホームのお知らせに残し、行に「反映済」を返す。
+   金額は元帳の値で入れ、HUBにもとあった値は履歴に残す（送る前の確認で両方を並べる） */
+const LF_TAB="段階の直し",LF_COLS=["直しID","受付番号","仕事番号","直す段階","請求日","請求額","入金日","入金額","送ったときのHUBの請求額","送ったときのHUBの入金済額","依頼日","状態","反映日","結果"];
+const LF_ORD={lost:-1,new:0,site:1,quoted:2,hold:2,won:3,handed:4,working:4,built:5,billed:6,paid:7};
+const lfYen=v=>{const t=String(v??"").replace(/[,，円\s]/g,"");return /^\d+$/.test(t)?Number(t):null};
+function lfRead(){
+  const f={to:val("lf_to")||"billed",bill:val("lf_bill"),bamt:val("lf_bamt"),paid:val("lf_paid"),pamt:val("lf_pamt")};ui.lfForm=f;return f;
+}
+function lfCheck(c,f){
+  if(!["billed","paid"].includes(f.to))return "直す段階を選んでください";
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f.bill||""))return "元帳の請求日を入れてください";
+  if(lfYen(f.bamt)==null||!(lfYen(f.bamt)>0))return "元帳の請求額（税込）を、円の整数で入れてください";
+  if(f.to==="paid"){if(!/^\d{4}-\d{2}-\d{2}$/.test(f.paid||""))return "元帳の入金日を入れてください";if(lfYen(f.pamt)==null||!(lfYen(f.pamt)>0))return "入金額を、円の整数で入れてください"}
+  if(LF_ORD[c.stage]>=LF_ORD[f.to])return "HUBではもう「"+STAGES[c.stage]+"」です。直す必要はありません";
+  return "";
+}
+async function lfSend(c,f){
+  const id=c._ownerSheet;if(!id)throw Error("この案件の記録シートが分かりません");
+  await gAuthorize(true);
+  if(!(await sheetTabNames(id)).includes(LF_TAB)){await addTab(id,LF_TAB);await sheetWrite(id,LF_TAB,[LF_COLS])}
+  const lid="L-"+todayS().replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,8);
+  const row=[lid,c.srcId,c.jobNo||"",f.to,f.bill,String(lfYen(f.bamt)),f.to==="paid"?f.paid:"",f.to==="paid"?String(lfYen(f.pamt)):"",c.billAmount!=null?String(c.billAmount):"",String(paidSum(c)||""),todayS(),"未反映","",""];
+  await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(LF_TAB)+"!A1")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:[row]}});
+  const back=((await sheetRead(id,[LF_TAB]))[LF_TAB]||[]).some(r=>String(r[0])===lid);if(!back)throw Error("送ったことを読み戻せませんでした。もう一度押す前に、記録シートを確かめてください");
+  return lid;
+}
+function lfPanel(c){
+  if(!D().admin||!c.ro||!c._ownerSheet||!["won","handed","working","built","billed","quoted","site","new","hold"].includes(c.stage))return "";
+  const f=ui.lfOpen===c.id?(ui.lfForm||{to:c.stage==="billed"?"paid":"billed"}):null,busy=ui.lfBusy?' disabled':'';
+  if(!f)return '<div class="panel lf"><h3>元帳に合わせて進める</h3><p class="note" style="margin:0">元帳（Access）では請求・入金まで進んでいるのに、この案件がHUBで手前の段階のままのときに使います。本人の端末が次に同期したときに直ります。</p><div class="row"><button class="btn sm" type="button" data-act="lfopen" data-id="'+h(c.id)+'">元帳に合わせて進める</button></div></div>';
+  const err=ui.lfMsg&&ui.lfMsg.id===c.id?'<p role="status" style="margin:0;color:'+(ui.lfMsg.ok?'var(--green)':'var(--red)')+'">'+h(ui.lfMsg.text)+'</p>':'';
+  const conf=ui.lfConfirm===c.id?(()=>{const hb=c.billAmount!=null?yen(c.billAmount):"なし",lb=yen(lfYen(f.bamt)),diff=c.billAmount!=null&&Number(c.billAmount)!==lfYen(f.bamt);
+    return '<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:6px"><b>この内容で送りますか？</b>'+
+      '<table class="items lf-cmp" style="min-width:0"><thead><tr><th></th><th>今のHUB</th><th>元帳（送る値）</th></tr></thead><tbody>'+
+      '<tr><td>段階</td><td>'+h(STAGES[c.stage])+'</td><td>'+h(STAGES[f.to])+'</td></tr>'+
+      '<tr><td>請求日</td><td>'+h(c.billDate?mdh(c.billDate):"なし")+'</td><td>'+h(mdh(f.bill))+'</td></tr>'+
+      '<tr'+(diff?' style="color:var(--red)"':'')+'><td>請求額</td><td class="num">'+h(hb)+'</td><td class="num">'+h(lb)+'</td></tr>'+
+      (f.to==="paid"?'<tr><td>入金</td><td class="num">'+h(paidSum(c)?yen(paidSum(c)):"なし")+'</td><td class="num">'+h(yen(lfYen(f.pamt))+"（"+mdh(f.paid)+"）")+'</td></tr>':'')+'</tbody></table>'+
+      (diff?'<span style="color:var(--red)">請求額がHUBと元帳で違います。送ると元帳の値になり、HUBの値は案件の履歴に残ります。</span>':'')+
+      '<div class="row"><button class="btn pri" type="button" data-act="lfsend"'+busy+'>'+(ui.lfBusy?'送っています…':'送る')+'</button><button class="btn" type="button" data-act="lfback"'+busy+'>戻る</button></div></div>'})():'';
+  return '<div class="panel lf"><h3>元帳に合わせて進める</h3>'+
+    '<div class="seg" role="group" aria-label="直す段階">'+[["billed","請求済・入金待ち"],["paid","入金済（完了）"]].map(([k,l])=>'<button type="button" data-lfto="'+k+'" aria-pressed="'+(f.to===k)+'">'+l+'</button>').join("")+'</div>'+
+    '<input type="hidden" id="lf_to" value="'+h(f.to)+'">'+
+    '<label class="f">元帳の請求日<input type="date" id="lf_bill" value="'+h(f.bill||c.billDate||"")+'"></label>'+
+    '<label class="f">元帳の請求額（税込・円）<input type="text" inputmode="numeric" id="lf_bamt" value="'+h(f.bamt||"")+'" placeholder="元帳の税込決定額"></label>'+
+    (f.to==="paid"?'<label class="f">元帳の入金日<input type="date" id="lf_paid" value="'+h(f.paid||"")+'"></label><label class="f">入金額（円）<input type="text" inputmode="numeric" id="lf_pamt" value="'+h(f.pamt||"")+'"></label>':'')+
+    err+conf+(ui.lfConfirm===c.id?'':'<div class="row"><button class="btn pri" type="button" data-act="lfcheck">確認する</button><button class="btn" type="button" data-act="lfclose">やめる</button></div>')+
+    '<p class="note" style="margin:0">送ると、'+h(c.owner)+'さんの記録シートの「段階の直し」に1行入ります。本人の端末が次に同期したときに、この案件が手前の段階のときだけ進みます（戻しません）。直したことは本人の案件の履歴とホームに出ます。</p></div>';
+}
+/* 本人の端末：同期のときに「段階の直し」を読んで反映する */
+async function ledgerFixSync(id){
+  const rows=(await sheetRead(id,[LF_TAB]))[LF_TAB]||[],hd=(rows[0]||[]).map(String),col=k=>hd.indexOf(k);
+  if(col("状態")<0)return {applied:0,skipped:0};
+  let applied=0,skipped=0;const news=[];
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i]||[],g=k=>String(r[col(k)]??"").trim();
+    if(g("状態")!=="未反映"||!g("直しID"))continue;
+    const c=DB.cases.find(x=>x.id===g("受付番号")),to=g("直す段階");let st="反映済",res="";
+    if(!c){st="反映できず";res="この端末に案件が見つかりません"}
+    else if(g("仕事番号")&&c.jobNo&&c.jobNo!==g("仕事番号")){st="反映できず";res="仕事番号が違います（端末："+c.jobNo+"）"}
+    else if(!["billed","paid"].includes(to)){st="反映できず";res="直す段階が分かりません"}
+    else if((LF_ORD[c.stage]??0)>=LF_ORD[to]){res="もう「"+STAGES[c.stage]+"」でした（変えていません）";skipped++}
+    else{
+      const before=STAGES[c.stage],bamt=lfYen(g("請求額")),oldB=c.billAmount;
+      Object.assign(c,{billDate:g("請求日")||c.billDate,billAmount:bamt!=null?bamt:c.billAmount,billTo:c.billTo||c.client,payDue:c.payDue||g("入金日")||g("請求日"),stage:"billed"});
+      if(to==="paid"){const pamt=lfYen(g("入金額"))||Math.max(0,remainOf(c));if(pamt>0)(c.payments=c.payments||[]).push({date:g("入金日"),amount:pamt,by:"運営企画室（元帳に合わせて）",at:todayS()});
+        if(remainOf(c)<=0){c.stage="paid";c.paidDate=g("入金日")}}
+      res="「"+before+"」→「"+STAGES[c.stage]+"」"+(oldB!=null&&bamt!=null&&Number(oldB)!==bamt?"・請求額 "+yen(oldB)+"→"+yen(bamt):"");
+      (c.caseFix=c.caseFix||[]).push({kind:"ledger",at:new Date().toISOString(),day:todayS(),text:"運営企画室が元帳に合わせて直しました："+res+"（請求 "+mdh(g("請求日"))+(to==="paid"?"・入金 "+mdh(g("入金日")):"")+"）"});
+      news.push({id:c.id,title:(c.property+" "+c.room).trim(),text:res});applied++;
+    }
+    await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(LF_TAB)+"!L"+(i+1)+":N"+(i+1))+"?valueInputOption=RAW",{method:"PUT",body:{values:[[st,todayS(),res]]}});
+  }
+  if(news.length)D().ledgerFixNews=(Array.isArray(D().ledgerFixNews)?D().ledgerFixNews:[]).concat(news).slice(-30);
+  save();return {applied,skipped};
+}
+const lfNotice=()=>{const n=Array.isArray(D().ledgerFixNews)?D().ledgerFixNews:[];if(!n.length||D().admin)return "";
+  return '<div class="banner lfnews" role="status"><span>運営企画室が、元帳に合わせて案件を直しました（'+n.length+'件）</span><ul class="dl">'+n.slice(-5).map(x=>'<li><button class="lnk" type="button" data-open="'+h(x.id)+'">'+h(x.title||x.id)+'</button>：'+h(x.text)+'</li>').join("")+'</ul><button class="btn sm" type="button" data-act="lfseen">確認しました</button></div>'};
 function roDetail(c){
   const dt=x=>x?mdh(x):"";
   const rows=[["受注後取消日時",japanStamp(c.cancelledAt)],["取消理由",c.cancelReason],["依頼元",c.client],["受付",c.receivedAt?dt(ymd(new Date(c.receivedAt))):""],[TYPES[c.type].site+"の予定（日本時間）",c.planDate?c.planDate+" "+planRange(c):""],[TYPES[c.type].site+"の実施",dt(c.siteDate)],
@@ -2306,7 +2387,7 @@ function roDetail(c){
   '<h2 style="font-size:20px">'+h(c.property)+' '+h(c.room)+'</h2>'+
   caseDateWarning(c)+'<div class="panel"><dl class="kv">'+rows.map(([k,x])=>'<dt>'+h(k)+'</dt><dd class="num">'+h(x)+'</dd>').join("")+'</dl></div>'+
   (td.length?'<div class="panel"><h3>この案件のToDo</h3><div class="list">'+td.map(todoRow).join("")+'</div></div>':'')+
-  '<p class="note" style="margin:0">社員の記録は見るだけです。直すときは、担当の社員の端末で直してもらってください。メモ・症状・住所の細かいところは届きません。</p>'+roNote()+'</section>';
+  lfPanel(c)+'<p class="note" style="margin:0">社員の記録は見るだけです。直すときは、担当の社員の端末で直してもらってください。メモ・症状・住所の細かいところは届きません。</p>'+roNote()+'</section>';
 }
 function eventsOf(){
   const ev=[];
@@ -4196,6 +4277,8 @@ async function dataSync(step){
     try{const r=await ordersSync(id);step("タスクリクエスト",true,"未完了 "+r.open+"件"+(r.reported?"・完了の報告 "+r.reported+"件":"")+(r.removed?"・取り消し "+r.removed+"件":""));d.todo=dataRows().todo}
     catch(err){if(err.message==="signin")throw err;step("タスクリクエスト",false,dMsg(err))}
   }
+  /* v1.50.227 段階の直し（社長の端末から） */
+  if(tabs.includes(LF_TAB)){try{const r=await ledgerFixSync(id);if(r.applied||r.skipped)step("元帳に合わせた段階の直し",true,"直した "+r.applied+"件"+(r.skipped?"・もう進んでいた "+r.skipped+"件":""));d.cases=dataRows().cases;d.pay=dataRows().pay}catch(err){if(err.message==="signin")throw err;step("元帳に合わせた段階の直し",false,dMsg(err))}}
   try{if(!tabsKnown||tabs.includes("連絡")||DB.requestBoxEmployee){const r=await requestBoxSync(id);step("指示箱（タスクリクエスト）",true,"未完了 "+r.open+"件・完了報告 "+r.sent+"件");}}
   catch(err){if(err.message==="signin"||err.requestBoxStopped||caseSaveUncertain)throw err;step("指示箱（タスクリクエスト）",false,err.message||dMsg(err));}
   if(tabs.includes(NAME_TAB)){try{const rows=await namesRead(id),p=CPGNames.overlay([{name:RS().name||"",sheetId:id}],rows)[0];D().nameProfile=p;const aligned=p.nameChangeId&&CPGNames.clean(p.name)&&CPGNames.clean(p.name)!==CPGNames.clean(RS().name)?{from:String(RS().name||""),to:CPGNames.clean(p.name),at:new Date().toISOString()}:null;if(aligned){RS().name=aligned.to;RS().nameAligned=aligned}shareSave();if(aligned)step("名前",true,"名前を社長の登録（"+aligned.to+"）にそろえました（前："+(aligned.from||"未設定")+"）");step("正規氏名",!CPGNames.pending(rows,id).length,CPGNames.pending(rows,id).length?"変更の確認途中です。確認済みの表示名を使います":"表示名を確認しました")}catch(err){if(caseSaveUncertain||err.message==="signin")throw err;step("正規氏名",false,dMsg(err))}}
@@ -4372,6 +4455,7 @@ async function sharedRestore(){
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
       else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
+      else if(k==="元帳に合わせて進める")(c.caseFix=c.caseFix||[]).push({kind:"ledger",at,day:at,text:str(p["区分"])});
       else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し"||k==="担当を変更"||k==="依頼元・物件名を変更"||k==="受注額を入力"||k==="受注額を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":k==="担当を変更"?"tantou":k==="依頼元・物件名を変更"?"info":k==="受注額を入力"?"ordin":k==="受注額を変更"?"ordfix":"jobfix",at,day:at,text:str(p["区分"])});
       else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
       else if(k==="請求額を変更"){const m=str(p["区分"]).match(/^([\d,]+)円→([\d,]+)円(?:・([^（]*))?(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"billFix",at,from:m?n(m[1]):null,to:Number(p["金額"])||(m?n(m[2]):null),dates:m&&m[3]||"",reason:m&&m[4]||""})}
@@ -7120,6 +7204,7 @@ document.addEventListener("click",e=>{
     if(!save()){d.bossDone=d.bossDone.filter(x=>x.key!==key);return}
     render();toast("済みにしました");
     gAuthorize(true).then(()=>bossDoneWrite()).catch(err=>{if(err&&err.message==="signin")return;toast("社長のほかの端末にはまだ届いていません（次の同期でもう一度保存します）",6000)});return}
+  if(el.dataset.lfto){try{lfRead()}catch(e){}ui.lfForm=Object.assign({},ui.lfForm||{},{to:el.dataset.lfto});ui.lfConfirm=null;render();return}
   if(el.dataset.dir){const k=el.dataset.dir+"|"+ui.calDay;ui.dirOpen=ui.dirOpen===k?null:k;render();return}
   if(el.dataset.dirmin){if(ui.dirBusy||!ui.dirOpen)return;const [k,date]=ui.dirOpen.split("|"),kind=k==="go"?"直行":"直帰",p=ui.dirP&&ui.dirP[k];if(!p||date!==ui.calDay)return;
     ui.dirBusy=true;render();
@@ -7208,6 +7293,12 @@ document.addEventListener("click",e=>{
   if(a==="sgrestore"){if(ui.sgBusy||ui.gsync?.busy)return;ui.sgBusy=true;ui.sgMsg="";render();
     sharedRestore().then(r=>{ui.sheetGuard=null;ui.sgDone="共有の記録から 案件"+r.cases+"件・立替"+r.receipts+"件・手入力のToDo"+r.todos+"件 を取り込み、読み戻して一致を確かめました。続けて「Googleとまとめて同期」を押してください。";toast("取り込みました",5000)},
       err=>{ui.sgMsg=err.message==="signin"?"Googleにログインできませんでした。もう一度押してください。":err.message||dMsg(err)}).finally(()=>{ui.sgBusy=false;render()});return}
+  if(a==="lfopen"){ui.lfOpen=el.dataset.id;ui.lfForm=null;ui.lfConfirm=null;ui.lfMsg=null;render();return}
+  if(a==="lfclose"){ui.lfOpen=null;ui.lfConfirm=null;ui.lfMsg=null;render();return}
+  if(a==="lfcheck"||a==="lfback"){const c=findCase(ui.lfOpen);if(!c)return;if(a==="lfback"){ui.lfConfirm=null;render();return}const f=lfRead(),e=lfCheck(c,f);ui.lfMsg=e?{id:c.id,ok:false,text:e}:null;ui.lfConfirm=e?null:c.id;render();return}
+  if(a==="lfsend"){const c=findCase(ui.lfOpen);if(!c||ui.lfBusy)return;const f=ui.lfForm,e=lfCheck(c,f);if(e){ui.lfMsg={id:c.id,ok:false,text:e};ui.lfConfirm=null;render();return}
+    ui.lfBusy=true;render();lfSend(c,f).then(()=>{ui.lfMsg={id:c.id,ok:true,text:"送りました。"+c.owner+"さんの端末が次に同期したときに直ります"};ui.lfConfirm=null;ui.lfForm=null},err=>{ui.lfMsg={id:c.id,ok:false,text:err.message==="signin"?"Googleにログインしてから押してください":err.message==="http"?"送れませんでした（"+dMsg(err)+"）":err.message}}).finally(()=>{ui.lfBusy=false;render()});return}
+  if(a==="lfseen"){D().ledgerFixNews=[];save();render();return}
   if(a==="twodevon"){if(ui.tdBusy)return;ui.tdBusy=true;ui.tdMsg="";
     /* もう1台がもう始めている（控えファイルがある）ときは、2台目として加わる：この端末の記録は、控えファイルの記録で置き換える */
     gAuthorize(true).then(()=>tdEnsure(false)).then(id=>{
@@ -7783,6 +7874,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.227",text:"社長の端末の「会社の動き」で社員の案件を開くと、「元帳に合わせて進める」が出るようにしました。元帳では請求・入金まで進んでいるのにHUBで手前のままの案件を、本人の端末が次に同期したときに進めます（戻しません）。送る前に、HUBと元帳の金額を並べて確かめます。直したことは本人の案件の履歴とホームに出ます。"},
  {v:"1.50.226",text:"「予定を入れる」で、種類が「直行」「直帰」「営業」「打合せ」のときも、案件から選べるようにしました（前は「作業」だけ）。選ぶと内容と場所が入ります。"},
  {v:"1.50.225",text:"予定の画面の「日」の表示で、その日の最初の現場の上に「＋直行」、最後の現場の下に「＋直帰」が出るようにしました。押して15分〜1時間を選ぶだけで、「直行」「直帰」の予定が入ります。"},
  {v:"1.50.224",text:"アプリのアイコンを、白地に「PG HUB」（家の屋根は黄・家は紺・チェックは赤、Pは青・Gは赤）に変えました。Androidは、しばらくするとホーム画面のアイコンも変わります。iPhoneは、ホーム画面に追加し直すと変わります。"},
