@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.227" title="使い方マニュアルを開く">v1.50.227・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.228" title="使い方マニュアルを開く">v1.50.228・12/26更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -1380,6 +1380,7 @@ function obCheck(){
   obSet({check:D().sheetId});return n;
 }
 /* v1.50.97 同じ仕事番号の案件（この端末の案件と、読み込んだ社員の記録）。全角・半角・空白の違いは同じとみる */
+const searchNorm=v=>String(v??"").normalize("NFKC").toLowerCase().replace(/[\s\u3000]+/g,"").replace(/[‐－―ー−]/g,"-");
 const jobNorm=v=>String(v??"").normalize("NFKC").replace(/\s+/g,"").toUpperCase();
 function jobNoDups(no,selfId){const k=jobNorm(no);if(!k)return [];const seen=new Set(),out=[];for(const x of DB.cases.concat(scopeSourceCases().filter(c=>c.ro))){if(!x||x.id===selfId||seen.has(x.id)||jobNorm(x.jobNo)!==k)continue;seen.add(x.id);out.push(x)}return out}
 const accessWaiting=c=>c.stage==="won"&&!c.cancelledAt&&!String(c.jobNo??"").trim();
@@ -1619,7 +1620,8 @@ function vCases(){
   const cf="all";
   let list=scopeCases().filter(c=>(!ui.handoffOnly||accessWaiting(c))&&(!ui.builtOnly||builtThisMonth(c))&&(ui.showEnded||ui.builtOnly||!ended(c))&&(ui.type==="all"||c.type===ui.type)&&(!ui.payOnly||unpaid(c))&&(cf==="all"||(cf==="none"?!COMPANIES.includes(c.company):c.company===cf)));
   const noCo=DB.cases.filter(c=>!ended(c)&&!exCase(c)&&!COMPANIES.includes(c.company)).length;
-  if(q)list=list.filter(c=>[c.id,c.client,c.property,c.room,c.addr,c.note,c.jobNo,c.symptom].join(" ").includes(q));
+  /* v1.50.228 社長（12/26 仕事番号で探して0件）：日本語入力のまま打つと数字が全角になり、見つからなかった。全角・半角、大文字・小文字、空白の有無を区別しない。担当の名前でも探せる */
+  if(q){const k=searchNorm(q);list=list.filter(c=>searchNorm([c.ro?c.srcId:c.id,c.client,c.property,c.room,c.property+c.room,c.addr,c.note,c.jobNo,c.symptom,c.tantou,c.ro?c.owner:""].join("|")).includes(k))}
   const order={new:0,site:1,quoted:2,hold:3,won:4,handed:5,working:5,built:6,billed:7,paid:8,lost:9};
   list.sort((a,b)=>ui.payOnly?lateDays(b)-lateDays(a)||(a.payDue||"").localeCompare(b.payDue||""):(b.type==="kinkyu"&&!ended(b)&&order[b.stage]<2)-(a.type==="kinkyu"&&!ended(a)&&order[a.stage]<2)||order[a.stage]-order[b.stage]||b.id.localeCompare(a.id));
   const won=DB.cases.filter(c=>c.stage==="won");
@@ -1628,7 +1630,7 @@ function vCases(){
     '<button class="btn xs" type="button" data-act="csv"'+(won.length?'':' disabled')+' title="引渡待ちをAccess用に書き出す">Access書出し（'+won.length+'）</button></div>'+
     (ui.csv?csvPanel(won):'')+infoBox('cases','<p>「Access書出し」は、受注して引渡しを待っている案件をAccess用に書き出します。書き出しと経理への入金確認の依頼は、上で選んだ会社・人に関係なく、この端末の案件すべてが対象です。</p>'+roNoteText())+
     roNoteWarn()+
-    '<div class="row findrow"><input type="search" id="q" placeholder="物件・依頼元・番号で探す" value="'+h(ui.q)+'"><label class="f typesel"><span class="sr">依頼の種類</span><select id="c_type" aria-label="依頼の種類">'+[["all","種類：すべて"],...Object.entries(TYPES).map(([k,v])=>[k,v.label])].map(([k,l])=>'<option value="'+k+'"'+(ui.type===k?' selected':'')+'>'+h(l)+'</option>').join("")+'</select></label>'+
+    '<div class="row findrow"><input type="search" id="q" placeholder="物件・依頼元・番号・担当で探す" value="'+h(ui.q)+'"><label class="f typesel"><span class="sr">依頼の種類</span><select id="c_type" aria-label="依頼の種類">'+[["all","種類：すべて"],...Object.entries(TYPES).map(([k,v])=>[k,v.label])].map(([k,l])=>'<option value="'+k+'"'+(ui.type===k?' selected':'')+'>'+h(l)+'</option>').join("")+'</select></label>'+
     /* v1.50.71 絞り込みは、使っていても最初は畳む（社長の指示）。かかっている絞り込みは見出しに名前で出す */
     '<details class="filters"'+(ui.filtersOpen?' open':'')+'><summary>絞り込み'+(nf?'<span class="filters-on">：'+[ui.payOnly&&'入金待ちだけ',ui.showEnded&&'失注・入金済も表示',ui.handoffOnly&&'Access引渡待ちだけ',ui.builtOnly&&'今月完工だけ'].filter(Boolean).join('・')+'</span>':'')+'</summary><div class="filterbox note">'+
     '<label class="row"><input type="checkbox" id="payOnly"'+(ui.payOnly?" checked":"")+'> 入金待ちだけ</label><label class="row"><input type="checkbox" id="showEnded"'+(ui.showEnded?" checked":"")+'> 失注・受注後取消・入金済も表示</label>'+
@@ -7874,6 +7876,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.228",text:"案件の検索で、日本語入力のまま打った全角の数字（仕事番号など）でも見つかるようにしました。空白のあり・なしも区別しません。担当の名前でも探せます。"},
  {v:"1.50.227",text:"社長の端末の「会社の動き」で社員の案件を開くと、「元帳に合わせて進める」が出るようにしました。元帳では請求・入金まで進んでいるのにHUBで手前のままの案件を、本人の端末が次に同期したときに進めます（戻しません）。送る前に、HUBと元帳の金額を並べて確かめます。直したことは本人の案件の履歴とホームに出ます。"},
  {v:"1.50.226",text:"「予定を入れる」で、種類が「直行」「直帰」「営業」「打合せ」のときも、案件から選べるようにしました（前は「作業」だけ）。選ぶと内容と場所が入ります。"},
  {v:"1.50.225",text:"予定の画面の「日」の表示で、その日の最初の現場の上に「＋直行」、最後の現場の下に「＋直帰」が出るようにしました。押して15分〜1時間を選ぶだけで、「直行」「直帰」の予定が入ります。"},
