@@ -19,6 +19,7 @@ async function main(){
  assert.doesNotMatch(t,/試作では写真は保存されず/);
  const m=fs.readFileSync(path.join(root,'manual.html'),'utf8');
  assert.doesNotMatch(m,/入れた箇所・写真・メモは消えません/);assert.doesNotMatch(m,/メモ・住所の詳細・写真まで入ります/);assert.match(m,/案件の画面の「写真」は、どの端末にも保存されません/);
+ assert.doesNotMatch(m,/社長に頼まれた人だけ使ってください|〈試用中〉/);assert.match(m,/だれでも使えます/);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);assert.deepEqual(errors,[]);
  if(process.env.SHOT)await p.locator('.panel:has(h3:text("写真"))').screenshot({path:process.env.SHOT});
  console.log('ALL PASS 1');await browser.close();server.close();

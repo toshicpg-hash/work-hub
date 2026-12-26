@@ -156,7 +156,7 @@ async function main(){
   assert.deepEqual(errs,[]);await p2.close();
  });
  await check('設定の画面：400pxではみ出さない・エラーなし。やめると前の同期に戻る',async()=>{
-  await pc.p.evaluate(()=>{TD.go('stats');document.querySelectorAll('details').forEach(d=>d.open=true);window.scrollTo(0,0)});assert.match(await pc.p.textContent('main'),/2台で使う（スマホとPC）：オン〈試用中〉/);assert.match(await pc.p.textContent('main'),/この端末：PC/);
+  await pc.p.evaluate(()=>{TD.go('stats');document.querySelectorAll('details').forEach(d=>d.open=true);window.scrollTo(0,0)});assert.match(await pc.p.textContent('main'),/2台で使う（スマホとPC）：オン/);assert.match(await pc.p.textContent('main'),/この端末：PC/);
   assert.equal(await pc.p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,'no overflow');
   if(process.env.SHOT){await pc.p.evaluate(()=>document.querySelector('.twodev')?.scrollIntoView({block:'center'}));await pc.p.screenshot({path:process.env.SHOT})}
   pc.p.once('dialog',d=>d.accept());await pc.p.click('[data-act=twodevoff]');assert.equal(await pc.p.evaluate(()=>TD.db.settings.data.twoDev.on),false);

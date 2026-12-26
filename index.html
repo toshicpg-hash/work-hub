@@ -4357,7 +4357,7 @@ function sheetGuardPanel(){
   return '<div class="ro sheet-guard" role="alert" style="display:flex;flex-direction:column;gap:8px"><b style="color:var(--red)">'+h(guardText(g))+'</b>'+
     '<span>このまま同期すると共有の記録を消してしまうため、記録シートへの書き込みを止めています。</span>'+
     (ui.sgMsg?'<span style="color:var(--red)">'+h(ui.sgMsg)+'</span>':'')+
-    ((g.empty||g.twodev)&&!D().admin&&!twoDev()?'<span><b>もう1台（スマホなど）で「2台で使う」を始めていますか？</b>始めていれば、この端末に記録を全部読み込んで、どちらでも入力できるようにします〈試用中〉。</span><div class="row"><button class="btn pri" type="button" data-act="sgtwodev"'+(ui.sgBusy?' disabled':'')+'>'+(ui.sgBusy?'確かめています…':'2台で使う：もう1台の記録を全部読み込む')+'</button></div>':'')+
+    ((g.empty||g.twodev)&&!D().admin&&!twoDev()?'<span><b>もう1台（スマホなど）で「2台で使う」を始めていますか？</b>始めていれば、この端末に記録を全部読み込んで、どちらでも入力できるようにします。</span><div class="row"><button class="btn pri" type="button" data-act="sgtwodev"'+(ui.sgBusy?' disabled':'')+'>'+(ui.sgBusy?'確かめています…':'2台で使う：もう1台の記録を全部読み込む')+'</button></div>':'')+
     (g.twodev?'':'<div class="row"><button class="btn pri" type="button" data-act="sgrestore"'+(ui.sgBusy?' disabled':'')+'>'+(ui.sgBusy?'取り込んでいます…':'共有の記録から、この端末に取り込む')+'</button><button class="btn" type="button" data-act="sgno"'+(ui.sgBusy?' disabled':'')+'>やめる</button></div>'+
     '<span class="note">取り込むのは、共有の記録シートにある案件・入金・立替・手入力のToDoのうち、この端末にないものだけです。この端末にある記録と共有の記録シートは変えません。写真・メモ・住所の詳細は共有の記録シートにないため戻りません。</span>')+'</div>';
 }
@@ -6984,15 +6984,15 @@ function tdAuto(){
   if(!twoDev()||!gSignedIn()||tdAutoBusy||ui.gsync?.busy||shareRunning)return false;
   tdAutoBusy=true;dataSync(()=>{}).catch(()=>{}).finally(()=>{tdAutoBusy=false;if(document.visibilityState==="visible")render()});return true;
 }
-/* v1.50.219 2台で使う（スマホとPC）の設定。試用中：社長に頼まれた人だけ */
+/* v1.50.219 2台で使う（スマホとPC）の設定。v1.50.230 社長の決定（12/26）：ルールを守れば全員が使ってよい（前は試用中・社長に頼まれた人だけ） */
 function twoDevPanel(){
   const d=D();if(d.admin||!d.sheetId)return "";const t=d.twoDev||{};
-  if(!twoDev())return '<div class="twodev" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px"><b>2台で使う（スマホとPC）〈試用中〉</b>'+
-    '<span class="note">スマホとPCのどちらで入力しても、同期のときに2台の記録を合わせます。記録はすべて自分のGoogleドライブの「記録の控え（2台用）」に入ります（だれとも共有しません）。試用中のため、社長に頼まれた人だけ使ってください。</span>'+
+  if(!twoDev())return '<div class="twodev" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px"><b>2台で使う（スマホとPC）</b>'+
+    '<span class="note">スマホとPCのどちらで入力しても、同期のときに2台の記録を合わせます。記録はすべて自分のGoogleドライブの「記録の控え（2台用）」に入ります（だれとも共有しません）。だれでも使えます。下の順番と、端末を替える前に同期することを守ってください。</span>'+
     '<span class="note">はじめに、ふだん使っている端末（スマホ）で押して同期し、そのあと2台目（PC）で押して同期します。</span>'+
     (ui.tdMsg?'<span style="color:var(--red)">'+h(ui.tdMsg)+'</span>':'')+
     '<div class="row"><button class="btn sm" type="button" data-act="twodevon">2台で使うを始める（この端末）</button></div></div>';
-  return '<div class="twodev" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px"><b>2台で使う（スマホとPC）：オン〈試用中〉</b>'+
+  return '<div class="twodev" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px"><b>2台で使う（スマホとPC）：オン</b>'+
     '<span class="note">この端末：'+h(devKind())+'。同期のたびに、自分のドライブの「記録の控え（2台用）」でもう1台の記録と合わせます。端末を替える前に、使っていた端末で同期してください。</span>'+
     (t.at?'<span class="note">最後に合わせた：'+h(md(ymd(new Date(t.at)))+' '+hm(new Date(t.at)))+(t.last?'（'+h(t.last)+'）':'')+'</span>':'<span class="note">まだ合わせていません。「Googleとまとめて同期」を押してください。</span>')+
     '<div class="row"><button class="btn sm" type="button" data-act="twodevoff">2台で使うのをやめる（この端末）</button></div></div>';
@@ -7901,7 +7901,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
- {v:"1.50.230",text:"案件の画面の「写真」に、ここには保存されないこと（画面を閉じると消える）をはっきり書きました。現場写真はスマホのカメラで撮ってください。使い方のページも、残るのは領収書の写真だけと分かるように直しました。"},
+ {v:"1.50.230",text:"案件の画面の「写真」に、ここには保存されないこと（画面を閉じると消える）をはっきり書きました。現場写真はスマホのカメラで撮ってください。使い方のページも、残るのは領収書の写真だけと分かるように直しました。「2台で使う（スマホとPC）」は試用を終え、だれでも使えるようになりました（順番と、端末を替える前の同期を守ってください）。"},
  {v:"1.50.229",text:"スマホとPCの2台で使っている人は、領収書の設定の「法人カードを使う」・精算日・提出先も2台でそろうようにしました。カードを登録してあれば、もう1台でも「法人カード」が出ます。"},
  {v:"1.50.228",text:"法人カードの登録を、スマホとPCの2台でそろえるようにしました（2台で使っている人）。どちらで入れた法人カードの領収書も、同じ締めの一覧に出ます。2台で別々に登録した同じカードは、「領収書」→「設定」の「まとめる」で1つにできます（勝手にはまとめません）。カード番号は入れません。"},
  {v:"1.50.227",text:"社長の端末の「会社の動き」で社員の案件を開くと、「元帳に合わせて進める」が出るようにしました。元帳では請求・入金まで進んでいるのにHUBで手前のままの案件を、本人の端末が次に同期したときに進めます（戻しません）。送る前に、HUBと元帳の金額を並べて確かめます。直したことは本人の案件の履歴とホームに出ます。"},
