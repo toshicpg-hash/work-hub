@@ -135,6 +135,15 @@ async function main(){
   assert.ok(c.some(x=>x.tag==='社長・会議'&&x.text.includes('見本の定例会議')),'v1.50.194 会議 anywhere in the title is marked');
   assert.equal(await d.p.$eval('main .gccard .ev.bossmeet',e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
  });
+ await check('v1.50.232 社長の「在社」の予定も、来客・会議と同じく「社長・在社」の札でその日のいちばん上。社員の在社は今までどおり',async()=>{
+  const d=await device({self:B,rows:[{id:HUB,work:true,mode:'mixed'}],admin:false});all.push(d);
+  await d.p.evaluate(()=>{HO.ui.viewList=HO.ui.viewList.map(x=>x.email==='b@example.com'?{...x,role:'GM',gmCo:'CPY'}:x);HO.render()});
+  await d.p.evaluate(({E2})=>{const k='workhub_gcal_last_v1',v=JSON.parse(localStorage.getItem(k));v.data.events=v.data.events.concat(E2.map(e=>({...e,creator:HO.ADMIN})));localStorage.setItem(k,JSON.stringify(v));HO.render()},{E2:[E('z1','在社　事務処理',{owner:'社長',creator:'boss@example.com',start:'2026-11-07T17:00:00+09:00',end:'2026-11-07T18:00:00+09:00'}),E('z2','見本の視察',{owner:'社長',creator:'boss@example.com',start:'2026-11-07T08:00:00+09:00',end:'2026-11-07T09:00:00+09:00'})]});
+  await pick(d.p,B,'CPY');
+  const c=await cards(d.p);assert.equal(c[0].tag,'社長・在社',JSON.stringify(c));assert.ok(c[0].text.includes('事務処理'));
+  assert.ok(c.some(x=>x.tag==='社長'&&x.text.includes('見本の視察')),'other boss events stay plain');
+  assert.equal(await d.p.$eval('main .gccard .ev.bossmeet',e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+ });
  await check('v1.50.106 一般社員の端末（見る人用一覧なし・対応設定なし）：「CPG HUB」の社長の予定だけ出す。ほかの人の予定は出さず、持ち主不明にも数えない',async()=>{
   const d=await device({self:B,rows:[],admin:false});all.push(d);
   await d.p.evaluate(()=>{HO.db.settings.data.viewListId='';HO.ui.viewList=[];HO.save();HO.render()});await addBoss(d);
