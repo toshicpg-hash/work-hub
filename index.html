@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.231" title="使い方マニュアルを開く">v1.50.231・12/28更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.232" title="使い方マニュアルを開く">v1.50.232・12/28更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -3184,7 +3184,8 @@ const dirBtn=(kind,p)=>{const k=kind==="直行"?"go":"back",open=ui.dirOpen===k+
     (open?'<div class="row" role="group" aria-label="'+kind+'の時間">'+DIR_MINS.map(m=>'<button class="btn sm'+(m===30?' pri':'')+'" type="button" data-dirmin="'+m+'"'+busy+'>'+(m===60?'1時間':m+'分')+'</button>').join("")+'</div><p class="note" style="margin:0">'+(kind==="直行"?'家を出てから現場に着くまでの時間を選ぶと、すぐ入ります':'現場を出てから家に着くまでの時間を選ぶと、すぐ入ります')+'</p>':'')+'</div>'};
 /* v1.50.106 社長の予定で、件名が「来客」「来社」「会議」で始まるもの（「予定を入れる」の種類と同じ言葉）
    v1.50.194 社長（12/10「会議が入ってれば目立つように変えられるならそうしてもらおうかな」）：「会議」は件名のどこにあってもよい（例：「月例会議」）。来客・来社は今までどおり頭だけ */
-const bossKind=x=>{if(!x||!x.boss)return "";const t=String(x.title||"").normalize("NFKC").trim();return /^(来客|来社)/.test(t)?"来客":/会議/.test(t)?"会議":""};
+/* v1.50.232 社長（12/28「社長在社で来客とか会議と同じ扱いにできる？」→「作って」）：社長の「在社」で始まる予定も、その日のいちばん上に「社長・在社」の札で出す */
+const bossKind=x=>{if(!x||!x.boss)return "";const t=String(x.title||"").normalize("NFKC").trim();return /^(来客|来社)/.test(t)?"来客":/会議/.test(t)?"会議":/^在社/.test(t)?"在社":""};
 function vCal(){return planAddSec()+vCalBody()}
 function vCalBody(){
   const t=todayS();
@@ -7991,6 +7992,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.232",text:"予定の画面で、社長の「在社」の予定も、来客・会議と同じく「社長・在社」の札でその日のいちばん上に出るようにしました。"},
  {v:"1.50.231",text:"社長の端末の「社員の共有領収書」で、社員の立替を「運営企画室から直す」ことができるようにしました。費目は精算済みでも直せます（金額・精算書番号はそのまま）。金額は精算前だけで、精算書に入っている立替はその1件を差戻しにしてから直します。本人の端末が次に同期したときに直り、立替の履歴とホームのお知らせに出ます。"},
  {v:"1.50.230",text:"案件の画面の「写真」に、ここには保存されないこと（画面を閉じると消える）をはっきり書きました。現場写真はスマホのカメラで撮ってください。使い方のページも、残るのは領収書の写真だけと分かるように直しました。「2台で使う（スマホとPC）」は試用を終え、だれでも使えるようになりました（順番と、端末を替える前の同期を守ってください）。"},
  {v:"1.50.229",text:"スマホとPCの2台で使っている人は、領収書の設定の「法人カードを使う」・精算日・提出先も2台でそろうようにしました。カードを登録してあれば、もう1台でも「法人カード」が出ます。"},
