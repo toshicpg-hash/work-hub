@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.232" title="使い方マニュアルを開く">v1.50.232・12/28更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.233" title="使い方マニュアルを開く">v1.50.233・12/28更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -1415,7 +1415,7 @@ function loadProblemBanner(){
 }
 function vHome(){
  ui.reqNewSnap=null;
- if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+lfNotice()+rfNotice()+homeNewReqBanner()+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
+ if(!scopeState().usable)return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+lfNotice()+rfNotice()+caNotice()+homeNewReqBanner()+syncAllPanel()+scopeUnconfirmed()+((D().admin||D().viewListId)?homeCorpTile():'');
   const todos=genTodos(), t=todayS(), all=scopeCases(), tdAll=scopeTodos(); /* 社長の管理端末では、読み込んだ社員の分も含めた会社全体の数字 */
   const over=tdAll.filter(x=>x.due&&x.due<t), todayT=tdAll.filter(x=>x.due===t);
   const urgent=all.filter(c=>c.type==="kinkyu"&&(c.stage==="new"||c.stage==="site"));
@@ -1423,7 +1423,7 @@ function vHome(){
   const rp=scopeHomeReceipts(['未提出','差戻し']), rsub=scopeHomeReceipts(['提出済']), rnotes=rcptNotices();
   const un=all.filter(unpaid), unSum=un.reduce((s,c)=>s+remainOf(c),0), unLate=un.filter(c=>lateDays(c)).length;
   const ord=scopeTodos().filter(x=>x.order), ordOver=ord.filter(x=>x.due&&x.due<t).length;
-  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+lfNotice()+rfNotice()+homeNewReqBanner()+syncAllPanel()+
+  return loadProblemBanner()+adminGuide()+obPanel()+'<section class="sec" id="home-sync">'+homeSyncNotice()+gSyncPanel(true)+'</section>'+tdBanner()+lfNotice()+rfNotice()+caNotice()+homeNewReqBanner()+syncAllPanel()+
   (hasExamples()?'<div class="banner"><b>試作です。</b>（架空）のサンプルを含みます。</div>':'')+
   '<section class="sec" id="home-summary"><div class="sec-h"><h2>今日のまとめ</h2></div><div class="tiles">'+
     ordTile()+ /* v1.50.60 今月の受注（今日まで） */
@@ -1474,7 +1474,7 @@ function vCompany(){
   if(!D().admin&&!D().viewListId)return '<button class="back" data-nav="home">‹ ホームへ戻る</button><p>この端末には会社の動きの閲覧設定がありません。</p>';
   /* v1.49.3 戻るボタンは見出しの行に置く（上の部分を短くする） */
   const v=corpView(),k='<div class="sec-h"><h2>会社の動き</h2>';
-  return v.includes(k)?v.replace(k,'<div class="sec-h"><button type="button" class="back" data-nav="home">‹ ホームへ戻る</button>'+k.slice('<div class="sec-h">'.length)):'<button type="button" class="back" data-nav="home">‹ ホームへ戻る</button>'+v;
+  return (v.includes(k)?v.replace(k,'<div class="sec-h"><button type="button" class="back" data-nav="home">‹ ホームへ戻る</button>'+k.slice('<div class="sec-h">'.length)):'<button type="button" class="back" data-nav="home">‹ ホームへ戻る</button>'+v)+caPanel();
 }
 
 /* v1.50.127 社長の指示：役割が「社員」の人は、予定の画面で、同じ会社の人と本部長（役割「全社」）の予定も見られる（誰がどの辺りにいるか分かるように）。
@@ -1892,7 +1892,7 @@ const caseFixOne=c=>!!(c&&!c.ro&&DB.cases.filter(x=>x.id===c.id).length===1&&DB.
 const unhandable=c=>caseFixOne(c)&&!c.cancelledAt&&UNHAND_STAGES.includes(c.stage)&&!!c.orderDate&&!c.builtDate&&!c.billDate&&!(c.payments||[]).length;
 const jobFixable=c=>caseFixOne(c)&&!isEizen(c)&&!c.cancelledAt&&JOBFIX_STAGES.includes(c.stage);
 const unhandTo=c=>c.estSentDate?"quoted":c.siteDate?"site":"new";
-const caseFixKind={ledger:"元帳に合わせて進める",unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更",ordin:"受注額を入力",ordfix:"受注額を変更"};
+const caseFixKind={office:"運営企画室が入れた案件",ledger:"元帳に合わせて進める",unhand:"受注前に戻す",jobfix:"仕事番号を変更",unsite:"済みを取り消し",tantou:"担当を変更",info:"依頼元・物件名を変更",ordin:"受注額を入力",ordfix:"受注額を変更"};
 /* v1.50.198 社長の指示（12/11、社員の要望・クロの意見）：受付のあとで依頼元（区分も）・物件名・号室を直す。担当（v1.50.197）と同じく、受け付けた本人の端末だけ・理由は必ず。
    理由は「打ち間違い」「依頼元の変更」「その他（書く）」から選ぶ。前と後（区分も）を直しの記録と「入金」タブ（依頼元・物件名を変更）に残す。
    確定した月（施工完了の月の売上が確定済み）の案件は「確定後の直し」と記録に出す。売上・件数は変えない（案件は受付番号で結ばれている）。
@@ -2375,6 +2375,78 @@ async function ledgerFixSync(id){
 }
 const lfNotice=()=>{const n=Array.isArray(D().ledgerFixNews)?D().ledgerFixNews:[];if(!n.length||D().admin)return "";
   return '<div class="banner lfnews" role="status"><span>運営企画室が、元帳に合わせて案件を直しました（'+n.length+'件）</span><ul class="dl">'+n.slice(-5).map(x=>'<li><button class="lnk" type="button" data-open="'+h(x.id)+'">'+h(x.title||x.id)+'</button>：'+h(x.text)+'</li>').join("")+'</ul><button class="btn sm" type="button" data-act="lfseen">確認しました</button></div>'};
+/* v1.50.233 運営企画室から案件を入れる（試し）。社長（12/28「（業務管理が）出来ないので」「今後、業務管理不在（退職）等の対策として試したい」）。
+   定期清掃など、本人が入れられない案件を、社長の端末から入れる先の人を選んで届ける。「元帳に合わせて進める」と同じ通り道：
+   社長の端末は本人の記録シートのタブ「案件の追加」に1行置くだけ。本人の端末が次の同期で案件を作り（本人の受付番号で）、行に「反映済」と受付番号を返す。
+   仕事番号があれば「引渡済・施工中」、なければ「受注・引渡待ち」で作る。同じ仕事番号の案件がもうあれば作らない（二重に作らない） */
+const CA_TAB="案件の追加",CA_COLS=["追加ID","入れる先","会社","種類","依頼元","物件","部屋","仕事番号","受注日","受注額","依頼日","状態","反映日","結果"],CA_BY="運営企画室";
+const caTargets=()=>(D().staff||[]).filter(s=>s&&!s.removed&&s.sheetId);
+function caPanel(){
+  if(!D().admin)return "";const f=ui.caForm||{type:"teiki",co:"CPY",date:todayS()},ts=caTargets(),busy=ui.caBusy?' disabled':'';
+  const msg=ui.caMsg?'<p role="status" style="margin:0;color:'+(ui.caMsg.ok?'var(--green)':'var(--red)')+'">'+h(ui.caMsg.text)+'</p>':'';
+  const tgt=ts.find(x=>x.sheetId===f.to);
+  const conf=ui.caConfirm?'<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:6px"><b>この内容で送りますか？</b><dl class="kv"><dt>入れる先</dt><dd>'+h(tgt?dispName(tgt):"")+'</dd><dt>会社・種類</dt><dd>'+h(f.co+"・"+(TYPES[f.type]||{}).label)+'</dd><dt>依頼元</dt><dd>'+h(f.client||"—")+'</dd><dt>物件・部屋</dt><dd>'+h((f.prop+" "+(f.room||"")).trim())+'</dd><dt>仕事番号</dt><dd>'+h(f.job||"なし（受注・引渡待ちで入ります）")+'</dd><dt>受注日</dt><dd>'+h(mdh(f.date))+'</dd><dt>受注額（税込）</dt><dd>'+h(f.amt?yen(caYen(f.amt)):"なし")+'</dd></dl>'+
+    '<div class="row"><button class="btn pri" type="button" data-act="casend"'+busy+'>'+(ui.caBusy?'送っています…':'送る')+'</button><button class="btn" type="button" data-act="caback"'+busy+'>戻る</button></div></div>':'';
+  return foldSec("caadd","運営企画室から案件を入れる（試し）",'<div class="panel ca">'+
+    '<p class="note" style="margin:0">定期清掃など、本人が入れられない案件を、入れる先の人の記録に届けます。入れる先の人の端末が次に同期したときに、その人の受付番号で案件ができ、案件の記録とホームのお知らせに出ます。同じ仕事番号の案件がもうあれば作りません。</p>'+
+    '<div class="form"><label class="f">入れる先<select id="ca_to"><option value="">選んでください</option>'+ts.map(x=>'<option value="'+h(x.sheetId)+'"'+(f.to===x.sheetId?' selected':'')+'>'+h(dispName(x))+'</option>').join("")+'</select></label>'+
+    '<label class="f">会社<select id="ca_co">'+COMPANIES.map(c=>'<option'+(f.co===c?' selected':'')+'>'+c+'</option>').join("")+'</select></label>'+
+    '<label class="f">種類<select id="ca_type">'+Object.entries(TYPES).map(([k,t])=>'<option value="'+k+'"'+(f.type===k?' selected':'')+'>'+h(t.label)+'</option>').join("")+'</select></label>'+
+    '<label class="f">依頼元<input type="text" id="ca_client" value="'+h(f.client||"")+'"></label>'+
+    '<label class="f">物件<input type="text" id="ca_prop" value="'+h(f.prop||"")+'"></label>'+
+    '<label class="f">部屋<input type="text" id="ca_room" value="'+h(f.room||"")+'" placeholder="共用部など"></label>'+
+    '<label class="f">仕事番号<input type="text" inputmode="numeric" id="ca_job" value="'+h(f.job||"")+'"></label>'+
+    '<label class="f">受注日<input type="date" id="ca_date" value="'+h(f.date||"")+'"></label>'+
+    '<label class="f">受注額（税込・円）<input type="text" inputmode="numeric" id="ca_amt" value="'+h(f.amt||"")+'"></label></div>'+
+    msg+conf+(ui.caConfirm?'':'<div class="row"><button class="btn pri" type="button" data-act="cacheck">確認する</button></div>')+'</div>');
+}
+const caYen=v=>intYen(String(v??"").replace(/[,，円\s]/g,""));
+function caRead(){const g=id=>(document.getElementById(id)||{}).value;const f=Object.assign({},ui.caForm||{});
+  for(const [k,id] of [["to","ca_to"],["co","ca_co"],["type","ca_type"],["client","ca_client"],["prop","ca_prop"],["room","ca_room"],["job","ca_job"],["date","ca_date"],["amt","ca_amt"]]){const v=g(id);if(v!=null)f[k]=String(v).trim()}
+  ui.caForm=f;return f}
+function caCheck(f){
+  if(!caTargets().some(x=>x.sheetId===f.to))return "入れる先の人を選んでください";
+  if(!COMPANIES.includes(f.co))return "会社を選んでください";if(!TYPES[f.type])return "種類を選んでください";
+  if(!f.prop)return "物件を入れてください";if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date||""))return "受注日を入れてください";
+  if(f.amt&&!(caYen(f.amt)>0))return "受注額は、1円以上の整数で入れてください（なければ空のまま）";
+  return "";
+}
+async function caSend(f){
+  const id=f.to;await gAuthorize(true);
+  if(!(await sheetTabNames(id)).includes(CA_TAB)){await addTab(id,CA_TAB);await sheetWrite(id,CA_TAB,[CA_COLS])}
+  const t=caTargets().find(x=>x.sheetId===id),aid="A-"+todayS().replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,8);
+  const row=[aid,t?t.name:"",f.co,TYPES[f.type].label,f.client||"",f.prop,f.room||"",f.job||"",f.date,f.amt?String(caYen(f.amt)):"",todayS(),"未反映","",""];
+  await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(CA_TAB)+"!A1")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",body:{values:[row]}});
+  if(!((await sheetRead(id,[CA_TAB]))[CA_TAB]||[]).some(x=>String(x[0])===aid))throw Error("送ったことを読み戻せませんでした。もう一度押す前に、記録シートを確かめてください");
+  return aid;
+}
+/* 本人の端末：同期のときに「案件の追加」を読んで案件を作る */
+async function caseAddSync(id){
+  const rows=(await sheetRead(id,[CA_TAB]))[CA_TAB]||[],hd=(rows[0]||[]).map(String),col=k=>hd.indexOf(k);
+  if(col("状態")<0)return {applied:0,failed:0};
+  let applied=0,failed=0;const news=[];
+  for(let i=1;i<rows.length;i++){
+    const row=rows[i]||[],g=k=>String(row[col(k)]??"").trim();
+    if(g("状態")!=="未反映"||!g("追加ID"))continue;
+    const type=Object.keys(TYPES).find(k=>TYPES[k].label===g("種類")),job=g("仕事番号"),date=g("受注日").slice(0,10),amt=g("受注額");let st="反映済",res="";
+    const dup=job?DB.cases.find(c=>jobNorm(c.jobNo)===jobNorm(job)):null,mark=DB.cases.find(c=>(c.caseFix||[]).some(x=>x.kind==="office"&&x.addId===g("追加ID")));
+    if(mark){res=mark.id+"（もう作ってありました）"}
+    else if(dup){st="反映できず";res="同じ仕事番号の案件がもうあります（"+dup.id+"）";failed++}
+    else if(!type||!COMPANIES.includes(g("会社"))||!g("物件")||!/^\d{4}-\d{2}-\d{2}$/.test(date)){st="反映できず";res="会社・種類・物件・受注日を確かめられません";failed++}
+    else{
+      DB.seq=(DB.seq||0)+1;const cid=casePrefix()+"-"+String(DB.seq).padStart(4,"0"),at=new Date().toISOString();
+      DB.cases.unshift(Object.assign(CASE_DEFAULTS(),{id:cid,company:g("会社"),type,stage:job?"handed":"won",clientKind:"",client:g("依頼元"),property:g("物件"),room:g("部屋"),tantou:myName()||g("入れる先"),
+        receivedAt:new Date(date+"T09:00:00+09:00").toISOString(),orderDate:date,jobNo:job,handedDate:job?date:"",orderAmount:amt&&/^\d+$/.test(amt)?Number(amt):null,
+        items:[],payments:[],payLog:[],caseFix:[{kind:"office",addId:g("追加ID"),at,day:todayS(),text:CA_BY+"が入れた案件（"+g("種類")+"・受注日 "+mdh(date)+(job?"・仕事番号 "+job:"")+"）"}]}));
+      res=cid;applied++;news.push({id:cid,title:(g("物件")+" "+g("部屋")).trim()});
+    }
+    await gReq(SHEETS+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(A1(CA_TAB)+"!L"+(i+1)+":N"+(i+1))+"?valueInputOption=RAW",{method:"PUT",body:{values:[[st,todayS(),res]]}});
+  }
+  if(news.length)D().caseAddNews=(Array.isArray(D().caseAddNews)?D().caseAddNews:[]).concat(news).slice(-30);
+  save();return {applied,failed};
+}
+const caNotice=()=>{const n=Array.isArray(D().caseAddNews)?D().caseAddNews:[];if(!n.length||D().admin)return "";
+  return '<div class="banner canews" role="status"><span>'+CA_BY+'が、あなたの案件を入れました（'+n.length+'件）</span><ul class="dl">'+n.slice(-5).map(x=>'<li><button class="lnk" type="button" data-open="'+h(x.id)+'">'+h(x.id)+'</button>：'+h(x.title)+'</li>').join("")+'</ul><button class="btn sm" type="button" data-act="caseen">確認しました</button></div>'};
 function roDetail(c){
   const dt=x=>x?mdh(x):"";
   const rows=[["受注後取消日時",japanStamp(c.cancelledAt)],["取消理由",c.cancelReason],["依頼元",c.client],["受付",c.receivedAt?dt(ymd(new Date(c.receivedAt))):""],[TYPES[c.type].site+"の予定（日本時間）",c.planDate?c.planDate+" "+planRange(c):""],[TYPES[c.type].site+"の実施",dt(c.siteDate)],
@@ -4376,6 +4448,8 @@ async function dataSync(step){
     catch(err){if(err.message==="signin")throw err;step("タスクリクエスト",false,dMsg(err))}
   }
   /* v1.50.227 段階の直し（社長の端末から） */
+  /* v1.50.233 案件の追加（運営企画室から） */
+  if(tabs.includes(CA_TAB)){try{const r=await caseAddSync(id);if(r.applied||r.failed)step("運営企画室からの案件の追加",!r.failed,"入れた "+r.applied+"件"+(r.failed?"・入れられなかった "+r.failed+"件":""));d.cases=dataRows().cases;d.pay=dataRows().pay}catch(err){if(err.message==="signin")throw err;step("運営企画室からの案件の追加",false,dMsg(err))}}
   /* v1.50.231 立替の直し（運営企画室から） */
   if(tabs.includes(RF_TAB)){try{const r=await receiptFixSync(id);if(r.applied||r.skipped||r.failed)step("運営企画室からの立替の直し",!r.failed,"直した "+r.applied+"件"+(r.skipped?"・もう直っていた "+r.skipped+"件":"")+(r.failed?"・直せなかった "+r.failed+"件":""));d.rc=dataRows().rc}catch(err){if(err.message==="signin")throw err;step("運営企画室からの立替の直し",false,dMsg(err))}}
   if(tabs.includes(LF_TAB)){try{const r=await ledgerFixSync(id);if(r.applied||r.skipped)step("元帳に合わせた段階の直し",true,"直した "+r.applied+"件"+(r.skipped?"・もう進んでいた "+r.skipped+"件":""));d.cases=dataRows().cases;d.pay=dataRows().pay}catch(err){if(err.message==="signin")throw err;step("元帳に合わせた段階の直し",false,dMsg(err))}}
@@ -4560,6 +4634,7 @@ async function sharedRestore(){
       else if(k==="請求")c.billTo=str(p["区分"]);
       else if(k==="経理に入金確認を依頼")c.payLog.push({kind:"req",at});
       else if(k==="入金額を変更"){const m=str(p["区分"]).match(/^(\d+\/\d+)の入金 ([\d,]+)円→([\d,]+)円(?:（(.*)）)?$/),n=x=>Number(String(x||"").replace(/,/g,""));c.payLog.push({kind:"payFix",at,date:"",from:m?n(m[2]):null,to:Number(p["金額"])||(m?n(m[3]):null),reason:m&&m[4]||""})}
+      else if(k==="運営企画室が入れた案件")(c.caseFix=c.caseFix||[]).push({kind:"office",at,day:at,text:str(p["区分"])});
       else if(k==="元帳に合わせて進める")(c.caseFix=c.caseFix||[]).push({kind:"ledger",at,day:at,text:str(p["区分"])});
       else if(k==="受注前に戻す"||k==="仕事番号を変更"||k==="済みを取り消し"||k==="担当を変更"||k==="依頼元・物件名を変更"||k==="受注額を入力"||k==="受注額を変更")(c.caseFix=c.caseFix||[]).push({kind:k==="受注前に戻す"?"unhand":k==="済みを取り消し"?"unsite":k==="担当を変更"?"tantou":k==="依頼元・物件名を変更"?"info":k==="受注額を入力"?"ordin":k==="受注額を変更"?"ordfix":"jobfix",at,day:at,text:str(p["区分"])});
       else if(k==="見積額を変更"){const m=str(p["区分"]).match(/^([\d,]+|—)円?→([\d,]+)円・([^（・]*)(?:（(.*)）)?・(.*)$/),n=x=>x==="—"?null:Number(String(x||"").replace(/,/g,""));(c.estLog=c.estLog||[]).push({at:m&&m[5]||at,from:m?n(m[1]):null,to:Number(p["金額"]),by:m&&m[3]||"",reason:m&&m[4]||""})}
@@ -7404,6 +7479,11 @@ document.addEventListener("click",e=>{
   if(a==="sgrestore"){if(ui.sgBusy||ui.gsync?.busy)return;ui.sgBusy=true;ui.sgMsg="";render();
     sharedRestore().then(r=>{ui.sheetGuard=null;ui.sgDone="共有の記録から 案件"+r.cases+"件・立替"+r.receipts+"件・手入力のToDo"+r.todos+"件 を取り込み、読み戻して一致を確かめました。続けて「Googleとまとめて同期」を押してください。";toast("取り込みました",5000)},
       err=>{ui.sgMsg=err.message==="signin"?"Googleにログインできませんでした。もう一度押してください。":err.message||dMsg(err)}).finally(()=>{ui.sgBusy=false;render()});return}
+  if(a==="cacheck"){const f=caRead(),e=caCheck(f);ui.caMsg=e?{ok:false,text:e}:null;ui.caConfirm=!e;render();return}
+  if(a==="caback"){ui.caConfirm=false;render();return}
+  if(a==="casend"){if(ui.caBusy)return;const f=ui.caForm||{},e=caCheck(f);if(e){ui.caMsg={ok:false,text:e};ui.caConfirm=false;render();return}
+    ui.caBusy=true;render();caSend(f).then(()=>{const t=caTargets().find(x=>x.sheetId===f.to);ui.caMsg={ok:true,text:"送りました。"+(t?dispName(t):"")+"さんの端末が次に同期したときに案件ができます。続けて入れるときは、変わるところだけ直して「確認する」"};ui.caConfirm=false;ui.caForm=Object.assign({},f,{job:"",amt:""})},err=>{ui.caMsg={ok:false,text:err.message==="signin"?"Googleにログインしてから押してください":err.message==="http"?"送れませんでした（"+dMsg(err)+"）":err.message}}).finally(()=>{ui.caBusy=false;render()});return}
+  if(a==="caseen"){D().caseAddNews=[];save();render();return}
   if(a==="rfclose"){ui.rfOpen=null;ui.rfConfirm=null;ui.rfMsg=null;ui.rfForm=null;render();return}
   if(a==="rfback"){ui.rfConfirm=null;render();return}
   if(a==="rfcheck"){const r=rfShared(ui.rfOpen);if(!r)return;const f=rfRead(),e=rfCheck(r,f);ui.rfMsg=e?{key:r.key,ok:false,text:e}:null;ui.rfConfirm=e?null:r.key;render();return}
@@ -7992,6 +8072,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.233",text:"社長の端末の「会社の動き」に「運営企画室から案件を入れる（試し）」を足しました。定期清掃など本人が入れられない案件を、入れる先の人を選んで届けます。その人の端末が次に同期したときに、その人の受付番号で案件ができ、ホームにお知らせが出ます。"},
  {v:"1.50.232",text:"予定の画面で、社長の「在社」の予定も、来客・会議と同じく「社長・在社」の札でその日のいちばん上に出るようにしました。"},
  {v:"1.50.231",text:"社長の端末の「社員の共有領収書」で、社員の立替を「運営企画室から直す」ことができるようにしました。費目は精算済みでも直せます（金額・精算書番号はそのまま）。金額は精算前だけで、精算書に入っている立替はその1件を差戻しにしてから直します。本人の端末が次に同期したときに直り、立替の履歴とホームのお知らせに出ます。"},
  {v:"1.50.230",text:"案件の画面の「写真」に、ここには保存されないこと（画面を閉じると消える）をはっきり書きました。現場写真はスマホのカメラで撮ってください。使い方のページも、残るのは領収書の写真だけと分かるように直しました。「2台で使う（スマホとPC）」は試用を終え、だれでも使えるようになりました（順番と、端末を替える前の同期を守ってください）。"},
