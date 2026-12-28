@@ -52,7 +52,7 @@ async function main(){
   assert.equal(await p.locator('#rfx [data-rfwhat="amount"]').isDisabled(),true,'amount disabled for settled');
   await p.selectOption('#rf_cat','駐車場代');await p.click('#rfx [data-act="rfcheck"]');
   await p.evaluate((r=>{let d=document.getElementById('rfx');if(!d){d=document.createElement('div');d.id='rfx';document.querySelector('main').prepend(d)}d.innerHTML=RF.rfPanel(r)}),S1);
-  const t=await p.textContent('#rfx');assert.match(t,/この内容で送りますか/);assert.match(t,/材料費/);assert.match(t,/駐車場代/);assert.match(t,/精算済みです。費目だけを直します/);
+  const t=await p.textContent('#rfx');assert.match(t,/この内容で送りますか/);assert.match(t,/材料費/);assert.match(t,/駐車場代/);assert.match(t,/精算済みです。費目だけを直します/);assert.match(t,/本人に「精算書」から送り直してもらいます/);
   assert.equal(rows(),undefined,'not written before 送る');
   if(process.env.RF_SHOT)await p.locator('#rfx').screenshot({path:process.env.RF_SHOT});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
@@ -88,7 +88,14 @@ async function main(){
   await p.evaluate(()=>{RF.go('home');RF.render()});await p.waitForSelector('.rfnews');
   const t=await p.textContent('.rfnews');assert.match(t,/運営企画室が、立替を直しました（2件）/);assert.match(t,/精算書を作り直して、経理に送ってください/);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
+  if(process.env.RF_SHOT2)await p.locator('.rfnews').screenshot({path:process.env.RF_SHOT2});
   await p.click('.rfnews [data-act="rfseen"]');assert.equal(await p.$('.rfnews'),null);assert.deepEqual(errors,[]);
+ });
+ await check('精算済みの立替の費目だけを直したときも、お知らせに「精算書 AT-… の費目を直しました。…送り直してください」が出る',async()=>{
+  store[SHEET]['立替の直し'].push(['F-y1','R-0903','費目','駐車場代','交通費','精算済','AT-20261221-01','2026-12-28','未反映','','']);
+  await p.evaluate(async SHEET=>{await RF.receiptFixSync(SHEET);RF.go('home');RF.render()},SHEET);await p.waitForSelector('.rfnews');
+  const t=await p.textContent('.rfnews');assert.match(t,/精算書 AT-20261221-01 の費目を直しました。「領収書」→「精算書」から「Excelと添付を送る」をもう一度押して、経理に送り直してください。/);
+  assert.doesNotMatch(t,/差戻し/);assert.equal(await p.evaluate(()=>RF.db.receipts[2].cat),'交通費');assert.deepEqual(errors,[]);
  });
  await c.close();await browser.close();server.close();console.log('ALL PASS',results.length);
 }

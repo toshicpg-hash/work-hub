@@ -3891,7 +3891,7 @@ function rfPanel(r){
     return '<div class="ro" role="alert" style="display:flex;flex-direction:column;gap:6px"><b>この内容で送りますか？</b>'+
       '<table class="items" style="min-width:0"><thead><tr><th></th><th>今</th><th>直したあと</th></tr></thead><tbody><tr><td>'+(f.what==="cat"?'費目':'金額')+'</td><td>'+h(from)+'</td><td><b>'+h(to)+'</b></td></tr></tbody></table>'+
       (f.what==="amount"&&r.status==="提出済"?'<span style="color:var(--red)">精算書 '+h(r.claimNo)+' に入っているので、本人の端末でこの1件を差戻しにしてから金額を直します。本人が精算書を作り直して、経理に送り直します。</span>':'')+
-      (f.what==="cat"&&settled?'<span class="note">精算済みです。費目だけを直します。金額・精算書番号はそのままです。経理に送ったExcelは変わりません。</span>':'')+
+      (f.what==="cat"&&settled?'<span class="note">精算済みです。費目だけを直します。金額・精算書番号はそのままです。経理に送ったExcelは変わりません。本人に「精算書」から送り直してもらいます（本人のお知らせに出ます）。</span>':'')+
       '<div class="row"><button class="btn pri" type="button" data-act="rfsend"'+busy+'>'+(ui.rfBusy?'送っています…':'送る')+'</button><button class="btn" type="button" data-act="rfback"'+busy+'>戻る</button></div></div>'})():'';
   return '<div class="panel rf" style="margin-top:6px"><h3>運営企画室から直す</h3>'+
     '<div class="seg" role="group" aria-label="直す項目"><button type="button" data-rfwhat="cat" aria-pressed="'+(f.what==="cat")+'">費目</button><button type="button" data-rfwhat="amount" aria-pressed="'+(f.what==="amount")+'"'+(settled?' disabled':'')+'>金額</button></div>'+
@@ -3934,7 +3934,7 @@ async function receiptFixSync(id){
       if(r.cat===to){res="もう「"+to+"」でした（変えていません）";skipped++}
       else if(r.cat!==from){st="反映できず";res="費目が送ったときと違います（今：「"+r.cat+"」）";failed++}
       else if(!RCAT.includes(to)){st="反映できず";res="費目「"+to+"」がHUBの選択肢にありません";failed++}
-      else{r.edits.push({at,field:"cat",label:"区分（"+RF_BY+"が直しました）",from:r.cat,to,by:RF_BY});r.cat=to;res="費目 "+from+"→"+to;applied++;news.push({id:r.id,text:res})}
+      else{r.edits.push({at,field:"cat",label:"区分（"+RF_BY+"が直しました）",from:r.cat,to,by:RF_BY});r.cat=to;res="費目 "+from+"→"+to;applied++;news.push({id:r.id,text:res,resend:r.claimNo||""})}
     }else if(what==="金額"){
       const fv=Number(from),tv=Number(to);
       if(Number(r.amount)===tv){res="もう "+yen(tv)+" でした（変えていません）";skipped++}
@@ -3954,7 +3954,8 @@ async function receiptFixSync(id){
 }
 const rfNotice=()=>{const n=Array.isArray(D().receiptFixNews)?D().receiptFixNews:[];if(!n.length||D().admin)return "";
   return '<div class="banner rfnews" role="status"><span>'+RF_BY+'が、立替を直しました（'+n.length+'件）</span><ul class="dl">'+n.slice(-5).map(x=>'<li>'+h(x.id)+'：'+h(x.text)+'</li>').join("")+'</ul>'+
-    (n.some(x=>x.redo)?'<span style="color:var(--red)">金額を直した立替は「差戻し」になっています。「領収書」→「未提出」から精算書を作り直して、経理に送ってください。</span>':'')+
+    (n.some(x=>x.redo)?'<p style="margin:4px 0;color:var(--red)">金額を直した立替は「差戻し」になっています。「領収書」→「未提出」から精算書を作り直して、経理に送ってください。</p>':'')+
+    ((cl=>cl.map(no=>'<p style="margin:4px 0;color:var(--red)">精算書 '+h(no)+' の費目を直しました。「領収書」→「精算書」から「Excelと添付を送る」をもう一度押して、経理に送り直してください。</p>').join(''))([...new Set(n.map(x=>x.resend).filter(Boolean))]))+
     '<button class="btn sm" type="button" data-act="rfseen">確認しました</button></div>'};
 function sharedReceiptCard(r){
   const rows=[['支払い方法',r.rawMethod||'未確認'],['状態',r.status||'未確認'],['内容',r.item],['区分',r.category],['会社',r.company],['現場',r.site],['仕事番号',r.jobNo],['精算書・締め番号',r.claimNo],['提出者',r.submitter]].filter(x=>x[1]);
