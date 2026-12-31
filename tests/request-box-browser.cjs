@@ -84,17 +84,17 @@ async function main(){
    await RB.adminAdd('社員 二郎',SB,log,{company:'CPY',role:'社員',gmCo:''});
    await RB.adminAdd('管理 見本',GM,log,{company:'CPY',role:'GM',gmCo:'CPY'});
    await RB.adminAdd('見本 太郎',ZEN,log,{company:'CP,CPY,AT',role:'全社',gmCo:'CP'})},[SA,SB,GM,ZEN]);
-  const bA=byName('CPG HUB_指示箱_社員 一郎'),bB=byName('CPG HUB_指示箱_社員 二郎'),bG=byName('CPG HUB_指示箱_管理 見本');
+  const bA=byName('PG HUB_指示箱_社員 一郎'),bB=byName('PG HUB_指示箱_社員 二郎'),bG=byName('PG HUB_指示箱_管理 見本');
   assert.ok(bA&&bB&&bG,'boxes for the three people someone can send to');
-  assert.ok(!byName('CPG HUB_指示箱_見本 太郎'),'no box when nobody can send to that person');
+  assert.ok(!byName('PG HUB_指示箱_見本 太郎'),'no box when nobody can send to that person');
   assert.equal(bA.owner,ADMIN);
   assert.deepEqual(tab(bB,'指示')[0],['指示ID','内容','期限','指示日','状態','出した人Gmail','出した人の表示','取消日時','取消した人']);
   assert.deepEqual(shares(bB),{[SB]:'reader',[GM]:'writer',[ZEN]:'writer'});
   assert.deepEqual(shares(bA),{[SA]:'reader',[ZEN]:'writer'});
-  const sB=byName('CPG HUB_社員 二郎');
+  const sB=byName('PG HUB_社員 二郎');
   assert.equal(shares(sB)[GM],'reader','GM stays a reader of the record sheet');assert.equal(shares(sB)[SB],'writer');
   assert.deepEqual(tab(sB,'連絡')[0],['指示箱ID','指示箱のリンク','書いた日時']);assert.equal(tab(sB,'連絡')[1][0],bB.id);
-  const list=tab(byName('CPG HUB_社員一覧'),'社員');assert.deepEqual(list[0].slice(-5),['指示箱ID','担当の会社','表示名','受付番号の記号','GM統括']);
+  const list=tab(byName('PG HUB_社員一覧'),'社員');assert.deepEqual(list[0].slice(-5),['指示箱ID','担当の会社','表示名','受付番号の記号','GM統括']);
   /* v1.50.17 共有を合わせると、受付番号の記号（2文字・重ならない）が社員一覧と各社員の記録シートに入る */
   {const ci=list[0].indexOf('受付番号の記号'),si=list[0].indexOf('シートID'),codes=list.slice(1).map(r=>r[ci]);assert.ok(codes.every(c=>/^[A-HJ-NP-Z]{3}$/.test(c)),codes.join());assert.equal(new Set(codes).size,codes.length);
    assert.deepEqual(tab(sB,'受付番号の記号'),[['受付番号の記号'],[list.find(r=>r[si]===sB.id)[ci]]]);
@@ -103,8 +103,8 @@ async function main(){
    const dup=await A.p.evaluate(async([id,c])=>{try{await RB.adminRoleSave(id,{company:'CPY',role:'社員',gmCo:'',caseCode:c},'',()=>{});return 'saved'}catch(e){return e.message}},[sB.id,other]);
    assert.match(dup,new RegExp('「'+other+'」は、.*さんが使っています'));assert.notEqual(tab(sB,'受付番号の記号')[1][0],other);
    assert.equal(await A.p.evaluate(async id=>{await RB.adminRoleSave(id,{company:'CPY',role:'社員',gmCo:'',caseCode:'OHI'},'',()=>{});return 'saved'},sB.id),'saved');
-   const list2=tab(byName('CPG HUB_社員一覧'),'社員');assert.equal(list2.find(r=>r[si]===sB.id)[ci],'OHI');assert.deepEqual(tab(sB,'受付番号の記号'),[['受付番号の記号'],['OHI']]);}
-  const vl=tab(byName('CPG HUB_見る人用一覧'),'一覧'),bi=vl[0].indexOf('指示箱ID');assert.deepEqual(vl[0].slice(-4),['指示箱ID','担当の会社','表示名','GM統括']);assert.ok(vl.some(r=>r[1]===SB&&r[bi]===bB.id));
+   const list2=tab(byName('PG HUB_社員一覧'),'社員');assert.equal(list2.find(r=>r[si]===sB.id)[ci],'OHI');assert.deepEqual(tab(sB,'受付番号の記号'),[['受付番号の記号'],['OHI']]);}
+  const vl=tab(byName('PG HUB_見る人用一覧'),'一覧'),bi=vl[0].indexOf('指示箱ID');assert.deepEqual(vl[0].slice(-4),['指示箱ID','担当の会社','表示名','GM統括']);assert.ok(vl.some(r=>r[1]===SB&&r[bi]===bB.id));
  });
  await check('共有プレビュー：中止・Escape・再読込、390px/360px文字150%、旧共有保持',async()=>{
   const before=G.calls.filter(x=>['POST','PATCH','DELETE','PUT'].includes(x[1])).length;
@@ -127,16 +127,16 @@ async function main(){
   await A.p.evaluate(()=>{const s=RB.db.settings.data.staff.find(x=>x.role==='GM');window.__sharePending=RB.adminRoleSave(s.sheetId,{company:s.company,role:s.role,gmCo:s.gmCo},'',()=>{}).then(()=> 'saved',e=>e.message)});await A.p.waitForSelector('dialog.share-preview[open]');await A.p.locator('[data-share-yes]').click();assert.equal(await A.p.evaluate(()=>window.__sharePending),'saved');
   await A.p.evaluate(()=>{window.__autoShare=true;setInterval(()=>{if(window.__autoShare)document.querySelector('[data-share-yes]')?.click()},20)});
   // Legacy, externally granted access must survive a role removal later.
-  const f=byName('CPG HUB_社員 一郎');f.perms.push({id:'legacy-gm-reader',email:GM,role:'reader'});
+  const f=byName('PG HUB_社員 一郎');f.perms.push({id:'legacy-gm-reader',email:GM,role:'reader'});
  });
  await check('共有管理履歴の固定見出し・追記と読戻し、単社GMは全社兼務者を対象外',async()=>{
-  const journal=tab(byName('CPG HUB_社員一覧'),'共有管理履歴');assert.deepEqual(journal[0],['操作ID','段階','記録JSON']);assert.equal(journal.filter(r=>r[0]==='操作ID').length,1);
-  const events=journal.slice(1).map(r=>JSON.parse(r[2]));assert.ok(events.length>0);assert.ok(events.every(x=>x.list===byName('CPG HUB_社員一覧').id));
-  const own=byName('CPG HUB_見本 太郎');assert.equal(shares(own)[GM],undefined,'multi-company all-company manager excluded');
+  const journal=tab(byName('PG HUB_社員一覧'),'共有管理履歴');assert.deepEqual(journal[0],['操作ID','段階','記録JSON']);assert.equal(journal.filter(r=>r[0]==='操作ID').length,1);
+  const events=journal.slice(1).map(r=>JSON.parse(r[2]));assert.ok(events.length>0);assert.ok(events.every(x=>x.list===byName('PG HUB_社員一覧').id));
+  const own=byName('PG HUB_見本 太郎');assert.equal(shares(own)[GM],undefined,'multi-company all-company manager excluded');
   assert.ok(!G.calls.some(x=>x[1]==='DELETE'&&x[2].includes('legacy-gm-reader')));
   assert.ok(!G.calls.some(x=>x[1]==='POST'&&x[2].includes('共有管理履歴')&&x[2].endsWith(':clear')),'journal never cleared');
  });
- const vlId=byName('CPG HUB_見る人用一覧').id;
+ const vlId=byName('PG HUB_見る人用一覧').id;
  const viewer=async(acct,width)=>{const d=await device(acct,width);await d.p.evaluate(async([id,me])=>{const x=RB.db.settings.data;x.viewListId=id;x.viewEmail=me;await RB.corpRun();RB.go('company')},[vlId,acct]);await require('./scope-selection-helper').allPeople(d.p);return d};
  for(const width of [320,400]){
   const g=await viewer(GM,width);
@@ -150,20 +150,20 @@ async function main(){
    await g.p.fill('#rq_title','見積を出す（テスト'+width+'）');await g.p.fill('#rq_due','2026-11-05');await g.p.click('[data-act="reqsend"]');
    await g.p.waitForFunction(()=>!RB.ui.reqBusy&&RB.ui.reqMsg&&RB.ui.reqMsg.length);
    assert.ok((await g.p.textContent('#req-compose')).includes('社員 二郎さん：出しました'));
-   const row=tab(byName('CPG HUB_指示箱_社員 二郎'),'指示').find(r=>r[1]==='見積を出す（テスト'+width+'）');
+   const row=tab(byName('PG HUB_指示箱_社員 二郎'),'指示').find(r=>r[1]==='見積を出す（テスト'+width+'）');
    assert.ok(/^B-20261030-[a-z0-9]{6}$/.test(row[0]),row[0]);
    assert.deepEqual(row.slice(2),['2026-11-05','2026-10-30','未完了',GM,'GM 管理 見本','','']);
    const o=await g.p.evaluate(()=>{const d=document.documentElement;return Math.max(d.scrollWidth-d.clientWidth,...[...document.querySelectorAll('.panel,section,.row,.form,details')].map(x=>x.scrollWidth-x.clientWidth))});assert.ok(o<=0,'overflow '+o);
   });
   await check('GMは社員の記録シートとほかの会社の指示箱に書けない '+width+'px',async()=>{
    const st=await g.p.evaluate(async([sB,bA])=>{const w=id=>fetch('https://sheets.googleapis.com/v4/spreadsheets/'+id+"/values/'%E6%8C%87%E7%A4%BA'!A1:append?valueInputOption=RAW",{method:'POST',headers:{Authorization:'Bearer tok:'+window.__acct,'Content-Type':'application/json'},body:'{"values":[["x"]]}'}).then(r=>r.status);
-    return [await w(sB),await w(bA)]},[byName('CPG HUB_社員 二郎').id,byName('CPG HUB_指示箱_社員 一郎').id]);
+    return [await w(sB),await w(bA)]},[byName('PG HUB_社員 二郎').id,byName('PG HUB_指示箱_社員 一郎').id]);
    assert.deepEqual(st,[403,403]);
   });
   assert.deepEqual(g.errors,[]);await g.c.close();
  }
  await check('社員の報告（PR-B の形）で完了になり、GMの画面に完了日とメモが出る。取り消しは出した人だけ・完了扱いにしない',async()=>{
-  const bB=byName('CPG HUB_指示箱_社員 二郎'),sB=byName('CPG HUB_社員 二郎');
+  const bB=byName('PG HUB_指示箱_社員 二郎'),sB=byName('PG HUB_社員 二郎');
   const [r1,r2]=tab(bB,'指示').slice(1);
   /* 社員の端末（v1.47.1）が書く「指示の報告」を、形のとおりに置く */
   touch(sB);sB.tabs.push({title:'指示の報告',sheetId:300,rows:[['指示ID','状態','完了日','完了メモ','書いた日時'],[r1[0],'完了','2026-10-30','先方に送付済み（テスト）','2026-10-30T02:00:00.000Z']]});
@@ -193,7 +193,7 @@ async function main(){
   const id=await z.p.evaluate(()=>RB.ui.corp.data.find(x=>x.s.name==='社員 一郎').s.sheetId);
   await z.p.check('[data-req-to="'+id+'"]');await z.p.fill('#rq_title','書類を出す（全社テスト）');await z.p.click('[data-act="reqsend"]');
   await z.p.waitForFunction(()=>!RB.ui.reqBusy&&RB.ui.reqMsg&&RB.ui.reqMsg.length);
-  const row=tab(byName('CPG HUB_指示箱_社員 一郎'),'指示').find(r=>r[1]==='書類を出す（全社テスト）');
+  const row=tab(byName('PG HUB_指示箱_社員 一郎'),'指示').find(r=>r[1]==='書類を出す（全社テスト）');
   assert.deepEqual([row[2],row[4],row[5],row[6]],['','未完了',ZEN,'見本 太郎']);
   assert.deepEqual(z.errors,[]);await z.c.close();
  });
@@ -229,7 +229,7 @@ async function main(){
    await z.p.click('[data-act="reqsend"]');
    await z.p.waitForFunction(()=>!RB.ui.reqBusy&&RB.ui.reqMsg&&RB.ui.reqMsg.length);
    const t=await z.p.textContent('#req-compose');assert.ok(t.includes('社員 一郎さん：出しました')&&t.includes('管理 見本さん：出しました'),t);
-   for(const n of ['社員 一郎','管理 見本']){const rows=tab(byName('CPG HUB_指示箱_'+n),'指示').filter(r=>r[1]==='まとめて頼む（'+width+'）');assert.equal(rows.length,1,n);assert.deepEqual([rows[0][2],rows[0][4],rows[0][5]],['2026-10-31','未完了',ZEN])}
+   for(const n of ['社員 一郎','管理 見本']){const rows=tab(byName('PG HUB_指示箱_'+n),'指示').filter(r=>r[1]==='まとめて頼む（'+width+'）');assert.equal(rows.length,1,n);assert.deepEqual([rows[0][2],rows[0][4],rows[0][5]],['2026-10-31','未完了',ZEN])}
    assert.equal(await z.p.inputValue('#rq_title'),'','draft cleared after all sent');assert.equal(await z.p.$$eval('[data-req-to]:checked',a=>a.length),0);
    /* ホームの「会社の動き」から入力欄へ飛べる */
    await z.p.evaluate(()=>RB.go('home'));await z.p.click('[data-act="reqgo"]');
@@ -262,30 +262,30 @@ async function main(){
   await A.p.check('[data-req-to="'+id+'"]');await A.p.fill('#rq_title','社長からの依頼（テスト）');await A.p.fill('#rq_due','2026-11-02');await A.p.click('[data-act="reqsend"]');
   await A.p.waitForFunction(()=>!RB.ui.reqBusy&&RB.ui.reqMsg&&RB.ui.reqMsg.length);
   assert.ok((await A.p.textContent('#req-compose')).includes('社員 二郎さん：出しました'));
-  const row=tab(byName('CPG HUB_社員 二郎'),'指示').find(r=>r[1]==='社長からの依頼（テスト）');
+  const row=tab(byName('PG HUB_社員 二郎'),'指示').find(r=>r[1]==='社長からの依頼（テスト）');
   assert.ok(/^I-20261030-/.test(row[0]),row[0]);assert.deepEqual(row.slice(2,5),['2026-11-02','2026-10-30','未完了']);
-  assert.ok(!tab(byName('CPG HUB_指示箱_社員 二郎'),'指示').some(r=>r[1]==='社長からの依頼（テスト）'),'the 社長 does not use the box');
+  assert.ok(!tab(byName('PG HUB_指示箱_社員 二郎'),'指示').some(r=>r[1]==='社長からの依頼（テスト）'),'the 社長 does not use the box');
   assert.deepEqual(A.errors,[]);
  });
  await check('社員は自分あての指示箱だけ読め、ほかの人の指示箱は読めない',async()=>{
   const b=await device(SB,400);
-  const st=await b.p.evaluate(async([own,other])=>{const r=id=>fetch('https://sheets.googleapis.com/v4/spreadsheets/'+id+"/values:batchGet?ranges=%27%E6%8C%87%E7%A4%BA%27",{headers:{Authorization:'Bearer tok:'+window.__acct}}).then(r=>r.status);return [await r(own),await r(other)]},[byName('CPG HUB_指示箱_社員 二郎').id,byName('CPG HUB_指示箱_社員 一郎').id]);
+  const st=await b.p.evaluate(async([own,other])=>{const r=id=>fetch('https://sheets.googleapis.com/v4/spreadsheets/'+id+"/values:batchGet?ranges=%27%E6%8C%87%E7%A4%BA%27",{headers:{Authorization:'Bearer tok:'+window.__acct}}).then(r=>r.status);return [await r(own),await r(other)]},[byName('PG HUB_指示箱_社員 二郎').id,byName('PG HUB_指示箱_社員 一郎').id]);
   assert.deepEqual(st,[200,403]);await b.c.close();
  });
  await check('GMを外すと指示箱の編集者が外れ、出した指示は残る。入れ替えで新しいGMに付く',async()=>{
-  const bB=byName('CPG HUB_指示箱_社員 二郎'),before=tab(bB,'指示').length;
+  const bB=byName('PG HUB_指示箱_社員 二郎'),before=tab(bB,'指示').length;
   await A.p.evaluate(async([GM])=>{const s=RB.db.settings.data.staff.find(x=>x.email===GM);await RB.adminRoleSave(s.sheetId,{company:'CPY',role:'社員',gmCo:''},'',()=>{})},[GM]);
   assert.ok(!(GM in shares(bB)),JSON.stringify(shares(bB)));assert.equal(tab(bB,'指示').length,before,'requests stay');
   assert.equal(shares(bB)[ZEN],'writer');
-  assert.equal(shares(byName('CPG HUB_社員 一郎'))[GM],'reader','legacy share remains for explicit review');
+  assert.equal(shares(byName('PG HUB_社員 一郎'))[GM],'reader','legacy share remains for explicit review');
   await A.p.evaluate(async([SA])=>{const s=RB.db.settings.data.staff.find(x=>x.email===SA);await RB.adminRoleSave(s.sheetId,{company:'CP,CPY',role:'GM',gmCo:'CPY'},'',()=>{})},[SA]);
   assert.equal(shares(bB)[SA],'writer');
-  assert.equal(shares(byName('CPG HUB_社員 二郎'))[SA],'reader','new GM reads the record sheet only');
+  assert.equal(shares(byName('PG HUB_社員 二郎'))[SA],'reader','new GM reads the record sheet only');
   assert.deepEqual(A.errors,[]);
  });
  const cached=await viewer(SA,390);
  await check('v1.50.3 役割の保存：「反映中 i／n：…」と進み具合を出し、社員一覧への保存は共有と見る人用一覧のすぐあと（予定の共有先より前）。最後に「完了しました」',async()=>{
-  const list=byName('CPG HUB_社員一覧'),mark=G.calls.length;
+  const list=byName('PG HUB_社員一覧'),mark=G.calls.length;
   await A.p.evaluate(()=>{window.__prog=[];const seen=()=>{const el=document.getElementById('shareProgress');if(el){const t=el.firstChild?el.firstChild.textContent:el.textContent;if(window.__prog.at(-1)!==t)window.__prog.push(t)}};new MutationObserver(seen).observe(document.body,{subtree:true,childList:true,characterData:true});window.__autoShare=true});
   await A.p.evaluate(async([SB])=>{const s=RB.db.settings.data.staff.find(x=>x.email===SB&&!x.removed);await RB.adminRoleSave(s.sheetId,{company:'CPY',role:'業務管理',gmCo:'',charge:'CPY'},'',()=>{})},[SB]);
   const prog=await A.p.evaluate(()=>window.__prog);
@@ -318,15 +318,15 @@ async function main(){
   assert.ok(prog.some(t=>/^予定の共有先を書いています \d+／\d+：.+さん$/.test(t)),prog.join(' | '));
   assert.match(prog.at(-1),/^完了しました（\d+人分を書きました。変更はありませんでした）$/);
   /* 一郎さんの記録シートの共有先から1人消しておくと、2回目は「＋その人」と出る */
-  const sA=byName('CPG HUB_社員 一郎'),tabA=sA.tabs.find(t=>t.title==='予定の共有先'),removed=tabA.rows.splice(tabA.rows.length-1,1)[0];
+  const sA=byName('PG HUB_社員 一郎'),tabA=sA.tabs.find(t=>t.title==='予定の共有先'),removed=tabA.rows.splice(tabA.rows.length-1,1)[0];
   prog=await run();
   assert.match(prog.at(-1),new RegExp('変わった人：社員 一郎さん（＋'+removed[0]+'）／変わらなかった人 \\d+人'),prog.at(-1));
   assert.ok(tabA.rows.some(r=>r[1]===removed[1]),'written back');
   assert.match(await A.p.textContent('main'),/社員 一郎：予定の共有先 \d+人（＋/);
   /* 途中で失敗：二郎さんの記録シートへの書き込みを止める */
   /* v1.50.12 変わらない人は書かないので、二郎さんの共有先を1人消して書く必要がある状態にしてから止める */
-  {const tB=byName('CPG HUB_社員 二郎').tabs.find(t=>t.title==='予定の共有先');const k=tB.rows.map((r,i)=>i>0&&r[1]?i:-1).filter(i=>i>0).pop();assert.ok(k>0,'a target row to remove');tB.rows.splice(k,1);}
-  G.failTab='予定の共有先';G.failFile=byName('CPG HUB_社員 二郎').id;
+  {const tB=byName('PG HUB_社員 二郎').tabs.find(t=>t.title==='予定の共有先');const k=tB.rows.map((r,i)=>i>0&&r[1]?i:-1).filter(i=>i>0).pop();assert.ok(k>0,'a target row to remove');tB.rows.splice(k,1);}
+  G.failTab='予定の共有先';G.failFile=byName('PG HUB_社員 二郎').id;
   prog=await run();G.failTab='';G.failFile='';
   const err=await A.p.textContent('#shareProgress');assert.match(err,/ここで止まりました：社員 二郎さん/);assert.match(err,/それまでの分は書けています。もう一度押すと、続きから書き直します/);
   assert.equal(await A.p.locator('#shareProgress button').textContent(),'閉じる');await A.p.click('#shareProgress button');assert.equal(await A.p.locator('#shareProgress').count(),0);
@@ -339,16 +339,16 @@ async function main(){
   assert.equal(await cached.p.evaluate(()=>RB.ui.corp.data.some(x=>x.s.sheetId==='cached-multi')),false);assert.equal(await cached.p.evaluate(()=>localStorage.getItem('workhub_corp_last_v1')),raw);
  });await cached.c.close();
  await check('削除済み同Gmailの再登録・旧一覧再読込：履歴とファイル帰属を保持し役割操作を継続できる',async()=>{
-  const old=byName('CPG HUB_社員 二郎'),oldBox=byName('CPG HUB_指示箱_社員 二郎'),beforeRows=JSON.stringify(old.tabs);
+  const old=byName('PG HUB_社員 二郎'),oldBox=byName('PG HUB_指示箱_社員 二郎'),beforeRows=JSON.stringify(old.tabs);
   await A.p.evaluate(async email=>{const s=RB.db.settings.data.staff.find(x=>x.email===email&&!x.removed);await RB.adminRemove(s)},SB);
   const oldPerms=JSON.stringify(old.perms),boxPerms=JSON.stringify(oldBox.perms);
   await A.p.evaluate(async email=>{await RB.adminAdd('再登録 見本',email,()=>{},{company:'CPY',role:'社員',gmCo:''})},SB);
-  const fresh=byName('CPG HUB_再登録 見本');assert.ok(fresh&&fresh.id!==old.id);assert.equal(shares(fresh)[SB],'writer');
+  const fresh=byName('PG HUB_再登録 見本');assert.ok(fresh&&fresh.id!==old.id);assert.equal(shares(fresh)[SB],'writer');
   assert.equal(JSON.stringify(old.perms),oldPerms,'old file is not re-shared to the re-registered account');assert.equal(JSON.stringify(oldBox.perms),boxPerms);assert.equal(JSON.stringify(old.tabs),beforeRows,'removed record history unchanged');
-  const rows=tab(byName('CPG HUB_社員一覧'),'社員').slice(1).filter(r=>r[1]===SB);assert.equal(rows.length,2);assert.equal(rows.filter(r=>r[4]==='共有を外した').length,1);assert.equal(rows.filter(r=>r[4]==='共有中').length,1);
+  const rows=tab(byName('PG HUB_社員一覧'),'社員').slice(1).filter(r=>r[1]===SB);assert.equal(rows.length,2);assert.equal(rows.filter(r=>r[4]==='共有を外した').length,1);assert.equal(rows.filter(r=>r[4]==='共有中').length,1);
   await A.p.reload();await A.p.waitForFunction(()=>!!window.RB);await A.p.evaluate(()=>{setInterval(()=>document.querySelector('[data-share-yes]')?.click(),20)});
   await A.p.evaluate(async email=>{const s=RB.db.settings.data.staff.find(x=>x.email===email&&!x.removed);await RB.adminRoleSave(s.sheetId,{company:'CPY',role:'社員',gmCo:''},'',()=>{})},SB);
-  const records=tab(byName('CPG HUB_社員一覧'),'共有管理履歴').slice(1).map(r=>JSON.parse(r[2]));assert.ok(records.some(x=>x.file===old.id&&x.email===SB&&x.action==='revoke'&&x.state==='verified'));assert.ok(records.some(x=>x.file===fresh.id&&x.email===SB&&x.action==='grant'&&x.state==='verified'));
+  const records=tab(byName('PG HUB_社員一覧'),'共有管理履歴').slice(1).map(r=>JSON.parse(r[2]));assert.ok(records.some(x=>x.file===old.id&&x.email===SB&&x.action==='revoke'&&x.state==='verified'));assert.ok(records.some(x=>x.file===fresh.id&&x.email===SB&&x.action==='grant'&&x.state==='verified'));
  });
  await check('v1.50.28 経理・業務管理もタスクリクエストを出せる：担当の会社の社員の指示箱の編集者になる（担当でない会社の社員にはならない）',async()=>{
   const cur=await A.p.evaluate(([SA,SB])=>{const f=e=>RB.db.settings.data.staff.find(x=>x.email===e&&!x.removed);return {a:f(SA),b:f(SB)}},[SA,SB]);
@@ -395,7 +395,7 @@ async function main(){
   assert.ok(tab(lead,'予定の共有先').some(r=>r[1]===SA),'v1.50.105: the lead shares the calendar with the other GM of the company (records stay one-way)');
   const list=tab(vl,'一覧'),li=list[0].indexOf('GM統括');assert.ok(li>=0,'viewer list has the mark column');
   assert.equal(list.find(r=>r[1]===GM2)[li],'統括');assert.equal(list.find(r=>r[1]===SA)[li]||'','');
-  const sl=tab(byName('CPG HUB_社員一覧'),'社員'),si=sl[0].indexOf('GM統括');assert.equal(sl.find(r=>r[1]===GM2&&r[4]==='共有中')[si],'統括');
+  const sl=tab(byName('PG HUB_社員一覧'),'社員'),si=sl[0].indexOf('GM統括');assert.equal(sl.find(r=>r[1]===GM2&&r[4]==='共有中')[si],'統括');
   /* 統括は会社ごとに1人：SA にも付けようとすると止まる（共有は変わらない） */
   const err=await A.p.evaluate(async([id,co])=>{try{await RB.adminRoleSave(id,{company:co,role:'GM',gmCo:'CPY',gmLead:true},'',()=>{});return 'saved'}catch(e){return e.message}},[ids.sa,ids.saCo]);
   assert.match(err,/CPYの統括GMはすでに見本 室長さんです/);assert.ok(!(SA in shares(lead)));
@@ -413,7 +413,7 @@ async function main(){
   const log=await A.p.evaluate(async c=>{const out=[];await RB.adminLightSave(c.id,{company:c.company,role:c.role,gmCo:c.gmCo,charge:c.charge,displayName:'見本の表示',caseCode:'KOI'},(t,ok)=>out.push(t));return out},cur);
   assert.equal(perm(),0,'no permission writes');assert.ok(!G.calls.slice(before).some(x=>/permissions/.test(String(x[2]))),'no permission reads either');
   assert.match(log.join('/'),/表示名を「見本の表示」に、受付番号の記号を KOI にしました（共有は変えていません）/);
-  const sl=tab(byName('CPG HUB_社員一覧'),'社員'),si=sl[0].indexOf('シートID'),ci=sl[0].indexOf('受付番号の記号'),di=sl[0].indexOf('表示名');
+  const sl=tab(byName('PG HUB_社員一覧'),'社員'),si=sl[0].indexOf('シートID'),ci=sl[0].indexOf('受付番号の記号'),di=sl[0].indexOf('表示名');
   const row=sl.find(r=>r[si]===cur.id);assert.equal(row[ci],'KOI');assert.equal(row[di],'見本の表示');
   assert.deepEqual(tab(G.files[cur.id],'受付番号の記号'),[['受付番号の記号'],['KOI']]);
   const vl=tab(G.files[await A.p.evaluate(()=>RB.db.settings.data.viewListId)],'一覧');assert.equal(vl.find(r=>r[5]===cur.id)[vl[0].indexOf('表示名')],'見本の表示');
@@ -433,7 +433,7 @@ async function main(){
   assert.equal(G.calls.slice(before).filter(x=>/permissions/.test(String(x[2]))).length,0,'no sharing calls');
   assert.match(log.join('/'),/2人分の受付番号の記号を保存しました/);assert.match(log.join('/'),/2人の記録シートに受付番号の記号を書きました/);
   assert.deepEqual(tab(G.files[a.id],'受付番号の記号')[1],['AAX']);assert.deepEqual(tab(G.files[b.id],'受付番号の記号')[1],['BBX'],'retried after one failure');
-  const sl=tab(byName('CPG HUB_社員一覧'),'社員'),si=sl[0].indexOf('シートID'),ci=sl[0].indexOf('受付番号の記号');assert.equal(sl.find(r=>r[si]===a.id)[ci],'AAX');assert.equal(sl.find(r=>r[si]===b.id)[ci],'BBX');
+  const sl=tab(byName('PG HUB_社員一覧'),'社員'),si=sl[0].indexOf('シートID'),ci=sl[0].indexOf('受付番号の記号');assert.equal(sl.find(r=>r[si]===a.id)[ci],'AAX');assert.equal(sl.find(r=>r[si]===b.id)[ci],'BBX');
   assert.deepEqual(A.errors,[]);
  });
  await check('v1.50.31 同期：変わっていない人の記録シート・指示箱は読み直さず前の内容を使う。書いた人・指示箱が変わった人だけ読む。7日たつと全部読む（v1.50.212 で12時間→7日）',async()=>{
@@ -480,7 +480,7 @@ async function main(){
  await check('v1.50.94 見る人の端末：社長の端末が30分以内に取った更新日時（見る人用一覧の「更新日時」タブ）で、変わっていない人は読み直さない。古い・自分のシート・自分が書いたシートは読む',async()=>{
   const sheetReads=(from,ids)=>G.calls.slice(from).filter(c=>c[0]===ZEN&&c[1]==='GET'&&ids.some(id=>c[2].startsWith('/v4/spreadsheets/'+id))).map(c=>c[2].split('/')[3]);
   await A.p.evaluate(()=>RB.corpRun());
-  const tA=await A.p.evaluate(()=>Date.now()),mt=tab(byName('CPG HUB_見る人用一覧'),'更新日時');
+  const tA=await A.p.evaluate(()=>Date.now()),mt=tab(byName('PG HUB_見る人用一覧'),'更新日時');
   assert.deepEqual(mt[0],['ファイルID','更新日時']);assert.equal(mt[1][0],'（取った時刻）');assert.ok(Math.abs(Date.parse(mt[1][1])-tA)<60e3,'taken just now');
   const z=await viewer(ZEN,400);await z.p.clock.setSystemTime(new Date(tA+60e3));
   await z.p.evaluate(()=>RB.corpRun());/* 前の読み込みは古い一覧のときだったので、ここは全員読む */
@@ -561,7 +561,7 @@ async function main(){
      「情報」で確かめて変わっていた人は、そのとき読んだ指示箱と「情報」のタブの一覧を使い、同じものを問い合わせ直さない。取りこぼし（変わったのに読まない）がないこと */
   {const t8=tA+8*86400e3,t9=t8+2*3600e3,iso=t=>new Date(t).toISOString();
    const c=others.find(x=>x.name==='社員 一郎'),d=others.find(x=>x!==c&&x.box);assert.ok(c&&d,'two people');
-   const vt=byName('CPG HUB_見る人用一覧').tabs.find(x=>x.title==='更新日時');
+   const vt=byName('PG HUB_見る人用一覧').tabs.find(x=>x.title==='更新日時');
    /* 社長の端末が取ったのは50分前（古い）。一郎は前に読んだあとに更新、ほかの人は前に読む前の更新日時 */
    vt.rows=[['ファイルID','更新日時'],['（取った時刻）',iso(t9-50*60e3)]].concat(info.flatMap(x=>[x.id,x.box]).filter(Boolean).map(id=>[id,iso(id===c.id?t8+30*60e3:t8-3600e3)]));
    const sc=G.files[c.id],ci=sc.tabs.find(x=>x.title==='情報');ci.rows=[...(ci.rows||[]).filter(r=>r[0]!=='最終同期'),['最終同期','2026-11-20 08:00']];
@@ -637,7 +637,7 @@ async function main(){
    await z.p.evaluate(()=>{window.__WH_BOX_EVERY=true})}
   /* 一覧のタブが読めない（形が違う）：全員読む */
   await A.p.clock.setSystemTime(new Date(tA+31*60e3));await A.p.evaluate(()=>RB.corpRun());
-  const vt=byName('CPG HUB_見る人用一覧').tabs.find(x=>x.title==='更新日時');vt.rows[1][0]='壊れた';
+  const vt=byName('PG HUB_見る人用一覧').tabs.find(x=>x.title==='更新日時');vt.rows[1][0]='壊れた';
   mark=G.calls.length;await z.p.evaluate(()=>RB.corpRun());
   assert.equal(new Set(sheetReads(mark,ids)).size,ids.length,'all read when the list is malformed');
   assert.ok(await z.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -655,7 +655,7 @@ async function main(){
   const sh=shares(G.files[nw.sheetId]);assert.equal(sh['test-add-plain@example.com'],'writer');assert.equal(sh[ZEN],'reader','全社 reads the new record sheet');
   assert.equal(shares(G.files[nw.boxId])[ZEN],'writer','全社 can send to the new person');
   const list=tab(G.files[await A.p.evaluate(()=>RB.db.settings.data.listId)],'社員');assert.ok(list.some(r=>r[1]==='test-add-plain@example.com'));
-  const vl=tab(byName('CPG HUB_見る人用一覧'),'一覧');assert.ok(vl.some(r=>r[1]==='test-add-plain@example.com'),'the viewer list still gets the new person');
+  const vl=tab(byName('PG HUB_見る人用一覧'),'一覧');assert.ok(vl.some(r=>r[1]==='test-add-plain@example.com'),'the viewer list still gets the new person');
   /* 全社・GMなど見る人の追加は、ほかの人の記録シートにも共有が増えるので全員を確かめる */
   mark=G.calls.length;
   await A.p.evaluate(async()=>{await RB.adminAdd('追加 統括','test-add-gm@example.com',()=>{},{company:'CP',role:'GM',gmCo:'CP'})});
@@ -663,7 +663,7 @@ async function main(){
   assert.deepEqual(A.errors,[]);
  });
  await check('v1.50.36 見る人用一覧は社長のどの端末でも同じもの：古い一覧を覚えた端末も、空の端末も、いちばん新しい一覧に、共有を合わせたあとは社員一覧の「HUBの設定」に残した一覧にそろう。古い一覧には移転先を書き、見る人の端末は移る',async()=>{
-  const cur=byName('CPG HUB_見る人用一覧').id,list=await A.p.evaluate(()=>({listId:RB.db.settings.data.listId,folder:RB.db.settings.data.folder}));
+  const cur=byName('PG HUB_見る人用一覧').id,list=await A.p.evaluate(()=>({listId:RB.db.settings.data.listId,folder:RB.db.settings.data.folder}));
   assert.equal(await A.p.evaluate(()=>RB.db.settings.data.viewListId),cur);
   /* 前に別の端末が作った古い一覧（見る人には共有済み） */
   const old='shetOLDVIEW00000000000001';G.files[old]={id:old,name:'CPG HUB_見る人用一覧',owner:ADMIN,created:'2026-10-01T00:00:00.000Z',mt:'2026-10-01T00:00:00.000Z',mime:'application/vnd.google-apps.spreadsheet',parents:[list.folder],perms:[{id:'pv1',email:ZEN,role:'reader'}],tabs:[{title:'一覧',sheetId:0,rows:structuredClone(tab(G.files[cur],'一覧'))}]};
@@ -689,7 +689,7 @@ async function main(){
   assert.deepEqual(B.errors.concat(C.errors,Z.errors),[]);await B.c.close();await C.c.close();await Z.c.close();
  });
  await check('複数有効同Gmailの異常は社員追加/役割変更/削除の前に停止、新ファイルも作らない',async()=>{
-  const table=tab(byName('CPG HUB_社員一覧'),'社員'),saved=structuredClone(table),duplicate=structuredClone(table.find((r,i)=>i&&r[1]===SB&&r[4]==='共有中'));duplicate[2]='synthetic-conflict-record';duplicate[11]='';table.push(duplicate);
+  const table=tab(byName('PG HUB_社員一覧'),'社員'),saved=structuredClone(table),duplicate=structuredClone(table.find((r,i)=>i&&r[1]===SB&&r[4]==='共有中'));duplicate[2]='synthetic-conflict-record';duplicate[11]='';table.push(duplicate);
   const before=G.calls.filter(x=>['POST','PUT','PATCH','DELETE'].includes(x[1])).length,files=Object.keys(G.files).length;
   for(const action of ['add','role','remove']){const error=await A.p.evaluate(async({action,email})=>{try{const s=RB.db.settings.data.staff.find(x=>x.email===email&&!x.removed);if(action==='add')await RB.adminAdd('別の 見本','fresh-other@example.com',()=>{},{company:'CP',role:'社員',gmCo:''});else if(action==='role')await RB.adminRoleSave(s.sheetId,{company:'CPY',role:'社員',gmCo:''},'',()=>{});else await RB.adminRemove(s);return 'unexpected'}catch(e){return e.message}},{action,email:SB});assert.match(error,/有効な社員.*重複/)}
   assert.equal(Object.keys(G.files).length,files);assert.equal(G.calls.filter(x=>['POST','PUT','PATCH','DELETE'].includes(x[1])).length,before,'zero remote writes before rejecting invalid active accounts');

@@ -32,7 +32,7 @@ const link=id=>'https://drive.google.com/file/d/'+id+'/view?usp=drivesdk';
    {ok:true,s:{name:'見本 二郎',sheetId:'sB'},cases:[],todo:[],rc:[{"受付ID":"R-3","日付":"2026-11-12","会社":"AT","支払先":"見本資材","金額":3000,"写真リンク":l3}]}]}},[link('photoA1xxxxxx'),link('photoA2xxxxxx'),link('gonePhotoxxxx')]);
  await check('社員ごとのフォルダにコピーし、元が消えた分は数える（コピーは会社用フォルダの中）',async()=>{
   const res=await p.evaluate(()=>PC.collect());assert.deepEqual({add:res.add,had:res.had,miss:res.miss,bad:res.bad},{add:2,had:0,miss:1,bad:0});
-  const root=Object.values(files).find(f=>f.name==='CPG HUB 領収書（会社）');assert.ok(root,'root folder');const sub=Object.values(files).find(f=>f.name==='見本 一郎');assert.deepEqual(sub.parents,[root.id]);
+  const root=Object.values(files).find(f=>f.name==='PG HUB 領収書（会社）');assert.ok(root,'root folder');const sub=Object.values(files).find(f=>f.name==='見本 一郎');assert.deepEqual(sub.parents,[root.id]);
   assert.deepEqual(copies.map(x=>x.src),['photoA1xxxxxx','photoA2xxxxxx']);assert.ok(copies.every(x=>x.parents[0]===sub.id&&x.appProperties.cpgRc==='R-1'));
   assert.match(copies[0].name,/^2026-11-10_CP_見本商店_1000_R-1_1$/);
  });
@@ -64,7 +64,7 @@ const link=id=>'https://drive.google.com/file/d/'+id+'/view?usp=drivesdk';
   await p.evaluate(()=>{PC.authorize(PC.SCOPE)});await p.evaluate(()=>PC.after());const row=await p.evaluate(()=>PC.ui.gsync.rows[0]);assert.equal(row.name,'領収書の写真（会社）');assert.match(row.msg,/集め済み \d+件/);
  });
  await check('数字の管理に説明とボタン。400pxではみ出さない',async()=>{
-  await p.evaluate(()=>PC.go('stats'));const t=await p.textContent('#photo-collect');assert.match(t,/CPG HUB 領収書（会社）/);assert.equal(await p.locator('[data-act=photocollect]').count(),1);
+  await p.evaluate(()=>PC.go('stats'));const t=await p.textContent('#photo-collect');assert.match(t,/PG HUB 領収書（会社）/);assert.equal(await p.locator('[data-act=photocollect]').count(),1);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)<=0);assert.deepEqual(errors,[]);
  });
  console.log('ALL PASS',results.length);await browser.close();server.close();

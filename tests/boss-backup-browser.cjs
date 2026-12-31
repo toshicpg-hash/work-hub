@@ -62,11 +62,11 @@ async function main(){
    await openAdmin(A.p);assert.match(await A.p.textContent('#boss-backup'),/この端末の控えがまだありません/);
    assert.ok(await overflow(A.p)<=0,'overflow '+await overflow(A.p));
   });
-  await check('名前を入れて「控えを作る」：マイドライブに「CPG HUB_社長の控え_名前」ができ、この端末の記録がそのまま入る（読み戻しで同じ） '+width+'px',async()=>{
+  await check('名前を入れて「控えを作る」：マイドライブに「PG HUB_社長の控え_名前」ができ、この端末の記録がそのまま入る（読み戻しで同じ） '+width+'px',async()=>{
    await openAdmin(A.p);await A.p.click('[data-act=bbcreate]');await A.p.waitForFunction(()=>!BB.ui.bbBusy);assert.match(await A.p.textContent('#boss-backup'),/この端末の名前を入れてください/);
    await A.p.fill('#bb_name','Fold8');await A.p.click('[data-act=bbcreate]');await A.p.waitForFunction(()=>!BB.ui.bbBusy);
    assert.match(await A.p.textContent('#boss-backup'),/控えを作りました（案件5件/);
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_社長の控え_Fold8');assert.ok(f);fileId=f.id;
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_社長の控え_Fold8');assert.ok(f);fileId=f.id;
    const local=await A.p.evaluate(K=>localStorage.getItem(K),KEY);const back=await A.p.evaluate(rows=>JSON.stringify(BB.bbUnpack(rows)),f.tabs.find(t=>t.title==='控え').rows);
    assert.deepEqual(JSON.parse(back).cases,JSON.parse(local).cases,'the backup holds this device\'s cases as they are');assert.deepEqual(JSON.parse(back).settings.data.staff,JSON.parse(local).settings.data.staff);assert.equal(JSON.parse(back).cases.length,5);
    assert.deepEqual(f.tabs.find(t=>t.title==='情報').rows.slice(1).map(r=>r[0]),['端末','保存日時','版','案件','立替','ToDo']);

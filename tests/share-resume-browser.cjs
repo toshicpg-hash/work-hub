@@ -77,7 +77,7 @@ async function main(){
  const A=await device(ADMIN);
  const S1='synthetic-s1@example.com',S2='synthetic-s2@example.com',S3='synthetic-s3@example.com';
  const prog=async()=>A.p.evaluate(()=>{const el=document.getElementById('shareProgress');return el?el.textContent:''});
- const numFiles=co=>Object.values(G.files).filter(f=>f.name==='CPG HUB_会社の数字_'+co);
+ const numFiles=co=>Object.values(G.files).filter(f=>f.name==='PG HUB_会社の数字_'+co);
  const emails=f=>f.perms.map(x=>x.email+':'+x.role).sort();
  await check('準備：3人を追加すると、会社ごとの「会社の数字」を1つずつ作り、その会社の人にだけ閲覧共有する',async()=>{
   await A.p.evaluate(async([S1,S2,S3])=>{RB.stub();RB.db.settings.data.admin=true;const log=()=>{};
@@ -86,10 +86,10 @@ async function main(){
    await RB.adminAdd('見本 三郎',S3,log,{company:'AT',role:'社員',gmCo:''})},[S1,S2,S3]);
   for(const co of ['CP','CPY','AT'])assert.equal(numFiles(co).length,1,co);
   assert.deepEqual(emails(numFiles('CP')[0]),[S1+':reader',S2+':reader']);assert.deepEqual(emails(numFiles('CPY')[0]),[S2+':reader']);assert.deepEqual(emails(numFiles('AT')[0]),[S3+':reader']);
-  const s3=byName('CPG HUB_見本 三郎');assert.deepEqual(tab(s3,'会社の数字の場所'),[['会社','ファイルID'],['AT',numFiles('AT')[0].id]]);
+  const s3=byName('PG HUB_見本 三郎');assert.deepEqual(tab(s3,'会社の数字の場所'),[['会社','ファイルID'],['AT',numFiles('AT')[0].id]]);
  });
  await check('1回目：三郎さんを AT→CPY にする途中、「会社の数字（CPY）」への共有で Google が 503 → 止まり、理由と「反映した分は残っている」を日本語で出す',async()=>{
-  G.failPermName='CPG HUB_会社の数字_CPY';
+  G.failPermName='PG HUB_会社の数字_CPY';
   const msg=await A.p.evaluate(async S3=>{const s=RB.db.settings.data.staff.find(x=>x.email===S3);try{await RB.adminRoleSave(s.sheetId,{company:'CPY',role:'社員',gmCo:''},'',()=>{});return 'saved'}catch(e){return e.message}},S3);
   G.failPermName='';
   assert.notEqual(msg,'saved');const t=await prog();
@@ -103,7 +103,7 @@ async function main(){
   assert.equal(msg,'saved');
   for(const co of ['CP','CPY','AT'])assert.equal(numFiles(co).length,1,co);
   assert.deepEqual(emails(numFiles('CPY')[0]),[S2+':reader',S3+':reader']);assert.deepEqual(emails(numFiles('AT')[0]),[]);assert.deepEqual(emails(numFiles('CP')[0]),[S1+':reader',S2+':reader']);
-  const s3=byName('CPG HUB_見本 三郎');assert.deepEqual(tab(s3,'会社の数字の場所'),[['会社','ファイルID'],['CPY',numFiles('CPY')[0].id]]);
+  const s3=byName('PG HUB_見本 三郎');assert.deepEqual(tab(s3,'会社の数字の場所'),[['会社','ファイルID'],['CPY',numFiles('CPY')[0].id]]);
   await A.p.evaluate(()=>document.querySelector('#shareProgress button')?.click());
  });
  await check('3回目（変更なし）：記録シートの「会社の数字の場所」「予定の共有先」には書かない。進み具合は「○／○」で出す',async()=>{

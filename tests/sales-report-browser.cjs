@@ -84,7 +84,7 @@ async function main(){
    await A.p.click('#stats-sales details.sales-card[data-sales-co="AT"]>summary h3');await A.p.waitForFunction(()=>BB.ui.salesCoOpen&&BB.ui.salesCoOpen.AT===true);await A.p.evaluate(()=>BB.render());
    assert.deepEqual(await A.p.$$eval('#stats-sales details.sales-card',a=>a.map(d=>d.open)),[false,true,false],'remembers the opened card');
    await open(A.p);
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');assert.ok(f);assert.deepEqual(f.perms,[],'not shared');
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）');assert.ok(f);assert.deepEqual(f.perms,[],'not shared');
    assert.deepEqual(f.tabs.map(x=>x.title),['2026-09','2026-10','2026-11'].flatMap(m=>['会社','担当','受注','確認'].map(p=>m+' '+p)));
    for(const t of f.tabs){assert.deepEqual(t.grid,{frozenRowCount:1,frozenColumnCount:1},t.title+' frozen');if(t.title.endsWith('確認'))assert.ok(t.fmt.some(q=>q.setDataValidation&&q.setDataValidation.rule.condition.type==='BOOLEAN'),t.title+' checkboxes');else assert.ok(t.fmt.some(q=>q.repeatCell&&q.repeatCell.cell.userEnteredFormat.numberFormat&&q.repeatCell.cell.userEnteredFormat.numberFormat.pattern==='#,##0'),t.title+' #,##0');assert.ok(t.fmt.some(q=>q.repeatCell&&q.repeatCell.cell.userEnteredFormat.textFormat),t.title+' header');assert.ok(t.fmt.some(q=>q.updateDimensionProperties),t.title+' widths');assert.equal(t.rows[0][0],'会社',t.title+' header on row 1')}
    assert.deepEqual(f.tabs.map(t=>t.rows[0].length),[15,8,4,5,15,8,4,5,15,8,4,5]);
@@ -137,7 +137,7 @@ async function main(){
    if(width===400)await A.p.screenshot({path:path.join(require('node:os').tmpdir(),'sales-400.png'),fullPage:true});
   });
   await check('シートの数字を書き換えて「読み直す」と変わる。読めない数字は「読めなかったところ」に出す '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t9=f.tabs.find(x=>x.title==='2026-09 会社');
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),t9=f.tabs.find(x=>x.title==='2026-09 会社');
    const row=t9.rows.findIndex(r=>r[0]==='CP'&&Number(r[1])===30000000);assert.ok(row>0);t9.rows[row][3]='22,000,000';t9.rows[row+1][4]='あいうえ';
    /* シートの行の順を変えても、画面は CP・AT・CPY の順 */
    {const hd=t9.rows[0],body=t9.rows.slice(1).reverse();t9.rows=[hd,...body]}
@@ -145,7 +145,7 @@ async function main(){
    const t=await A.p.textContent('#stats-sales');assert.match(t,/22,000,000円/);assert.match(t,/読めなかったところがあります：.*「2026-09 会社」\d+行目の「実績粗利」/);assert.deepEqual(await A.p.$$eval('#stats-sales .sales-co h3',a=>a.map(x=>x.textContent.slice(0,3).replace(/[^A-Z]/g,''))),['CP','AT','CPY']);
   });
   await check('前の形（1か月を1つのタブ「2026-08」）も今までどおり読める。表を分けた月でタブが欠けていると「…のタブがありません」と出す '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),tb=n=>f.tabs.find(x=>x.title===n);
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),tb=n=>f.tabs.find(x=>x.title===n);
    const old=[['売上報告（メモ）'],[],...tb('2026-09 会社').rows,[],...tb('2026-09 担当').rows,[],...tb('2026-09 受注').rows];
    f.tabs.push({title:'2026-08',sheetId:99,rows:old});const day=tb('2026-10 受注');f.tabs.splice(f.tabs.indexOf(day),1);
    await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
@@ -162,7 +162,7 @@ async function main(){
    const box=()=>A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).locator('.sales-chk:not(.sales-mon)'),qk=()=>A.p.locator('#stats-sales details.sales-card[data-sales-co="CP"]>summary .sales-quick');
    /* v1.50.120 確認のボタンは会社名の行のすぐ下（たたんだままでも押せる。押しても欄は開け閉めしない） */
    /* v1.50.165 今月の毎日の確認は「まだ確認していない受注の日」の一覧（前日だけでなく、遅れて入った日・確定前の前月も）。更新日が古くても止めない */
-   {const fx=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),rows=fx.tabs.find(x=>x.title==='2026-11 会社').rows.slice(1);
+   {const fx=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),rows=fx.tabs.find(x=>x.title==='2026-11 会社').rows.slice(1);
     /* v1.50.166 架空の表は11月の日なので、開始日を前にずらして試す（ふだんは 2026-11-30） */
     await A.p.evaluate(()=>{BB.db.settings.data.dchkStart='2026-09-01';BB.save()});
     for(const r of rows)r[14]='11/05';
@@ -214,7 +214,7 @@ async function main(){
    assert.deepEqual(await A.p.evaluate(()=>{const z={role:'全社',gmCo:'CP'},g={role:'GM',gmCo:'AT'},l={role:'GM',gmCo:'CPY',gmLead:true},e={role:'社員'};
      return [BB.salesChkCan(z,'AT','hq'),BB.salesChkCan(z,'CP','gm'),BB.salesChkCan(z,'AT','gm'),BB.salesChkCan(g,'AT','gm'),BB.salesChkCan(g,'CP','gm'),BB.salesChkCan(g,'AT','hq'),BB.salesChkCan(l,'CPY','gm'),BB.salesChkCan(e,'CP','gm')]}),[true,true,false,true,false,false,false,false]);
    /* シートを開ける端末（入力できる人のGM）：自分の会社の今日のGMのボタンだけ出て、押すとそのマスだけ書く */
-   {const sid=await A.p.evaluate(()=>BB.db.settings.data.salesId),f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
+   {const sid=await A.p.evaluate(()=>BB.db.settings.data.salesId),f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）');
     await A.p.evaluate(sid=>{const d=BB.db.settings.data;d.admin=false;d.salesEditId=sid;d.viewEmail='gm-cpy@example.com';BB.ui.viewList=[{name:'見本 四郎',email:'gm-cpy@example.com',role:'GM',gmCo:'CPY',sheetId:'recGM'}];BB.render()},sid);
     const btns=await A.p.$$eval('#stats-sales [data-act=salesdchk]',a=>[...new Set(a.map(b=>b.dataset.co+':'+b.dataset.k))]);assert.deepEqual(btns,['CPY:gm'],'only own company, GM');
     assert.match(await A.p.locator('#stats-sales .panel').filter({hasText:'CPY横浜'}).locator('.sales-chk:not(.sales-mon)').textContent(),/受注の件数・金額を見て、おかしな数字がないか確かめてから押してください。受注は次の日以降に入るので/);
@@ -247,7 +247,7 @@ async function main(){
     assert.ok(await overflow(A.p)<=0);
     await A.p.evaluate(o=>{const d=BB.db.settings.data;d.admin=true;d.sheetId=o.sheetId;d.salesId=o.salesId;d.viewEmail='';BB.ui.viewList=[];BB.ui.sales.id=o.id;BB.ui.sales.view=false;localStorage.removeItem('workhub_saleschk_pending_v1');BB.render()},back)}
    /* 足した9日の受注を戻す（このあとの「数字を入れる」の試験は9日がまだない前提） */
-   {const fx=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t=fx.tabs.find(x=>x.title==='2026-11 受注');t.rows=t.rows.filter(r=>!(String(r[1])==='9'&&r[3]===120000));await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');}
+   {const fx=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),t=fx.tabs.find(x=>x.title==='2026-11 受注');t.rows=t.rows.filter(r=>!(String(r[1])==='9'&&r[3]===120000));await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');}
    assert.match(await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).textContent(),/確認日\s*社長 11\/09/);
    for(const sm of await A.p.$$('#stats-sales details:not([data-fold]):not([hidden]):not(.sales-card) > summary'))await sm.click();
    /* v1.50.53 完了の行の数字は少し太く、施工中の行はふつう */
@@ -276,7 +276,7 @@ async function main(){
    if(width===400)await A.p.locator('#stats-sales .panel').filter({hasText:'CP本社'}).screenshot({path:path.join(require('node:os').tmpdir(),'sales-check-400.png')});
   });
   await check('v1.50.119 終わった月の「この月の確認」（月に1回・押した日が会社の行の確認日に入る）と、月のタブを自動で作る '+width+'px',async()=>{
-   await open(A.p);const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
+   await open(A.p);const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）');
    /* v1.50.163 10月はまだ確定前（12/15確定）なので、更新日が古いと月の確認も押せない。架空の表の 10/03 を 11/08 にしておく */
    for(const r of tabOf(f,'2026-10 会社'))if(['CP','AT','CPY'].includes(r[0]))r[14]='11/08';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);await A.p.click('[data-sales-month="2026-11"]');
    /* v1.50.213 社長（12/17）：月1回の確認は、その月が確定してから。今月（11月）は確定前なので出さない。
@@ -338,7 +338,7 @@ async function main(){
    assert.equal(await A.p.evaluate(()=>BB.salesChkReflect()),0,'not written twice');
    await A.p.evaluate(()=>{BB.ui.corp=null;BB.db.settings.data.staff=[]});
    /* 月のタブを自動で作る：今月（11月）のタブがないシートでは、前の月（10月）の形を写して作る（数字は入れない） */
-   G.files.salesauto0000000000001={id:'salesauto0000000000001',name:'CPG HUB_売上報告（試作・架空）2',owner:ADMIN,created:'2026-11-01T00:00:00Z',perms:[],tabs:f.tabs.filter(t=>t.title.startsWith('2026-10 ')).map((t,i)=>({...structuredClone(t),sheetId:i+1}))};
+   G.files.salesauto0000000000001={id:'salesauto0000000000001',name:'PG HUB_売上報告（試作・架空）2',owner:ADMIN,created:'2026-11-01T00:00:00Z',perms:[],tabs:f.tabs.filter(t=>t.title.startsWith('2026-10 ')).map((t,i)=>({...structuredClone(t),sheetId:i+1}))};
    const made=await A.p.evaluate(async()=>{const d=BB.db.settings.data,o=d.salesId;d.salesId='salesauto0000000000001';await BB.salesLoad();const m=await BB.salesMonthEnsure();d.salesId=o;await BB.salesLoad();return m});
    assert.deepEqual(made,['11月']);const g=G.files.salesauto0000000000001;
    assert.deepEqual(g.tabs.map(t=>t.title).filter(t=>t.startsWith('2026-11')),['2026-11 会社','2026-11 担当','2026-11 受注','2026-11 確認']);
@@ -353,7 +353,7 @@ async function main(){
    await A.p.evaluate(()=>{delete BB.db.settings.data.salesFixDays;BB.save()});
   });
   await check('v1.50.124 会社の行と担当者別の合計が違えば赤で知らせる（会社の行は直さない。確定済みの月は灰色） '+width+'px',async()=>{
-   await open(A.p);const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
+   await open(A.p);const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）');
    const t=tabOf(f,'2026-10 会社'),hi=t.findIndex(r=>r[0]==='会社'),ri=t.findIndex(r=>r[0]==='CP'),ks=t[hi].indexOf('実績売上'),kp=t[hi].indexOf('実績粗利'),keep=[t[ri][ks],t[ri][kp]];
    /* 担当の合計に合わせてから、会社の行だけ1,000円ずらす */
    const sum=await A.p.evaluate(()=>{const M=BB.ui.sales.months.find(m=>m.key==='2026-10'),st=M.staff.filter(x=>x.co==='CP'&&x.state!=='その他');return [st.reduce((a,x)=>a+(x.amt||0),0),st.filter(x=>x.state==='完了').reduce((a,x)=>a+(x.prof||0),0)]});
@@ -371,14 +371,14 @@ async function main(){
    await A.p.evaluate(()=>{BB.db.settings.data.salesFixDays=45;BB.render()});t[ri][ks]=keep[0];t[ri][kp]=keep[1];await A.p.evaluate(()=>BB.salesLoad());
   });
   await check('本物のシート（名前に「試作」がない）を読んでいるときは「試作用のシートを作り直す」を出さず、札は「社長だけ」 '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');f.name='CPG HUB_売上報告';
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）');f.name='PG HUB_売上報告';
    await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),0);assert.match(await A.p.textContent('#stats-sales .chip'),/^社長だけ$/);
-   f.name='CPG HUB_売上報告（試作・架空）';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+   f.name='PG HUB_売上報告（試作・架空）';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),1);
   });
   await check('数字を入れる（HUBから）：毎日の受注はない日なら行を足し、ある日はそのマスだけ直す。会社の数字・担当者別も変えたマスだけ書き、会社の更新日を今日にする '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),tb=n=>f.tabs.find(x=>x.title===n);
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),tb=n=>f.tabs.find(x=>x.title===n);
    await open(A.p);await A.p.click('[data-sales-month="2026-11"]');await A.p.click('#stats-sales .sales-edit > summary');
    assert.match(await A.p.textContent('#stats-sales .sales-edit'),/この日はまだシートにありません/,'day 9 is not in the sheet yet');
    assert.equal(await A.p.inputValue('#se_day'),'9');
@@ -411,7 +411,7 @@ async function main(){
    if(width===400){await A.p.locator('#stats-sales .sales-edit').scrollIntoViewIfNeeded();await A.p.evaluate(()=>scrollBy(0,-160));await A.p.locator('#stats-sales .sales-edit').screenshot({path:path.join(require('node:os').tmpdir(),'sales-edit-400.png')})}
   });
   await check('数字を入れる：シートでほかの人が先に変えていたら・式のマスは、書かずに止める。数字でないものは入れない '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),co=f.tabs.find(x=>x.title==='2026-11 会社');
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),co=f.tabs.find(x=>x.title==='2026-11 会社');
    await A.p.click('[data-sales-edco="CP"]');await A.p.click('[data-sales-edkind="co"]');
    const cpRow=co.rows.findIndex(r=>r[0]==='CP');co.rows[cpRow][1]=12345;/* ほかの人がシートで目標売上を変えた */
    await A.p.fill('#se_co_1','99,999,999');G.batch=[];await A.p.click('[data-act=salessave]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
@@ -426,8 +426,8 @@ async function main(){
    assert.deepEqual(A.errors,[]);
   });
   await check('ドライブから見えないシート（HUB以外で作ったシート）でも：名前は表計算の題名から取り、今日の更新は会社の「更新日」で見る。名前が分からなくても作り直すボタンは出さない '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),co=f.tabs.find(x=>x.title==='2026-11 会社');
-   G.driveHidden=true;f.name='CPG HUB_売上報告';for(const r of co.rows.slice(1))r[14]='11/03';
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),co=f.tabs.find(x=>x.title==='2026-11 会社');
+   G.driveHidden=true;f.name='PG HUB_売上報告';for(const r of co.rows.slice(1))r[14]='11/03';
    await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.match(await A.p.textContent('#stats-sales .banner'),/今日はまだ更新されていません。シートの最終更新 11\/3（会社の更新日）/);
    assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),0);assert.match(await A.p.textContent('#stats-sales .chip'),/^社長だけ$/);
@@ -450,10 +450,10 @@ async function main(){
    f.tabs.splice(f.tabs.indexOf(LT),1);co.rows[1][14]='11/09';
    /* 名前も取れないとき（題名も読めない）でも、作り直すボタンは出さない */
    const save=f.name;f.name='';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);assert.equal(await A.p.locator('#stats-sales [data-act=salesdemo]').count(),0);
-   f.name='CPG HUB_売上報告（試作・架空）';G.driveHidden=false;await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
+   f.name='PG HUB_売上報告（試作・架空）';G.driveHidden=false;await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
   });
   await check('毎日の更新：同期のたびに売上報告を読み直す。今日（日本時間）に更新がなければ「今日はまだ更新されていません」を目立たせる '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）');
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）');
    /* 入力の試験で今日にした会社の「更新日」を前の日に戻す（ドライブの更新日時で見る） */
    for(const r of f.tabs.find(x=>x.title==='2026-11 会社').rows.slice(1))r[14]='11/03';await A.p.click('[data-act=salesload]');await A.p.waitForFunction(()=>!BB.ui.salesBusy);
    assert.match(await A.p.textContent('#stats-sales'),/シートの最終更新 11\/9 10:30（今日）/);
@@ -475,7 +475,7 @@ async function main(){
   await check('今月の受注のタイル：社長の同期で会社の数字に書き出し、社員の端末も読んで出す '+width+'px',async()=>{
    for(const [id,co] of [['numcp000000000000000001','CP'],['numat000000000000000001','AT']])G.files[id]={id,name:'CPG HUB_会社の数字_'+co,owner:ADMIN,created:'2026-10-01T00:00:00Z',perms:[],readers:[STAFF],tabs:[{title:'会社の数字',sheetId:0,rows:[]},{title:'情報',sheetId:1,rows:[['項目','値'],['会社',co]]}]};
    await A.p.evaluate(()=>{BB.db.settings.data.numbers={CP:'numcp000000000000000001',AT:'numat000000000000000001'};BB.save()});
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),days=tabOf(f,'2026-11 受注').slice(1).filter(r=>Number(r[1])<=9);
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),days=tabOf(f,'2026-11 受注').slice(1).filter(r=>Number(r[1])<=9);
    const want=co=>{const ds=days.filter(r=>r[0]===co),n=v=>Number(String(v??'').replace(/,/g,''))||0;return [ds.reduce((s,r)=>s+n(r[2]),0),ds.reduce((s,r)=>s+n(r[3]),0)]};
    await sync(A.p);await A.p.waitForFunction(()=>BB.ui.gsync.rows.some(x=>x.name==='売上報告'));await A.p.evaluate(()=>BB.go('home'));
    for(const id of ['numcp000000000000000001','numat000000000000000001']){const rows=tabOf(G.files[id],'今月の受注');assert.ok(rows&&rows.length===4,JSON.stringify(rows));assert.deepEqual(rows[1].slice(0,3),['CP',...want('CP').map(String)]);assert.equal(rows[1][6],'2026-11-09')}
@@ -497,7 +497,7 @@ async function main(){
    const [tn,ta]=['CP','AT','CPY'].map(want).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);assert.ok(tile.includes('合計'+tn+'件'+ta.toLocaleString('ja-JP')+'円'),tile);
    assert.doesNotMatch(tile,/今日 /);assert.doesNotMatch(tile,/粗利/);
    /* v1.50.130 確定前の月（今月を除く）の売上と達成率も出す。粗利は出さない */
-   {const f10=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t10=tabOf(f10,'2026-09 会社'),hi=t10.findIndex(r=>r[0]==='会社'),ks=t10[hi].indexOf('実績売上'),kg=t10[hi].indexOf('目標売上');
+   {const f10=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),t10=tabOf(f10,'2026-09 会社'),hi=t10.findIndex(r=>r[0]==='会社'),ks=t10[hi].indexOf('実績売上'),kg=t10[hi].indexOf('目標売上');
     /* v1.50.190 ホームは確定前の月のうち次に確定する月だけ（11/9なら9月。10月は報告書の先）。見出しに確定までの残りの日数 */
     assert.match(tile,/9月の売上（11\/14確定・あと5日）・％は達成率/);
     assert.doesNotMatch(tile,/10月の売上/,'only the month that is fixed next');
@@ -524,7 +524,7 @@ async function main(){
     assert.equal(keep,tile,'same tile from the device copy before the report is read');
     assert.ok(await A.p.evaluate(()=>JSON.parse(localStorage.getItem('workhub_prelim_v1')).months.some(m=>m.key==='2026-10')),'copy kept')}
    /* v1.50.192 元帳のタブ（クロが毎晩書く）がある月は、完了・施工中とも元帳から。施工中は「今の全部」。元帳の日付を小さく出す。社員への書き出しにも入る */
-   {const f9=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),t9=tabOf(f9,'2026-09 会社'),hi=t9.findIndex(r=>r[0]==='会社'),kg=t9[hi].indexOf('目標売上'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';
+   {const f9=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),t9=tabOf(f9,'2026-09 会社'),hi=t9.findIndex(r=>r[0]==='会社'),kg=t9[hi].indexOf('目標売上'),n=v=>Number(String(v||'').replace(/,/g,''))||0,man=v=>Math.round(v/1e4).toLocaleString('ja-JP')+'万';
     const L=[['会社','担当','元帳の担当名','状態','件数','金額','粗利','元帳の更新日','書いた日時'],
      ['CP','架空 一郎','架空一郎','完了','3','1,234,000','400000','2026-11-08','2026-11-08T12:00:00Z'],['CP','業管','業務 管理','完了','2','566,000','100000','2026-11-08',''],['CP','架空 一郎','架空一郎','施工中','5','8,000,000','','2026-11-08',''],
      ['AT','担当未設定','だれか','完了','1','300,000','','2026-11-07',''],['AT','架空 二郎','架空二郎','施工中','2','2,500,000','','2026-11-07',''],
@@ -608,7 +608,7 @@ async function main(){
   });
   /* v1.50.62 入力できる人（例：専務）：社長が選ぶと、その人の端末の数字タブに売上報告と「数字を入れる」が出て、シートに書ける。外すと消える */
   await check('入力できる人：社長が選ぶとその人の端末で売上報告に数字を入れられ、外すと出なくなる '+width+'px',async()=>{
-   const f=Object.values(G.files).find(x=>x.name==='CPG HUB_売上報告（試作・架空）'),rec=G.files.rec00000000000000000001;
+   const f=Object.values(G.files).find(x=>x.name==='PG HUB_売上報告（試作・架空）'),rec=G.files.rec00000000000000000001;
    await A.p.evaluate(STAFF=>{const d=BB.db.settings.data;d.staff=[{sheetId:'rec00000000000000000001',email:STAFF,name:'見本 専務',role:'全社',company:'CP'}];BB.save()},STAFF);
    await open(A.p);await A.p.evaluate(()=>{document.getElementById('sales-eds').open=true});
    assert.match(await A.p.textContent('#sales-eds>summary'),/社長だけ/);

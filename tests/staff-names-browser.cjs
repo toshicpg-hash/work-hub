@@ -74,7 +74,7 @@ async function main(){
  server=http.createServer((req,res)=>{const f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return}try{res.end(fs.readFileSync(f))}catch{res.writeHead(404).end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));origin='http://127.0.0.1:'+server.address().port;
  browser=await playwright.chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});const A=await device(ADMIN,390);
  await A.p.evaluate(async([SA,GM])=>{RB.db.settings.data.admin=true;await RB.adminAdd('例題 一郎',SA,()=>{},{company:'CP',role:'社員',gmCo:''});await RB.adminAdd('管理 見本',GM,()=>{},{company:'CP',role:'GM',gmCo:'CP'});RB.db.cases=[{...RB.CASE_DEFAULTS(),id:'SYN-NAME',tantou:'例題',type:'taikyo',stage:'new'}];RB.db.todos=[{id:'SYN-TODO',tantou:'例題 一郎',text:'合成確認'}];RB.save()},[SA,GM]);
- const list=byName('CPG HUB_社員一覧'),record=byName('CPG HUB_例題 一郎'),view=byName('CPG HUB_見る人用一覧');
+ const list=byName('PG HUB_社員一覧'),record=byName('PG HUB_例題 一郎'),view=byName('PG HUB_見る人用一覧');
  const start=G.calls.length,originalStaff=JSON.stringify(tab(list,'社員')),originalData=await A.p.evaluate(()=>JSON.stringify([RB.db.cases,RB.db.todos]));
  const launch=async name=>{await A.p.evaluate(({id,name})=>{window.renameResult=RB.adminNameSave(id,name).then(()=> 'saved',e=>'error: '+e.message)}, {id:record.id,name});await A.p.waitForSelector('dialog.name-preview[open]')};
  const result=()=>A.p.evaluate(()=>window.renameResult);
