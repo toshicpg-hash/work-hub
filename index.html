@@ -551,7 +551,7 @@ main{padding-bottom:calc(7em + env(safe-area-inset-bottom,0px))}
 </style>
 
 <header class="top"><div class="top-in">
-  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.233" title="使い方マニュアルを開く">v1.50.233・12/28更新</a><span class="proto" hidden>試作・架空データ</span></span>
+  <span class="brandbox"><span class="brand">PG HUB</span><a class="ver" href="./manual.html?v=1.50.234" title="使い方マニュアルを開く">v1.50.234・12/31更新</a><span class="proto" hidden>試作・架空データ</span></span>
   <a class="mbtn" id="manualLink" href="./manual.html?v=1.50.196" aria-label="使い方マニュアルを開く"><span class="mpill"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.22-.8.6-.8 1.15v.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".85" fill="currentColor"/></svg>使い方</span></a>
   <span class="sp"></span>
   <button class="btn pri sm" type="button" data-act="new">＋ 受付</button>
@@ -1163,13 +1163,13 @@ const obActive=()=>{const o=obState();return !D().admin&&!o.legacy&&!o.done&&!ad
 /* v1.50.153 「管理をはじめる」（管理の欄のボタンと、社長の端末にする案内のボタンから） */
 function adminStart(){const log=[];ui.dview="";
     gAuthorize(true).then(()=>adminSync((text,ok)=>log.push({ok:ok===false?"warn":true,text}))).then(f=>{D().admin=true;save();
-      log.unshift({ok:true,text:f.list?"既存の管理データを読み込みました（社員"+f.n+"人）":f.folder?"既存のフォルダ「CPG HUB データ」を使います（社員一覧はまだありません）":"管理をはじめました"});ui.dmsg=log},
+      log.unshift({ok:true,text:f.list?"既存の管理データを読み込みました（社員"+f.n+"人）":f.folder?"既存のフォルダ「PG HUB データ」を使います（社員一覧はまだありません）":"管理をはじめました"});ui.dmsg=log},
       err=>{ui.dmsg=[{ok:false,text:err.message==="http"?"管理データを探せませんでした："+dMsg(err):gMsg(err)}]}).then(render);}
 function adminGuide(){
   if(!adminCandidate())return "";
   return '<section class="sec" id="admin-guide"><div class="banner" role="status" style="display:flex;flex-direction:column;gap:6px">'+
     '<p style="margin:0"><b>社長のアカウントでログインしています。</b>この端末を社長の端末にするには、「管理をはじめる」を押してください。</p>'+
-    '<p class="note" style="margin:0">今の「CPG HUB データ」フォルダと社員一覧を読み込むだけで、社員一覧や社員のシートは書き換えません。ほかの端末（スマホ）の記録もそのままです。初期設定の「本人の記録シートにつなぐ」は押さないでください（社員用の端末になります）。</p>'+
+    '<p class="note" style="margin:0">今の「PG HUB データ」フォルダと社員一覧を読み込むだけで、社員一覧や社員のシートは書き換えません。ほかの端末（スマホ）の記録もそのままです。初期設定の「本人の記録シートにつなぐ」は押さないでください（社員用の端末になります）。</p>'+
     '<p class="note" style="margin:0">管理をはじめたら、「管理（社長用）」の「この端末の控え」に、この端末の名前（例：Surface）を入れて控えを作ってください。ほかの端末の控えから「戻す」は使いません。</p>'+
     '<div class="row"><button class="btn pri" type="button" data-act="adminstart">管理をはじめる</button></div></div></section>';
 }
@@ -1291,11 +1291,11 @@ function bbRetryLater(){if(bbRetryTimer)clearTimeout(bbRetryTimer);
 /* v1.50.93 社員の領収書の写真を、社長のドライブの「CPG HUB 領収書（会社）」に集める（社長の指示：辞めた・壊れた・消したときの心配）。
    社員の写真は本人のドライブにあり、HUBの普段の権限（HUBが作ったファイルだけ）では読めない。社長の端末だけ「ドライブを見るだけ」の権限を足し、
    社員ごとのフォルダに「コピー」する（コピーは社長の持ち物になり、元が消えても残る）。どれをコピーしたかは、コピーに付けた印（元のID）で見る */
-const PHOTO_SCOPE="https://www.googleapis.com/auth/drive.readonly",PHOTO_ROOT="CPG HUB 領収書（会社）";
+const HUB_NAME="PG HUB",HUB_NAME_OLD="CPG HUB",hubNames=s=>[HUB_NAME+s,HUB_NAME_OLD+s];
+const PHOTO_SCOPE="https://www.googleapis.com/auth/drive.readonly",PHOTO_ROOT=HUB_NAME+" 領収書（会社）";
 const photoIdsOf=link=>[...String(link||"").matchAll(/\/d\/([A-Za-z0-9_-]{10,})/g)].map(m=>m[1]);
-async function photoFolderEnsure(name,parent){
-  const q="name="+dq(name)+" and mimeType='application/vnd.google-apps.folder'"+(parent?" and "+dq(parent)+" in parents":"");
-  const f=await driveFind(q);if(f.length)return f[0].id;
+async function photoFolderEnsure(name,parent,alts){
+  const f=await driveFindName([name,...(alts||[])]," and mimeType='application/vnd.google-apps.folder'"+(parent?" and "+dq(parent)+" in parents":""));if(f.length)return f[0].id;
   return (await driveCreate({name,mimeType:"application/vnd.google-apps.folder",...(parent?{parents:[parent]}:{})})).id;
 }
 async function photoDone(folder){
@@ -1316,7 +1316,7 @@ async function photoCollect(limit=200,force=false){
   const seen=photoSeen(),seenSet=new Set(seen.ids),full=force||(!(Date.now()-(seen.full||0)<PHOTO_FULL_MS)&&dailyGate("photo"));if(full&&!force)dailyDone("photo");
   const idsOf=x=>(x.rc||[]).flatMap(r=>photoIdsOf(r["写真リンク"]));
   if(!full){const all=data.filter(x=>x&&x.ok&&x.s).flatMap(idsOf);if(all.every(id=>seenSet.has(id))){const res={add:0,had:all.length,miss:0,bad:0,more:false,quick:true};d.photoLast={at:new Date().toISOString(),...res};save();return res}}
-  const root=d.photoRoot||(d.photoRoot=await photoFolderEnsure(PHOTO_ROOT,""));save();
+  const root=d.photoRoot||(d.photoRoot=await photoFolderEnsure(PHOTO_ROOT,"",[HUB_NAME_OLD+" 領収書（会社）"]));save();
   const res={add:0,had:0,miss:0,bad:0,more:false};let n=0;
   for(const x of data){if(!x||!x.ok||!x.s)continue;const rows=(x.rc||[]).filter(r=>photoIdsOf(r["写真リンク"]).length);if(!rows.length)continue;
     if(!full&&idsOf(x).every(id=>seenSet.has(id))){res.had+=idsOf(x).length;continue}
@@ -4244,7 +4244,7 @@ async function driveCreate(meta){return gReq(DRIVE+"?fields=id,name,webViewLink"
 /* v1.50.35 社長の端末の控え：端末ごとに1つのスプレッドシート（社長のマイドライブの一番上、だれとも共有しない）に、
    この端末の記録（案件・入金・立替・ToDo・設定。領収書の写真は入れない）をそのまま控える。同期のたびに上書き。
    端末ごとに分けるのは、2台が同じファイルに書くとお互いを上書きするため。端末の記録が消えたら「控えから戻す」で取り込む */
-const BB_PREFIX="CPG HUB_社長の控え_",BB_TAB="控え",BB_INFO="情報",BB_CHUNK=40000;
+const BB_PREFIX=HUB_NAME+"_社長の控え_",BB_PREFIXES=hubNames("_社長の控え_"),BB_TAB="控え",BB_INFO="情報",BB_CHUNK=40000;
 const bbCounts=db=>({cases:(db.cases||[]).length,receipts:(db.receipts||[]).length,todos:(db.todos||[]).filter(t=>!t.order).length});
 const bbCountText=c=>"案件"+(Number(c.cases)||0)+"件・立替"+(Number(c.receipts)||0)+"件・ToDo"+(Number(c.todos)||0)+"件";
 function bbPack(db){const raw=JSON.stringify(db),rows=[["番号","中身"]];for(let i=0;i*BB_CHUNK<raw.length;i++)rows.push([String(i+1),raw.slice(i*BB_CHUNK,(i+1)*BB_CHUNK)]);return {raw,rows}}
@@ -4255,7 +4255,7 @@ async function bbOnlyMine(id){const ps=await permList(id),others=ps.filter(p=>p.
 async function bbCreate(name){
   await gAuthorize(true);if(!eq(await myEmail(),ADMIN_ACCOUNT))throw Error("社長の管理アカウントで作ってください");
   const nm=String(name||"").trim().replace(/[\\/'"]/g,"").slice(0,30);if(!nm)throw Error("この端末の名前を入れてください（例：Fold8）");
-  const found=await driveFind("name="+dq(BB_PREFIX+nm)+" and mimeType='application/vnd.google-apps.spreadsheet'");if(found.length)throw Error("「"+BB_PREFIX+nm+"」はもうあります。別の名前にするか、「控えから戻す」で選んでください");
+  const found=await driveFindName(BB_PREFIXES.map(x=>x+nm)," and mimeType='application/vnd.google-apps.spreadsheet'");if(found.length)throw Error("「"+found[0].name+"」はもうあります。別の名前にするか、「控えから戻す」で選んでください");
   const f=await driveCreate({name:BB_PREFIX+nm,mimeType:"application/vnd.google-apps.spreadsheet"});
   await sheetTabs(f.id,BB_TAB,[BB_INFO]);D().bossBackup={id:f.id,name:nm,at:""};save();return bbWrite();
 }
@@ -4274,9 +4274,9 @@ async function bbWrite(){
 }
 async function bbList(){
   await gAuthorize(true);if(!eq(await myEmail(),ADMIN_ACCOUNT))throw Error("社長の管理アカウントでログインしてください");
-  const fs=await driveFind("name contains "+dq(BB_PREFIX)+" and mimeType='application/vnd.google-apps.spreadsheet'");
-  const out=[];for(const f of fs){if(!String(f.name).startsWith(BB_PREFIX))continue;let info={};try{info=bbInfoObj((await sheetRead(f.id,[BB_INFO]))[BB_INFO])}catch(e){if(e.message==="signin")throw e}
-    out.push({id:f.id,name:String(f.name).slice(BB_PREFIX.length),at:info["保存日時"]||"",counts:{cases:info["案件"],receipts:info["立替"],todos:info["ToDo"]}})}
+  const fs=await driveFind("name contains "+dq("HUB_社長の控え_")+" and mimeType='application/vnd.google-apps.spreadsheet'");
+  const out=[];for(const f of fs){const pre=BB_PREFIXES.find(x=>String(f.name).startsWith(x));if(!pre)continue;let info={};try{info=bbInfoObj((await sheetRead(f.id,[BB_INFO]))[BB_INFO])}catch(e){if(e.message==="signin")throw e}
+    out.push({id:f.id,name:String(f.name).slice(pre.length),at:info["保存日時"]||"",counts:{cases:info["案件"],receipts:info["立替"],todos:info["ToDo"]}})}
   return out;
 }
 /* 戻す前の記録は消さずに別のキーに残す（戻したあとで違ったと分かったときのため） */
@@ -4377,7 +4377,7 @@ function dataRows(){
    ・自分のドライブの「CPG HUB 領収書」フォルダが消された・ゴミ箱に入った・見つからないときは、フォルダを作り直して1回だけやり直す
      （前は覚えていたフォルダのIDのまま、毎回全部の写真が失敗していた） */
 async function rFolderEnsure(){
-  if(!D().rFolder){const f=await driveCreate({name:"CPG HUB 領収書",mimeType:"application/vnd.google-apps.folder"});D().rFolder=f.id;D().rShared=false;save()}
+  if(!D().rFolder){const f=await driveCreate({name:HUB_NAME+" 領収書",mimeType:"application/vnd.google-apps.folder"});D().rFolder=f.id;D().rShared=false;save()}
   if(!D().rShared&&!(G.cals||[]).some(c=>c.primary&&c.id===ADMIN_ACCOUNT)){await driveShare(D().rFolder,ADMIN_ACCOUNT,"reader","");D().rShared=true;save()}
 }
 async function rFolderGone(){
@@ -4799,7 +4799,7 @@ async function dataConnect(input){
 }
 /* つなげなかったときの言葉（設定の欄と初期設定で同じ） */
 const connErrText=err=>err.message==="badid"?"リンクの形が違います（https://docs.google.com/spreadsheets/d/…）":err.message==="tabs"?"このシートには「"+err.miss.join("・")+"」のタブがありません。社長から届いたシートか確かめてください":
-  err.message==="readonly"?"このシート"+(err.title?"（"+err.title+"）":"")+"は、あなたには見るだけで共有されています（ほかの人の記録シートです）。つなぎませんでした。社長から届いたメールのうち、自分の名前の記録シート（「CPG HUB_自分の名前」）のリンクを貼ってください":"つなげませんでした："+dMsg(err);
+  err.message==="readonly"?"このシート"+(err.title?"（"+err.title+"）":"")+"は、あなたには見るだけで共有されています（ほかの人の記録シートです）。つなぎませんでした。社長から届いたメールのうち、自分の名前の記録シート（「PG HUB_自分の名前」）のリンクを貼ってください":"つなげませんでした："+dMsg(err);
 /* 社長の端末：社員ごとのシートを作って、その社員に「編集者」で共有する */
 const STAFF_COLS=["氏名","Gmail","シートID","シートのリンク","状態","追加日","最終同期","共有ID","会社","役割","GMの会社","指示箱ID","担当の会社","表示名","受付番号の記号","GM統括"];
 const staffRow=s=>[s.registeredName||s.name,s.email,s.sheetId,sheetLink(s.sheetId),s.removed?"共有を外した":"共有中",s.addedAt,s.lastSync||"",s.permId||"",s.company||"",s.role||"社員",s.gmCo||"",s.boxId||"",s.charge||"",s.displayName||"",s.caseCode||"",gmLeadOn(s)?"統括":""];
@@ -4852,26 +4852,29 @@ async function bossDoneWrite(){
   for(const x of list)x.synced=true;save();return true;
 }
 async function adminWriteList(){
-  if(!D().listId){const f=await driveCreate({name:"CPG HUB_社員一覧",mimeType:"application/vnd.google-apps.spreadsheet",parents:[D().folder]});await sheetTabs(f.id,"社員",[]);D().listId=f.id;save()}
+  if(!D().listId){const f=await driveCreate({name:HUB_NAME+"_社員一覧",mimeType:"application/vnd.google-apps.spreadsheet",parents:[D().folder]});await sheetTabs(f.id,"社員",[]);D().listId=f.id;save()}
   return sheetWrite(D().listId,"社員",[STAFF_COLS,...D().staff.map(staffRow)]);
 }
-/* drive.file lets CPG HUB see the files it made, from any of the 社長's devices: a second device finds the folder 「CPG HUB データ」
-   and 「CPG HUB_社員一覧」 made on the first one, instead of making new ones. The list sheet is the master copy of the staff list */
+/* drive.file lets PG HUB see the files it made, from any of the 社長's devices: a second device finds the folder 「PG HUB データ」
+   and 「PG HUB_社員一覧」 made on the first one, instead of making new ones. The list sheet is the master copy of the staff list */
 const dq=x=>"'"+String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
 async function driveFind(q){
   const r=await gReq(DRIVE+"?"+new URLSearchParams({q:q+" and trashed=false",fields:"files(id,name,createdTime)",orderBy:"createdTime",pageSize:"100",spaces:"drive"}));
   return ((r&&r.files)||[]).sort((a,b)=>String(a.createdTime).localeCompare(String(b.createdTime)));
 }
+/* 12/31 社長の決定（「CPGはPGに変更しないと」）：ドライブのファイル・フォルダの名前は「PG HUB…」に。新しく作るのは「PG HUB…」、探すときは「PG HUB…」を先に、なければ前の名前「CPG HUB…」でも探す
+   （名前を変える前・変えたあと・変える途中のどれでも、同じファイルをもう1つ作らない）。共有カレンダー「CPG HUB」は名前を変えない（GSHARED） */
+async function driveFindName(names,rest){for(const n of names){const f=await driveFind("name="+dq(n)+(rest||""));if(f.length)return f}return []}
 async function adminSync(log){
   const d=D(), found={};
   if(!d.folder){
-    const fs=await driveFind("name='CPG HUB データ' and mimeType='application/vnd.google-apps.folder'");
+    const fs=await driveFindName(hubNames(" データ")," and mimeType='application/vnd.google-apps.folder'");
     if(!fs.length)return found;
     d.folder=fs[0].id;d.listId="";save();found.folder=true;
-    if(fs.length>1)log("同じ名前のフォルダ「CPG HUB データ」が"+fs.length+"つあります。一番古いもの（"+md(ymd(new Date(fs[0].createdTime)))+"作成）を使います",false);
+    if(fs.length>1)log("同じ名前のフォルダ「"+fs[0].name+"」が"+fs.length+"つあります。一番古いもの（"+md(ymd(new Date(fs[0].createdTime)))+"作成）を使います",false);
   }
   if(!d.listId){
-    const ls=await driveFind("name='CPG HUB_社員一覧' and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents");
+    const ls=await driveFindName(hubNames("_社員一覧")," and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents");
     if(!ls.length)return found;
     d.listId=ls[0].id;save();
   }
@@ -4909,8 +4912,8 @@ async function adminSync(log){
 const HUBSET_TAB="HUBの設定", HUBSET_VIEW="見る人用一覧ID", MOVE_TAB="移転先";
 const hubSetGet=(rows,k)=>{const r=(rows||[]).slice(1).find(x=>x&&String(x[0])===k);return r?String(r[1]||"").trim():""};
 async function viewListFiles(){const d=D();if(!d.folder)return [];
-  const r=await gReq(DRIVE+"?"+new URLSearchParams({q:"name='CPG HUB_見る人用一覧' and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents and trashed=false",fields:"files(id,modifiedTime,createdTime)",pageSize:"100",spaces:"drive"}));
-  return ((r&&r.files)||[]).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));}
+  let files=[];for(const n of hubNames("_見る人用一覧")){const r=await gReq(DRIVE+"?"+new URLSearchParams({q:"name="+dq(n)+" and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents and trashed=false",fields:"files(id,modifiedTime,createdTime)",pageSize:"100",spaces:"drive"}));files=files.concat((r&&r.files)||[])}
+  return files.slice().sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));}
 async function hubSetWrite(k,v){const d=D(),tabs=await sheetTabNames(d.listId);if(!tabs.includes(HUBSET_TAB))await addTab(d.listId,HUBSET_TAB);
   const prev=(await sheetRead(d.listId,[HUBSET_TAB]))[HUBSET_TAB]||[],rows=[["項目","値"],...prev.slice(1).filter(r=>r&&r[0]&&String(r[0])!==k),[k,v]];
   await sheetWrite(d.listId,HUBSET_TAB,rows,prev);if(hubSetGet((await sheetRead(d.listId,[HUBSET_TAB]))[HUBSET_TAB],k)!==v)throw Error("社員一覧の「HUBの設定」を保存確認できません");}
@@ -5346,7 +5349,7 @@ function salesFormatReqs(sheetId,part){const f=SALES_FMT[part],g={sheetId};
 async function salesCreateDemo(){
   const d=D();await gAuthorize(true);if(!eq(await myEmail(),ADMIN_ACCOUNT))throw Error("社長の管理アカウントで作ってください");if(!d.folder||!d.listId)throw Error("先に「管理をはじめる」をしてください");
   const now=todayS(),m0=addMonths(now.slice(0,7),-2),m1=addMonths(now.slice(0,7),-1),m2=now.slice(0,7),upto=Math.max(1,Number(now.slice(8))-1);
-  const f=await driveCreate({name:"CPG HUB_売上報告（試作・架空）",mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});
+  const f=await driveCreate({name:HUB_NAME+"_売上報告（試作・架空）",mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});
   const parts=Object.keys(SALES_PARTS),names=[m0,m1,m2].flatMap(m=>parts.map(p=>m+" "+p));
   await sheetTabs(f.id,names[0],names.slice(1));
   for(const [m,k,u] of [[m0,1,31],[m1,0.5,20],[m2,0.3,upto]]){const rows=salesDemoRows(m,k,u);for(const p of parts)await sheetWrite(f.id,m+" "+p,rows[p])}
@@ -6194,15 +6197,15 @@ async function adminShareSync(log,staff=D().staff,scope=null){
  if(needed.length||needView){
   if(!await shareConfirm("共有用ファイルの作成確認",needed.map(s=>s.name+"：指示箱を新規作成（この段階では共有しません）").concat(needView?["見る人用一覧を新規作成（この段階では共有しません）"]:[]),"作成後に実際のファイルIDと付与先を再確認します。作成したファイルは中止しても削除しません。"))throw Error("中止しました。共有は変更していません。");
   shareLocalCheck();
-  for(const s of needed){const f=await driveCreate({name:"CPG HUB_指示箱_"+s.name,mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});s.boxId=f.id;const old=d.staff.find(x=>x.sheetId===s.sheetId);if(old)old.boxId=f.id;shareSave();await shareWriteList();await sheetTabs(f.id,BOX_TAB,[]);await sheetWrite(f.id,BOX_TAB,[BOX_COLS]);log(s.name+"：指示箱を作成しました（共有は確認後）")}
-  if(needView){const f=await driveCreate({name:"CPG HUB_見る人用一覧",mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});d.viewListId=f.id;shareSave();await sheetTabs(f.id,"一覧",[])}
+  for(const s of needed){const f=await driveCreate({name:HUB_NAME+"_指示箱_"+s.name,mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});s.boxId=f.id;const old=d.staff.find(x=>x.sheetId===s.sheetId);if(old)old.boxId=f.id;shareSave();await shareWriteList();await sheetTabs(f.id,BOX_TAB,[]);await sheetWrite(f.id,BOX_TAB,[BOX_COLS]);log(s.name+"：指示箱を作成しました（共有は確認後）")}
+  if(needView){const f=await driveCreate({name:HUB_NAME+"_見る人用一覧",mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});d.viewListId=f.id;shareSave();await sheetTabs(f.id,"一覧",[])}
  }
  /* v1.50.10 会社の数字：所属する社員がいる会社ごとに1つ。前に作ったもの（ほかの端末で作ったものも）があればそれを使う */
  {const cos=COMPANIES.filter(co=>staff.some(s=>!s.removed&&s.sheetId&&coList(s).includes(co))),miss=[];d.numbers=d.numbers||{};
-  for(const co of cos){if(d.numbers[co])continue;const found=d.folder?await driveFind("name="+dq("CPG HUB_会社の数字_"+co)+" and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents"):[];if(found.length){d.numbers[co]=found[0].id;shareSave()}else miss.push(co)}
+  for(const co of cos){if(d.numbers[co])continue;const found=d.folder?await driveFindName(hubNames("_会社の数字_"+co)," and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents"):[];if(found.length){d.numbers[co]=found[0].id;shareSave()}else miss.push(co)}
   if(miss.length&&!d.folder)log("会社の数字：データのフォルダがまだないため作りません（管理をはじめてから合わせてください）",false);
   else if(miss.length){if(!await shareConfirm("共有用ファイルの作成確認",miss.map(co=>"会社の数字（"+co+"）：新規作成（この段階では共有しません）"),"作成後に実際のファイルIDと付与先を再確認します。作成したファイルは中止しても削除しません。"))throw Error("中止しました。共有は変更していません。");
-   shareLocalCheck();for(const co of miss){const f=await driveCreate({name:"CPG HUB_会社の数字_"+co,mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});d.numbers[co]=f.id;shareSave();await sheetTabs(f.id,NUM_TAB,[NUM_INFO_TAB]);await sheetWrite(f.id,NUM_INFO_TAB,[["項目","値"],["会社",co]]);log("会社の数字（"+co+"）を作成しました（共有は確認後）")}}}
+   shareLocalCheck();for(const co of miss){const f=await driveCreate({name:HUB_NAME+"_会社の数字_"+co,mimeType:"application/vnd.google-apps.spreadsheet",parents:[d.folder]});d.numbers[co]=f.id;shareSave();await sheetTabs(f.id,NUM_TAB,[NUM_INFO_TAB]);await sheetWrite(f.id,NUM_INFO_TAB,[["項目","値"],["会社",co]]);log("会社の数字（"+co+"）を作成しました（共有は確認後）")}}}
  const list=d.listId,token=G.token;if(!list)throw Error("社員一覧がありません。共有を変更できません。");
  const source=JSON.stringify((await sheetRead(list,["社員"]))["社員"]||[]), specs=[],managed=staff.map(s=>s.email);
  /* v1.50.12 記録シートと指示箱の確認は読むだけなので3人ずつ。共有先の一覧（specs）は社員一覧の順に並べる */
@@ -6290,7 +6293,7 @@ const salesEdCos=s=>s.role==="全社"?SALES_ORDER.slice():s.role==="GM"&&COMPANI
 /* v1.50.67 社長の端末：会社の数字のファイル（会社ごと）を覚えていなければ、データのフォルダから名前で探して覚える（作りはしない） */
 async function numbersEnsure(){
   const d=D();if(!d.admin||!d.folder)return d.numbers||{};d.numbers=d.numbers||{};let ch=false;
-  for(const co of COMPANIES){if(d.numbers[co])continue;try{const f=await driveFind("name="+dq("CPG HUB_会社の数字_"+co)+" and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents");if(f.length){d.numbers[co]=f[0].id;ch=true}}catch(err){if(err.message==="signin")throw err}}
+  for(const co of COMPANIES){if(d.numbers[co])continue;try{const f=await driveFindName(hubNames("_会社の数字_"+co)," and mimeType='application/vnd.google-apps.spreadsheet' and "+dq(d.folder)+" in parents");if(f.length){d.numbers[co]=f[0].id;ch=true}}catch(err){if(err.message==="signin")throw err}}
   if(ch)save();return d.numbers;
 }
 /* v1.50.67 3社を入れられる人（専務）が会社の数字を「見るだけ」なら「編集者」にする（今月の受注を書き出すため。社長の指示）。
@@ -6728,8 +6731,8 @@ async function adminAdd(name,email,log,rv,swapId){return adminShareOperation(asy
  await gAuthorize(true);await adminSync(log);shareSave();shareLocalCheck();shareValidateStaff(D().staff);const dup=staffDup(email);if(dup)throw Object.assign(Error("dup"),{who:dup.name});
  {const bad=roleCheck(rv||{},"");if(bad)throw Error(bad)}
  if(!await shareConfirm("社員の記録用ファイルを作る",[name+"／"+email+" の記録シートを新規作成。付与予定：本人writer、役割に応じた閲覧共有。"],"まだ共有しません。ファイル作成後にID・全付与先を確認します。中止しても作成済みファイルは残します。"))throw Error("中止しました。");
- shareLocalCheck();if(!D().folder){const f=await driveCreate({name:"CPG HUB データ",mimeType:"application/vnd.google-apps.folder"});D().folder=f.id;shareSave()}
- const f=await driveCreate({name:"CPG HUB_"+name,mimeType:"application/vnd.google-apps.spreadsheet",parents:[D().folder]});
+ shareLocalCheck();if(!D().folder){const f=await driveCreate({name:HUB_NAME+" データ",mimeType:"application/vnd.google-apps.folder"});D().folder=f.id;shareSave()}
+ const f=await driveCreate({name:HUB_NAME+"_"+name,mimeType:"application/vnd.google-apps.spreadsheet",parents:[D().folder]});
  const s={name,email,sheetId:f.id,permId:"",addedAt:todayS(),removed:false,lastSync:"",company:"",role:"社員",gmCo:"",charge:"",displayName:"",caseCode:rv&&rv.caseCode||newCaseCode(D().staff)};D().staff.push(s);shareSave();
  await sheetTabs(f.id,"案件",["入金","立替","情報"]);await sheetWrite(f.id,"情報",[["項目","値"],["氏名",name],["管理者",ADMIN_ACCOUNT],["作成日",todayS()]]);await shareWriteList();
  const staff=structuredClone(D().staff),next=staff.find(x=>x.sheetId===f.id);Object.assign(next,rv||{});if(!gmLeadOn(next))next.gmLead=false;const prev=swapId&&staff.find(x=>x.sheetId===swapId);if(prev){if(prev.role==="GM")prev.role="社員";prev.gmCo="";prev.gmLead=false}
@@ -7168,7 +7171,7 @@ function dSettings(){
       '<label class="f">記録シートのリンク<input type="url" id="d_sheet" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…/edit"></label>'+
       '<div class="row"><button class="btn pri" type="button" data-act="dlink">つなぐ</button></div>')+'</div>';
   const admin=isAdminDevice()?'<div class="panel"><h3>管理（社長用）</h3>'+(d.admin?bbPanel()+photoPanel():'')+
-      (!d.admin?'<p class="note" style="margin:0">社員ごとの記録シートを、社長のドライブのフォルダ「CPG HUB データ」に作ります。</p><div class="row"><button class="btn pri" type="button" data-act="dadmin">管理をはじめる</button></div>':
+      (!d.admin?'<p class="note" style="margin:0">社員ごとの記録シートを、社長のドライブのフォルダ「PG HUB データ」に作ります。</p><div class="row"><button class="btn pri" type="button" data-act="dadmin">管理をはじめる</button></div>':
       ((n=>n?'<p class="note" role="status" style="margin:0;color:var(--amber)">受付番号の記号が2文字のままの人が '+n+'人います。「役割を変える」で3文字（例：山田→YMD）を入れて保存してください。入れ直すまでは、今の2文字で受付番号が付きます。</p>':'')(d.staff.filter(s=>!s.removed&&codeLegacy(s.caseCode)).length))+
       (d.staff.some(s=>!s.removed)?(ui.dCodes?codesForm():'<div class="row"><button class="btn sm" type="button" data-act="dcodes"'+(ui.dbusy?' disabled':'')+'>受付番号の記号をまとめて入れる</button></div>'):'')+
       (d.staff.length?'<ul class="dl">'+d.staff.map((s,i)=>'<li><div class="row staff-id"><b>'+h(s.name)+'</b>'+(s.displayName?'<span class="chip">表示名 '+h(s.displayName)+'</span>':'')+'<span class="note">'+h(s.email)+'</span></div><div class="row staff-acts">'+(s.removed?'<span class="note">役割解除済み（要確認の共有は別途確認）</span>':'<button class="btn sm" type="button" data-dname="'+h(s.sheetId)+'">正規氏名</button><button class="btn sm" type="button" data-drole="'+i+'">会社・役割</button><button class="btn sm danger" type="button" data-dunshare="'+i+'">共有を外す</button>')+'</div>'+
@@ -7512,7 +7515,7 @@ document.addEventListener("click",e=>{
   if(a==="adminstart"){foldSet("dataAdmin",true);go("stats");adminStart();setTimeout(()=>document.querySelector('[data-fold="dataAdmin"]')?.scrollIntoView({block:"start"}),0);return}
   if(a==="dadmin"){adminStart();return}
   if(a==="dreload"){if(ui.dbusy)return;const log=[];ui.dbusy=true;ui.dview=ui.view==="home"?"corp":"";render();
-    gAuthorize(true).then(()=>adminSync((text,ok)=>log.push({ok:ok===false?"warn":true,text}))).then(f=>{log.unshift(f.list?{ok:true,text:"社員一覧を読み直しました（社員"+f.n+"人）"}:{ok:"warn",text:"「CPG HUB_社員一覧」がまだありません"});ui.dmsg=log},
+    gAuthorize(true).then(()=>adminSync((text,ok)=>log.push({ok:ok===false?"warn":true,text}))).then(f=>{log.unshift(f.list?{ok:true,text:"社員一覧を読み直しました（社員"+f.n+"人）"}:{ok:"warn",text:"「PG HUB_社員一覧」がまだありません"});ui.dmsg=log},
       err=>{ui.dmsg=[{ok:false,text:"読み直せませんでした："+dMsg(err)}]}).finally(()=>{ui.dbusy=false;render()});return}
   if(a==="daskno"){ui.dAsk=null;render();return}
   if(a==="reqsend"){if(!ui.reqBusy)reqSend();return}
@@ -8072,6 +8075,7 @@ let updNext="",updChecking=false,updLast=0;
    ・admin:true の項目は社長の端末だけ。初めて開いた端末（覚えた版がない）は出さずに今の版を覚える。
    ・決まり：社員の画面や使い方が変わる版では、ここに1行足す（マニュアルの改訂履歴と同じ版）。 */
 const RELEASE_NOTES=[
+ {v:"1.50.234",text:"ドライブに作るファイル・フォルダの名前を「PG HUB…」にしました（例：「PG HUB データ」「PG HUB_社員一覧」）。前の名前「CPG HUB…」のファイルもそのまま見つけて使うので、同じものを二重に作りません。共有カレンダーの名前「CPG HUB」は変えていません。"},
  {v:"1.50.233",text:"社長の端末の「会社の動き」に「運営企画室から案件を入れる（試し）」を足しました。定期清掃など本人が入れられない案件を、入れる先の人を選んで届けます。その人の端末が次に同期したときに、その人の受付番号で案件ができ、ホームにお知らせが出ます。"},
  {v:"1.50.232",text:"予定の画面で、社長の「在社」の予定も、来客・会議と同じく「社長・在社」の札でその日のいちばん上に出るようにしました。"},
  {v:"1.50.231",text:"社長の端末の「社員の共有領収書」で、社員の立替を「運営企画室から直す」ことができるようにしました。費目は精算済みでも直せます（金額・精算書番号はそのまま）。金額は精算前だけで、精算書に入っている立替はその1件を差戻しにしてから直します。本人の端末が次に同期したときに直り、立替の履歴とホームのお知らせに出ます。"},
